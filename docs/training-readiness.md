@@ -89,6 +89,63 @@ regeneration instruction; they remain historical evidence. Only the explicitly
 trusted upstream checkpoint is loaded as
 a whole-object pickle in the architecture compatibility test.
 
+## Training PC — reported 1 December 2026, setup not yet run
+
+João's training machine is a Windows PC with an NVIDIA RTX 3090 (24 GB). He
+plans to move it to Linux later. Code, data and versioned results travel through
+this fork: the PC clones `codex/training-readiness`, runs `git pull` for code
+changes and commits outputs under `results/`; `results/readiness/` and `tune/`
+stay ignored. Cloning the public fork needs no sign-in. The first `git push` from
+the PC opens Git Credential Manager for João's GitHub sign-in.
+
+None of these commands has run on the PC yet. The lock was recorded on Apple
+Silicon, and on Windows its PyPI Torch wheel is CPU-only, so the third step swaps
+in the CUDA 12.4 build of the same Torch version. `--no-deps` keeps the other
+pinned packages unchanged. The NVIDIA driver must report CUDA 12.4 or later in
+`nvidia-smi`. On Linux, the PyPI Torch 2.5.1 wheel already targets CUDA 12.4,
+so that swap should be unnecessary there. From an Anaconda Prompt:
+
+```bash
+git clone -b codex/training-readiness https://github.com/joaopedrosdmm/deb-jepa.git
+```
+
+```bash
+cd deb-jepa && conda env create -f environment.yml && conda activate deb-jepa
+```
+
+```bash
+pip install --force-reinstall --no-deps torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu124
+```
+
+Check that Torch reports `2.5.1+cu124`, `True` and the RTX 3090:
+
+```bash
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+Then repeat the focused checks and the bounded CPU smoke on the PC, and record
+the observed results here before relying on the machine:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+```bash
+python -m project_code.train.run_baseline --mode smoke --output results/readiness/smoke-pc
+```
+
+Ray support on Windows is beta. The smoke imports Ray without starting it, but
+tuning runs may need Linux. `filepaths.csv` uses `data/species`, which Python and
+MATLAB resolve on both systems.
+
+The readiness runner rejects any device other than CPU by design. GPU training
+belongs to the full-training step below, once its run budget is agreed; that
+invocation would then pass `torch.device('cuda')`. The original MLP configuration
+trains with batch size 1, so the GPU may not speed it up; the expected benefit is
+for the planned T-JEPA encoder. Neither expectation has been measured. Run E0 and
+every arm compared with it on one operating system, driver and Torch build; a
+move to Linux partway through a comparison requires re-running the earlier arms.
+
 ## Proposed full-training invocation — not executed
 
 After the baseline's training provenance and run budget are agreed, the following

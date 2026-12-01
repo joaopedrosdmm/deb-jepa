@@ -103,10 +103,12 @@ Silicon, and on Windows its PyPI Torch wheel is CPU-only, so the third step swap
 in the CUDA 12.4 build of the same Torch version. `--no-deps` keeps the other
 pinned packages unchanged. The NVIDIA driver must report CUDA 12.4 or later in
 `nvidia-smi`. On Linux, the PyPI Torch 2.5.1 wheel already targets CUDA 12.4,
-so that swap should be unnecessary there. From an Anaconda Prompt:
+so that swap should be unnecessary there. From an Anaconda Prompt, clone with
+LF line endings so text data stay byte-identical to the repository and keep the
+hashes in `data-manifest.json` comparable with the Mac smoke:
 
 ```bash
-git clone -b codex/training-readiness https://github.com/joaopedrosdmm/deb-jepa.git
+git clone -c core.autocrlf=false -c core.eol=lf -b codex/training-readiness https://github.com/joaopedrosdmm/deb-jepa.git
 ```
 
 ```bash

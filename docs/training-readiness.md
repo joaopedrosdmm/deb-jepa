@@ -89,7 +89,7 @@ regeneration instruction; they remain historical evidence. Only the explicitly
 trusted upstream checkpoint is loaded as
 a whole-object pickle in the architecture compatibility test.
 
-## Training PC — set up 2 December 2026, smoke pending
+## Training PC — verified 2 December 2026
 
 João's training machine is a Windows PC with an NVIDIA RTX 3090 (24 GB). He
 plans to move it to Linux later. Code, data and versioned results travel through
@@ -101,38 +101,34 @@ chose to have a Claude session on the PC run this setup and later runs. The
 PC's rules for such sessions are in [CLAUDE.md](../CLAUDE.md): no code edits,
 commits limited to `results/`, and gated training.
 
-The PC session ran the setup below on 2 December, on Windows 11 with the
-existing Anaconda install (conda 24.5.0) rather than Miniconda:
+The PC session set the machine up on 2 December, on Windows 11 with the
+existing Anaconda install (conda 24.5.0) rather than Miniconda, and repeated the
+checks after the two fixes below. The final state is commit `84fe7733`:
 
 | Check | PC result |
 | --- | --- |
-| LF clone at `cbc4f46c`, data sizes | `train.csv` 914,204 bytes and `val.csv` 196,388 bytes, as on the Mac |
-| Environment | Python 3.10.22 |
+| LF clone, data sizes | `train.csv` 914,204 bytes and `val.csv` 196,388 bytes, as on the Mac |
+| Environment | Python 3.10.22; pip adds `colorama`, a Windows-only dependency of `click` and `tqdm` |
 | CUDA Torch with driver 610.88 (CUDA 13.3) | `2.5.1+cu124 True NVIDIA GeForce RTX 3090` |
-| Focused checks | 21 tests OK |
-| Smoke | Stopped at start: `signal.SIGALRM` does not exist on Windows |
+| Focused checks | 23 tests OK |
+| Bounded CPU smoke | 3,294 optimizer updates, 14.4 s, 177,792 bytes |
+| Data manifest against the Mac smoke | Same five file hashes and sizes, split counts and input, output and mask columns; species identifiers and eligible outputs per split hash identically |
 
-Two fixes followed. The lock's `packaging` line pointed to a conda build
-directory, so `conda env create` failed on any new machine; it is now
-`packaging==26.3`, the version installed on the Mac. The PC worked around it
-and has 26.4, so it reinstalls 26.3 from the lock. The runner's deadline now
-falls back to a timer that interrupts the main thread when `SIGALRM` is
-missing; the interrupt arrives once Python bytecode runs again. Two new tests
-cover that path, bringing the focused checks to 23. On Windows, pip also
-installs `colorama`, a Windows-only dependency of `click` and `tqdm`. After a
-`git pull`, the PC runs:
+The first attempt exposed two faults, both fixed in `fd0caaa6`. The lock's
+`packaging` line pointed to a conda build directory, so `conda env create`
+failed on any new machine; it is now `packaging==26.3`, the version installed on
+the Mac. The runner's deadline used `signal.SIGALRM`, which Windows lacks; it
+now falls back to a timer that interrupts the main thread, and the interrupt
+arrives once Python bytecode runs again. Two tests cover that path. Reinstalling
+from the lock kept the CUDA Torch build, because `2.5.1+cu124` satisfies the
+`torch==2.5.1` pin.
 
-```bash
-conda run -n deb-jepa pip install -r requirements-lock.txt
-```
-
-```bash
-conda run -n deb-jepa python -m project_code.train.run_baseline --mode smoke --output results/readiness/smoke-pc
-```
-
-The reinstall from the lock keeps the CUDA Torch build, because
-`2.5.1+cu124` satisfies the `torch==2.5.1` pin. The PC smoke result is not yet
-recorded.
+The Mac smoke of the same commit took 3.4 s and wrote 175,250 bytes. Most of the
+byte difference is line endings: `write_text` writes CRLF on Windows, adding one
+byte per line to the two JSON reports; the rest is the longer absolute dataset
+path. The manifest's whole-file hash therefore differs between machines, so the
+comparison above uses its entries. The time difference is not a benchmark. The
+PC waits for a run brief before any GPU or full-length training.
 
 The lock was recorded on Apple
 Silicon, and on Windows its PyPI Torch wheel is CPU-only, so the third step swaps
@@ -161,8 +157,8 @@ Check that Torch reports `2.5.1+cu124`, `True` and the RTX 3090:
 python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-Then repeat the focused checks and the bounded CPU smoke on the PC, and record
-the observed results here before relying on the machine:
+Then repeat the focused checks and the bounded CPU smoke; the results above
+come from these commands:
 
 ```bash
 python -m unittest discover -s tests -v

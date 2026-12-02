@@ -227,3 +227,39 @@ z → raw inputs.
 `untrained` mean by more than twice the larger of the two seed standard
 deviations. If several qualify, only the lowest goes forward. The other
 diagnostics are reported, not used for selection.
+
+### Screen results — 2 December 2026
+
+Commit `c140d939` (clean tree), 21 runs, all exit 0, 5 in parallel next to the
+E1 runs. Outputs in `results/E1-screen/<variant>-seed-<n>/` (`report.json`,
+`traces.csv`; `encoder.pt` ignored, reproducible). Mean ± sd over seeds 42–44,
+final epoch, training split only (5-fold probes, lower is better). The probe on
+the raw inputs alone scores 0.4948.
+
+| Variant | raw ⊕ z → DEB (selection) | z → DEB | z → inputs | rank pooled z | rank all tokens | mean cosine |
+| --- | --- | --- | --- | --- | --- | --- |
+| untrained | 0.4980 ± 0.0035 | 0.5302 | 0.0070 | 24.9 | 84 | 0.85 |
+| default | 0.4834 ± 0.0041 | 0.5071 | 0.0090 | 11.2 | 59 | 0.77 |
+| no-reg | **0.4799 ± 0.0018** | 0.5087 | 0.0119 | 8.2 | 47 | 0.68 |
+| context-30-70 | 0.4852 ± 0.0003 | 0.5101 | 0.0095 | 14.1 | 72 | 0.80 |
+| residual-pred | 0.4852 ± 0.0020 | 0.5189 | 0.0146 | 9.3 | 55 | 0.50 |
+| vicreg | 0.4895 ± 0.0037 | 0.5558 | 0.0195 | 28.7 | 164 | 0.13 |
+| sigreg | 0.5045 ± 0.0036 | 0.6050 | 0.0234 | 27.6 | 104 | 0.00 |
+
+Under the pre-registered rule, every variant except `sigreg` beats `untrained`
+by more than twice the seed sd; the lowest is `no-reg`, so `no-reg` is the
+variant that earns a downstream arm. Its margin over `default` (0.0035) is
+within one seed sd.
+
+Reading:
+
+- **[REG] does not help here.** Removing it gives the same or a slightly better
+  probe, with a lower rank.
+- **Fixing the collapse does not help the probe.** VICReg and SIGReg raise the
+  effective rank to about 28 and remove the high cosine similarity, but their
+  probes are worse than the collapsed default. Rank is not what limits z here.
+- **The probe ranks E1 against E1-rand correctly but not against E0.** Default
+  beats untrained on the probe (0.483 vs 0.498) and downstream (0.826 vs
+  0.842), but it also beats the raw inputs on the probe (0.483 vs 0.495) while
+  losing to E0 downstream (0.826 vs 0.818). A linear probe cannot see what the
+  nonlinear MLP already extracts from the raw inputs, so it overstates z.

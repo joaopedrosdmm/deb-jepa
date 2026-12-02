@@ -1,0 +1,88 @@
+{
+  "mode": "e1-screen",
+  "variant": "context-30-70",
+  "seed": 43,
+  "validation_used": false,
+  "optimizer_updates": 2100,
+  "final": {
+    "z_std_min": 0.07165531481595297,
+    "z_std_median": 0.3094690420877875,
+    "z_dims_below_1pct": 0,
+    "token_spread_min": 0.34067303283676764,
+    "rank_pooled": 14.863740911996167,
+    "rank_tokens": 77.48041411764511,
+    "cosine_mean": 0.80900616125544,
+    "probe_z": 0.5095303097119153,
+    "probe_raw_z": 0.4855026163063019,
+    "probe_inputs_from_z": 0.00972583307120603
+  },
+  "raw_input_probe": 0.4948407353215089,
+  "duration_seconds": 1920.609000000055,
+  "code_commit": "c140d93984736d3c7362a2a685210989b036ca81",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/train/run_full.py": "f4c03f9f80e18c31096370d7449a8619ec03651aeb16087354981aa4064d82c2",
+    "project_code/train/run_baseline.py": "a48b934056c7e01a7496d8a5de2e912794bcf671b80b626c9dc03518bbc073c8",
+    "project_code/train/train_pytorch_model.py": "94a054beeb2aeb048dedf1f57271fe44f0adf70c79ace099f3ae537cd9d5af0d",
+    "project_code/algorithms/neural_networks.py": "8999e5bd309d3e230cb732c34798c9cbc4e29393133d272f0063ce029536ce90",
+    "project_code/data/prepare_data_pytorch.py": "22e6775c6ba388df3f777f821244a6bbb959f095a714fdbd8af237453df67dde",
+    "project_code/train/run_e1.py": "dbec7cb445b3198feecb9ea29ce376a7db83fade4d3f6d2fcb949ed6cec0f71f",
+    "project_code/jepa/model.py": "87edaf6994729c4d1ce547e204cfedf57f49f6d2a216cba5cde729fdb9feb275",
+    "project_code/jepa/pretrain.py": "4b5ceba735c6053dd9890f193d85011b56c3436838c51a7bd937a7283914cbf9"
+  },
+  "config": {
+    "downstream_config": "configs/hc_initnet.json",
+    "group_prefixes": [
+      "class_",
+      "climate_",
+      "habitat_",
+      "food_"
+    ],
+    "model": {
+      "hidden": 64,
+      "encoder_layers": 2,
+      "encoder_heads": 4,
+      "encoder_ff": 128,
+      "encoder_dropout": 0.0,
+      "reg_tokens": 1,
+      "predictor_dim": 32,
+      "predictor_layers": 2,
+      "predictor_heads": 4,
+      "predictor_ff": 64,
+      "predictor_dropout": 0.0
+    },
+    "pretrain": {
+      "epochs": 300,
+      "batch_size": 256,
+      "learning_rate": 0.00036587,
+      "warmup_epochs": 10,
+      "weight_decay": 0.0,
+      "grad_clip": 1.0,
+      "ema_start": 0.996,
+      "ema_end": 1.0,
+      "context_share": [
+        0.3,
+        0.7
+      ],
+      "target_share": [
+        0.156,
+        0.622
+      ],
+      "n_targets": 4,
+      "diagnostics_every": 10,
+      "probe_ridge": 1.0
+    }
+  },
+  "environment": {
+    "python": "3.10.22",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "torch_threads": 1,
+    "packages": {
+      "torch": "2.5.1+cu124",
+      "numpy": "1.26.4",
+      "pandas": "2.2.2",
+      "scikit-learn": "1.5.1",
+      "ray": "2.35.0"
+    }
+  }
+}

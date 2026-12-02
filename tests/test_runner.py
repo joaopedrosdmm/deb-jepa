@@ -1,6 +1,8 @@
 import copy
 import io
 import json
+import time
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -149,6 +151,19 @@ class RunnerRegressionTests(unittest.TestCase):
 
     def test_default_trainer_return_contract_preserved(self):
         self.assertEqual(len(self.train_fixture(stats=False)), 2)
+
+    def test_deadline_without_sigalrm_raises_timeout(self):
+        with patch.object(runner, "signal", types.SimpleNamespace()):
+            with self.assertRaisesRegex(TimeoutError, "accepted runtime"):
+                with runner.deadline(0.05):
+                    while True:
+                        time.sleep(0.01)
+
+    def test_deadline_without_sigalrm_allows_completed_run(self):
+        with patch.object(runner, "signal", types.SimpleNamespace()):
+            with runner.deadline(0.2):
+                pass
+        time.sleep(0.3)  # a cancelled timer must not interrupt later code
 
 
 if __name__ == "__main__":

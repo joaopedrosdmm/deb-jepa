@@ -1,5 +1,7 @@
 """Bounded CPU readiness checks around the upstream HC-InitNet pipeline."""
+import _thread
 import argparse
+import contextlib
 import copy
 import hashlib
 import importlib.metadata
@@ -7,6 +9,7 @@ import json
 import platform
 import signal
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -235,6 +238,38 @@ def run(config, mode, output):
     return report
 
 
+@contextlib.contextmanager
+def deadline(seconds):
+    """Raise TimeoutError in the main thread once `seconds` have elapsed."""
+    message = "readiness run exceeded its accepted runtime"
+    if hasattr(signal, "SIGALRM"):
+        def timeout(signum, frame):
+            raise TimeoutError(message)
+        signal.signal(signal.SIGALRM, timeout)
+        signal.alarm(seconds)
+        try:
+            yield
+        finally:
+            signal.alarm(0)
+        return
+    # Windows has no SIGALRM. A timer interrupts the main thread instead; the
+    # interrupt arrives when the main thread next executes Python bytecode.
+    expired = threading.Event()
+    def expire():
+        expired.set()
+        _thread.interrupt_main()
+    timer = threading.Timer(seconds, expire)
+    timer.start()
+    try:
+        yield
+    except KeyboardInterrupt:
+        if expired.is_set():
+            raise TimeoutError(message) from None
+        raise
+    finally:
+        timer.cancel()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "configs/hc_initnet.json")
@@ -242,14 +277,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     config = json.loads(args.config.read_text())
-    def timeout(signum, frame):
-        raise TimeoutError("readiness run exceeded its accepted runtime")
-    signal.signal(signal.SIGALRM, timeout)
-    signal.alarm(config["timeout_seconds"])
-    try:
+    with deadline(config["timeout_seconds"]):
         run(config, args.mode, args.output.resolve())
-    finally:
-        signal.alarm(0)
 
 
 if __name__ == "__main__":

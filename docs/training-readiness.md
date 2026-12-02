@@ -91,15 +91,18 @@ a whole-object pickle in the architecture compatibility test.
 
 ## Training PC — verified 2 December 2026
 
-João's training machine is a Windows PC with an NVIDIA RTX 3090 (24 GB). He
-plans to move it to Linux later. Code, data and versioned results travel through
-this fork: the PC clones `codex/training-readiness`, runs `git pull` for code
-changes and commits outputs under `results/`; `results/readiness/` and `tune/`
-stay ignored. Cloning the public fork needs no sign-in. The first `git push` from
-the PC opens Git Credential Manager for João's GitHub sign-in. On 2 December João
-chose to have a Claude session on the PC run this setup and later runs. The
-PC's rules for such sessions are in [CLAUDE.md](../CLAUDE.md): no code edits,
-commits limited to `results/`, and gated training.
+João's training machine is a Windows PC with an NVIDIA RTX 3090 (24 GB), an
+AMD Ryzen 7 3700X (8 cores) and 48 GB of RAM. On 2 December João decided it
+stays on Windows: E0 and every arm compared with it run there, so no move to
+Linux is planned. Code, data and versioned results travel through this fork on
+`codex/training-readiness`; `results/readiness/` and `tune/` stay ignored.
+Cloning the public fork needs no sign-in. The first `git push` from the PC opens
+Git Credential Manager for João's GitHub sign-in. The checkout lives in
+`C:\Users\joaop\OneDrive\Documentos\Tese\deb-jepa`; despite the name, OneDrive
+is not installed and that folder is plain local storage left over from an old
+Documents redirect, so nothing is synced. Later on 2 December the PC session
+became the main development machine as well; the rules are in
+[CLAUDE.md](../CLAUDE.md).
 
 The PC session set the machine up on 2 December, on Windows 11 with the
 existing Anaconda install (conda 24.5.0) rather than Miniconda, and repeated the
@@ -127,8 +130,7 @@ The Mac smoke of the same commit took 3.4 s and wrote 175,250 bytes. Most of the
 byte difference is line endings: `write_text` writes CRLF on Windows, adding one
 byte per line to the two JSON reports; the rest is the longer absolute dataset
 path. The manifest's whole-file hash therefore differs between machines, so the
-comparison above uses its entries. The time difference is not a benchmark. The
-PC waits for a run brief before any GPU or full-length training.
+comparison above uses its entries. The time difference is not a benchmark.
 
 The lock was recorded on Apple
 Silicon, and on Windows its PyPI Torch wheel is CPU-only, so the third step swaps
@@ -172,43 +174,58 @@ Ray support on Windows is beta. The smoke imports Ray without starting it, but
 tuning runs may need Linux. `filepaths.csv` uses `data/species`, which Python and
 MATLAB resolve on both systems.
 
-The readiness runner rejects any device other than CPU by design. GPU training
-belongs to the full-training step below, once its run budget is agreed; that
-invocation would then pass `torch.device('cuda')`. The original MLP configuration
-trains with batch size 1, so the GPU may not speed it up; the expected benefit is
-for the planned T-JEPA encoder. Neither expectation has been measured. Run E0 and
-every arm compared with it on one operating system, driver and Torch build; a
-move to Linux partway through a comparison requires re-running the earlier arms.
+The readiness runner rejects any device other than CPU by design. Full-length and
+GPU training use the separate runner described under [Full training](#full-training).
+Run E0 and every arm compared with it on one operating system, driver and Torch
+build.
 
-## Proposed full-training invocation — not executed
+## Full training
 
-After the baseline's training provenance and run budget are agreed, the following
-programmatic invocation uses the original trainer and the separately recorded
-675-epoch configuration. It performs validation diagnostics, saves a model and
-does not request test scoring. It has not been verified at full duration and is
-outside the accepted smoke authorization. The bounded runner deliberately offers
-no unrestricted training mode.
+On 2 December 2026 João reported that Diogo approved the E0 recipe in
+`configs/hc_initnet.json` (675 epochs, AdamW settings from the upstream trainer
+example, batch size 1, no early stopping). The run budget is what the training
+PC can run; João chooses arms and seeds.
+
+`project_code/train/run_full.py` runs that recipe with the original
+`train_neural_network`. It repeats the readiness data audit, trains on CPU or
+CUDA, saves a checkpoint that reloads through the readiness checks, and never
+scores the test split. From the checkout root:
 
 ```bash
-/opt/miniconda3/envs/deb-jepa/bin/python - <<'PYRUN'
-import json
-from pathlib import Path
-import torch
-from project_code.algorithms.neural_networks import DEBNetHC
-from project_code.train.train_pytorch_model import train_neural_network
-from project_code.utils.models import save_pytorch_model
-cfg = json.loads(Path('configs/hc_initnet.json').read_text())
-out = Path('results/readiness/full-baseline')
-out.mkdir(parents=True, exist_ok=False)
-model, metrics = train_neural_network(cfg['training'], DEBNetHC, 'init_net',
-                                    device=torch.device('cpu'), seed=cfg['seed'])
-save_pytorch_model(model, str(out), 'hc_initnet')
-metrics.to_json(out / 'validation-metrics.json')
-PYRUN
+conda run -n deb-jepa python -m project_code.train.run_full --device cpu --seed 42 --output results/E0/seed-42
 ```
 
-This is a proposed launch example, not a replacement for a full experiment record.
-No claim of published-result reproduction should be made from this setup alone.
+Options: `--epochs N` overrides the 675 epochs (for timing probes),
+`--threads N` sets CPU threads (default 1), `--timeout-hours H` aborts a run,
+and `--verbose` prints one line per epoch. The output directory must not exist.
+It receives `checkpoint.pt`, `traces.csv` (training loss, validation loss and
+validation metrics per epoch), `data-manifest.json` and `report.json` with the
+commit, a clean-tree flag, configuration, environment, source hashes, step
+counts, final validation metrics and the CPU-reload difference. JSON reports are
+written with LF line endings. The final stdout line is a JSON summary. Outside
+`results/readiness/`, the outputs are small enough to commit (about 175 kB per
+seed).
+
+The upstream code had never run on CUDA, and three device faults surfaced:
+
+- `prepare_data_tensors` moved data to the device but left the fitted scaler
+  statistics on CPU. They now follow the device.
+- `evaluate_parameter_predictions_on_data` handed CUDA tensors to pandas and
+  numpy. It now moves targets, predictions and the output mask to CPU after the
+  model predicts; the rest of the evaluation is unchanged.
+- `train_neural_network` gained `return_traces`, which adds the per-epoch
+  traces to the optional training stats. The default return contract is
+  unchanged.
+
+CPU behaviour is unchanged: a one-epoch CPU run gave the same validation logQ
+(1.3945189790758552) before and after the fixes, and the readiness smoke
+repeated the earlier PC smoke's validation metrics exactly. A CUDA-only test
+checks that preparation and evaluation on CUDA match CPU within `rtol=1e-4`; it
+is skipped where CUDA is unavailable. CUDA runs are not bitwise reproducible,
+and CPU and CUDA runs of one seed differ (dropout draws from a different
+generator), so one comparison must not mix devices.
+
+No claim of published-result reproduction should be made from these runs alone.
 
 ## Review workflow and remaining science
 

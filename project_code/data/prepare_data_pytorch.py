@@ -182,6 +182,11 @@ def prepare_data_tensors(data, col_types, batch_size, scaling_type, device):
     if scaling_type == 'quantile':
         data_tensors, scalers, scaled_data_tensors = quantile_transform_data(data, col_types)
 
+    # Scaler statistics are fitted on CPU; keep them on the same device as the data.
+    for scaler in scalers.values():
+        if isinstance(scaler, LogScaleTensorTransformer) and scaler.mean is not None:
+            scaler.mean, scaler.std = scaler.mean.to(device), scaler.std.to(device)
+
     datasets = {}
     dataloaders = {}
     for split in data_tensors:

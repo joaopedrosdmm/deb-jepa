@@ -1,37 +1,38 @@
 # Agent instructions for deb-jepa
 
-This fork holds the implementation for João's thesis. Two machines share it
-through the GitHub branch `codex/training-readiness`:
+This fork holds the implementation for João's thesis. It is shared through the
+GitHub branch `codex/training-readiness`.
 
 | Machine | Role |
 | --- | --- |
-| Mac | Changes code and documentation. When checked out inside Tese, follow `../agent.md` |
-| Training PC (Windows, RTX 3090) | Sets up the environment, runs commands and returns results. It does not change code |
+| Training PC (Windows 11, RTX 3090) | Since 2 December 2026 the main machine: changes code and documentation, and runs training |
+| Mac | May still change code and documentation. When checked out inside Tese, follow `../agent.md` |
+
+Whichever machine works, run `git pull` first and never force-push, rebase or
+switch branches.
 
 ## On the training PC
 
-These rules apply to any session running on the Windows training PC.
-
 - Run Python only through the `deb-jepa` Conda environment, as
-  `conda run -n deb-jepa …`. Claude Code's Git Bash does not keep
-  `conda activate` between commands. Never install packages into `base`, and
-  never change versions pinned in `requirements-lock.txt` beyond the documented
-  CUDA Torch swap.
-- Do not edit tracked files. Code and documentation changes arrive from the Mac:
-  run `git pull` before each run.
-- Commit only files under `results/`, with messages such as
-  `results: <arm> seed <n>`, and push to `codex/training-readiness`.
-  `results/readiness/` and `tune/` stay ignored. Never force-push, rebase or
-  switch branches. The first push opens Git Credential Manager; signing in is
-  João's step.
-- Run only the [verified commands](docs/training-readiness.md#verified-commands)
-  and the checks in the
-  [training PC section](docs/training-readiness.md#training-pc--verified-2-december-2026),
-  unless João gives a run brief in chat: commit, command, seed, output directory
-  and expected duration. GPU and full-length training stay gated until the run
-  budget is agreed. The readiness runner accepts only CPU by design; do not
-  patch it.
-- Use a fresh output directory for every run; the runner refuses to overwrite.
+  `conda run -n deb-jepa …`. The conda in use is the existing Anaconda install
+  (`C:\Users\joaop\anaconda3\Scripts\conda.exe`; not on PATH in agent shells).
+  `conda run` rejects `python -c` arguments containing newlines; write a script
+  file instead. Never install packages into `base`, and never change versions
+  pinned in `requirements-lock.txt` beyond the documented CUDA Torch swap.
+- Code changes are allowed. Keep upstream-source edits minimal, explain them in
+  [docs/training-readiness.md](docs/training-readiness.md), and keep CPU
+  behaviour unchanged unless João agrees otherwise. Run
+  `python -m unittest discover -s tests` before every commit.
+- Commit code as `fix:`/`feat:`/`docs:` and results as
+  `results: <arm> seed <n>`. `results/readiness/` and `tune/` stay ignored.
+  The first push opens Git Credential Manager; signing in is João's step.
+- Training uses `python -m project_code.train.run_full` (see
+  [Full training](docs/training-readiness.md#full-training)). Before a run,
+  state the commit, command, seed, output directory and expected duration.
+  The run budget is what this PC can run; João chooses arms and seeds.
+- E0 and every arm compared with it run on this PC: Windows 11, driver 610.88,
+  Torch `2.5.1+cu124`. Do not mix machines or devices within one comparison.
+- Use a fresh output directory for every run; the runners refuse to overwrite.
 - If a step fails, stop, show the complete error and propose a fix before
   applying it.
 - Report observed outputs verbatim, including commands, exit status and the

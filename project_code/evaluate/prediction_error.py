@@ -21,9 +21,13 @@ def evaluate_parameter_predictions_on_data(data, col_types, model, print_score=F
     n_outputs = len(col_types['output']['all'])
     y_true = data['output'].reshape(-1, n_outputs)
     y_pred = model.predict(data['input']).reshape(-1, n_outputs)
+    # The rest of the evaluation is numpy/pandas, which needs host memory (CUDA training).
+    output_mask = data['mask']
+    if torch.is_tensor(y_pred):
+        y_true, y_pred, output_mask = (t.detach().cpu() for t in (y_true, y_pred, output_mask))
     # Convert predictions to parameters
-    target_df = convert_output_to_parameter_predictions(y=y_true, y_true=y_true, mask=data['mask'], col_types=col_types)
-    pred_df = convert_output_to_parameter_predictions(y=y_pred, y_true=y_true, mask=data['mask'], col_types=col_types)
+    target_df = convert_output_to_parameter_predictions(y=y_true, y_true=y_true, mask=output_mask, col_types=col_types)
+    pred_df = convert_output_to_parameter_predictions(y=y_pred, y_true=y_true, mask=output_mask, col_types=col_types)
     mask = data['param_mask']
 
     metrics_df = compute_metrics(

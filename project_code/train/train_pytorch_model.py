@@ -41,8 +41,13 @@ def adjust_config(config):
 def train_neural_network(config, model_class, dataset_name,
                          device=None, seed=42, verbose=False, print_val_metrics_every=10,
                          report_val_scores=False, datasets_folder='data/processed',
-                         return_training_stats=False):
-    """Optionally return actual step/epoch counts alongside the usual model and metrics."""
+                         return_training_stats=False, return_traces=False):
+    """Optionally return actual step/epoch counts alongside the usual model and metrics.
+
+    With ``return_traces`` the stats also carry the per-epoch traces of completed epochs.
+    """
+    if return_traces and not return_training_stats:
+        raise ValueError('return_traces requires return_training_stats=True')
     if return_training_stats and report_val_scores:
         raise ValueError('training stats require report_val_scores=False')
     torch.manual_seed(seed=seed)
@@ -189,9 +194,11 @@ def train_neural_network(config, model_class, dataset_name,
         return report_metrics_dict
     else:
         if return_training_stats:
-            return model, traces_df.loc[report_epoch], {
-                "optimizer_steps": optimizer_steps, "epochs_completed": epochs_completed,
-                "selected_epoch": report_epoch + 1}
+            stats = {"optimizer_steps": optimizer_steps, "epochs_completed": epochs_completed,
+                     "selected_epoch": report_epoch + 1}
+            if return_traces:
+                stats["traces"] = traces_df.iloc[:epochs_completed].copy()
+            return model, traces_df.loc[report_epoch], stats
         return model, traces_df.loc[report_epoch]
 
 

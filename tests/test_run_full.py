@@ -63,6 +63,18 @@ class FullRunnerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "already exists"):
                 run_full.run(self.config, torch.device("cpu"), 7, Path(tmp))
 
+    def test_claims_output_before_training_and_releases_it_on_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "seed-7"
+            def fail(*args, **kwargs):
+                self.assertTrue(output.is_dir())  # claimed before training starts
+                raise RuntimeError("training failed")
+            with patch.object(readiness, "prepare", return_value=copy.deepcopy(self.prepared)), \
+                 patch.object(trainer, "train_neural_network", side_effect=fail):
+                with self.assertRaisesRegex(RuntimeError, "training failed"):
+                    run_full.run(self.config, torch.device("cpu"), 7, output)
+            self.assertFalse(output.exists())
+
     def test_rejects_cuda_when_unavailable(self):
         with patch.object(run_full.torch.cuda, "is_available", return_value=False):
             with self.assertRaisesRegex(ValueError, "CUDA requested"):

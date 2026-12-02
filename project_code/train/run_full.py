@@ -58,16 +58,37 @@ def checkpoint_payload(model, config, types):
 
 
 def run(config, device, seed, output, epochs=None, verbose=False):
-    start = time.monotonic()
     if config["model_class"] != "DEBNetHC" or config["training"]["scaling_type"] != "log_standardize":
         raise ValueError("full runner supports only DEBNetHC with log_standardize")
-    if output.exists():
-        raise ValueError("output directory already exists; choose a fresh run directory")
+    if epochs is not None and epochs < 1:
+        raise ValueError("epochs must be positive")
+    # Claim the directory before training, so a duplicate run fails at once rather than after hours.
+    try:
+        output.mkdir(parents=True)
+    except FileExistsError:
+        raise ValueError("output directory already exists; choose a fresh run directory") from None
+    try:
+        return _run(config, device, seed, output, epochs, verbose)
+    except BaseException:
+        if not any(output.iterdir()):
+            output.rmdir()  # nothing written: release the claim
+        raise
+
+
+def provenance():
+    """Record the code identity at launch, before a long run can outlive a checkout change."""
+    git = lambda *args: subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+    return {"code_commit": git("rev-parse", "HEAD"),
+            "working_tree_clean": not git("status", "--porcelain", "--untracked-files=no"),
+            "source_sha256": {s: readiness.sha256(ROOT / s) for s in SOURCES}}
+
+
+def _run(config, device, seed, output, epochs, verbose):
+    start = time.monotonic()
+    launched = provenance()
     config = copy.deepcopy(config)
     config.update(seed=seed, device=device.type)
     if epochs is not None:
-        if epochs < 1:
-            raise ValueError("epochs must be positive")
         config["training"]["max_epochs"] = epochs
     for key in ("epochs", "timeout_seconds", "max_output_bytes"):
         config.pop(key, None)  # readiness-only bounds; not used by full runs
@@ -89,7 +110,6 @@ def run(config, device, seed, output, epochs=None, verbose=False):
     if not torch.isfinite(expected).all():
         raise ValueError("non-finite post-training predictions")
 
-    output.mkdir(parents=True)
     checkpoint = output / "checkpoint.pt"
     torch.save(checkpoint_payload(model, config, types), checkpoint)
     restored = readiness.restore_checkpoint(checkpoint, config, types)
@@ -107,11 +127,7 @@ def run(config, device, seed, output, epochs=None, verbose=False):
               "validation_metrics": {k: float(v) for k, v in metrics.items()},
               "reload_max_abs_difference": float((actual - expected).abs().max()),
               "dataset_directory": str(dataset), "baseline_commit": config["baseline_commit"],
-              "code_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-              "working_tree_clean": not subprocess.check_output(
-                  ["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, text=True).strip(),
-              "config": config, "environment": environment(device),
-              "source_sha256": {s: readiness.sha256(ROOT / s) for s in SOURCES}}
+              **launched, "config": config, "environment": environment(device)}
     report["duration_seconds"] = time.monotonic() - start
     write_json(output / "data-manifest.json", manifest)
     write_json(output / "report.json", report)
@@ -135,6 +151,10 @@ def main():
     parser.add_argument("--timeout-hours", type=float, help="abort the run after this many hours")
     parser.add_argument("--verbose", action="store_true", help="print one line per epoch")
     args = parser.parse_args()
+    if args.threads < 1:
+        parser.error("--threads must be at least 1")
+    if args.timeout_hours is not None and args.timeout_hours * 3600 < 1:
+        parser.error("--timeout-hours must be at least one second")
     torch.set_num_threads(args.threads)
     config = json.loads(args.config.read_text())
     device = resolve_device(args.device)
@@ -142,7 +162,7 @@ def main():
     if args.timeout_hours is None:
         call()
     else:
-        with readiness.deadline(int(args.timeout_hours * 3600)):
+        with readiness.deadline(round(args.timeout_hours * 3600), "full run exceeded --timeout-hours"):
             call()
 
 

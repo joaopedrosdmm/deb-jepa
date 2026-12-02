@@ -200,22 +200,27 @@ Options: `--epochs N` overrides the 675 epochs (for timing probes),
 and `--verbose` prints one line per epoch. The output directory must not exist.
 It receives `checkpoint.pt`, `traces.csv` (training loss, validation loss and
 validation metrics per epoch), `data-manifest.json` and `report.json` with the
-commit, a clean-tree flag, configuration, environment, source hashes, step
-counts, final validation metrics and the CPU-reload difference. JSON reports are
+commit, clean-tree flag and source hashes as of launch, configuration,
+environment, step counts, final validation metrics and the CPU-reload difference. JSON reports are
 written with LF line endings. The final stdout line is a JSON summary. Outside
 `results/readiness/`, the outputs are small enough to commit (about 175 kB per
 seed).
 
-The upstream code had never run on CUDA, and three device faults surfaced:
+The output directory is created before training starts, so a second run aimed
+at the same directory fails at once; if a run fails before writing anything,
+the empty directory is removed again.
+
+The upstream code had never run on CUDA, and two device faults surfaced:
 
 - `prepare_data_tensors` moved data to the device but left the fitted scaler
   statistics on CPU. They now follow the device.
 - `evaluate_parameter_predictions_on_data` handed CUDA tensors to pandas and
   numpy. It now moves targets, predictions and the output mask to CPU after the
   model predicts; the rest of the evaluation is unchanged.
-- `train_neural_network` gained `return_traces`, which adds the per-epoch
-  traces to the optional training stats. The default return contract is
-  unchanged.
+
+Separately, `train_neural_network` gained `return_traces`, which adds the
+per-epoch traces to the optional training stats; its default return contract is
+unchanged.
 
 CPU behaviour is unchanged: a one-epoch CPU run gave the same validation logQ
 (1.3945189790758552) before and after the fixes, and the readiness smoke
@@ -224,6 +229,20 @@ checks that preparation and evaluation on CUDA match CPU within `rtol=1e-4`; it
 is skipped where CUDA is unavailable. CUDA runs are not bitwise reproducible,
 and CPU and CUDA runs of one seed differ (dropout draws from a different
 generator), so one comparison must not mix devices.
+
+Timing probe on the training PC, 2 December 2026 (commit `2692a1f1`, seed 42,
+10 epochs, 16,470 optimizer updates each, outputs in ignored
+`results/readiness/probe10-*`):
+
+| Device | Duration | Per epoch | Projected 675 epochs |
+| --- | --- | --- | --- |
+| CPU, 1 thread | 45.4 s | ≈ 4.3 s | ≈ 48 min |
+| CUDA (RTX 3090) | 99.9 s | ≈ 9.9 s | ≈ 1.9 h |
+
+With batch size 1 the GPU is about 2.2 times slower than one CPU thread, so E0
+runs on CPU. Three one-epoch CPU seeds run in parallel took 7.0 s each against
+6.4 s alone, so several seeds can share the 8-core CPU. The projections assume
+a constant epoch time; the first full run will confirm them.
 
 No claim of published-result reproduction should be made from these runs alone.
 

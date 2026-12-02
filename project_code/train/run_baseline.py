@@ -239,9 +239,8 @@ def run(config, mode, output):
 
 
 @contextlib.contextmanager
-def deadline(seconds):
+def deadline(seconds, message="readiness run exceeded its accepted runtime"):
     """Raise TimeoutError in the main thread once `seconds` have elapsed."""
-    message = "readiness run exceeded its accepted runtime"
     if hasattr(signal, "SIGALRM"):
         def timeout(signum, frame):
             raise TimeoutError(message)

@@ -153,6 +153,49 @@ feasibility and calibration remain separate, later endpoints.
 4. Arms: E1 and E1-rand (proposed); add E1-z?
 5. Primary endpoint: validation logQ (proposed), or another metric.
 
+## E1 results — 2 December 2026
+
+Commit `7c738d7d` (clean tree), CPU, 1 thread per run, 10 runs in parallel
+(plus the screen from 21:59), Windows 11 training PC. Every downstream run made
+1,111,725 optimizer updates (675 epochs, as E0); test was not scored. Outputs in
+`results/E1/{tjepa,rand}-seed-{42..46}/` (`pretrain/` and `downstream/`).
+Durations (about 2 h per run) reflect CPU contention, not the method.
+
+Final-epoch validation metrics, mean ± sample sd over seeds 42–46:
+
+| Arm | logQ | sMAPE | MAPE | DEB Loss | val loss | train loss |
+| --- | --- | --- | --- | --- | --- | --- |
+| E0 (raw 34 inputs) | **0.8176 ± 0.0048** | 31.49 ± 0.26 | 3.07 ± 0.76 | 0.2368 ± 0.0026 | 0.4528 ± 0.0148 | 0.2399 ± 0.0042 |
+| E1-rand (raw ⊕ untrained z) | 0.8415 ± 0.0057 | 32.37 ± 0.12 | 5.08 ± 0.87 | 0.2469 ± 0.0014 | 0.4813 ± 0.0114 | 0.2057 ± 0.0057 |
+| E1 (raw ⊕ T-JEPA z) | 0.8261 ± 0.0068 | 32.02 ± 0.29 | 4.03 ± 1.27 | 0.2425 ± 0.0027 | 0.4670 ± 0.0137 | 0.2415 ± 0.0039 |
+
+Validation logQ per seed:
+
+| Seed | E0 | E1-rand | E1 |
+| --- | --- | --- | --- |
+| 42 | 0.8175 | 0.8460 | 0.8307 |
+| 43 | 0.8119 | 0.8370 | 0.8158 |
+| 44 | 0.8252 | 0.8341 | 0.8223 |
+| 45 | 0.8166 | 0.8434 | 0.8319 |
+| 46 | 0.8165 | 0.8471 | 0.8296 |
+
+Paired by seed: E1 − E0 = +0.0085 ± 0.0077 (E1 worse on 4 of 5 seeds);
+E1 − E1-rand = −0.0154 ± 0.0040 (E1 better on 5 of 5).
+
+Reading:
+
+- **E1 does not improve on E0.** Adding the T-JEPA representation leaves
+  validation logQ slightly worse; the difference is about one seed spread.
+- **Adding 64 inputs by itself hurts.** E1-rand is clearly worse than E0 and
+  fits the training set better (train loss 0.206 vs 0.240): the extra random
+  features let the MLP overfit.
+- **Pretraining is not useless.** E1 beats E1-rand on every seed: the T-JEPA z
+  harms the MLP much less than untrained z, so it carries less noise or more
+  relevant structure — but not enough to beat the raw inputs alone.
+- Pretraining diagnostics (validation probe, monitoring only): T-JEPA z has
+  effective rank 9–12 against 23–26 untrained (dimensional collapse) and a
+  ridge probe of 0.48–0.52 against 0.497 for the raw inputs.
+
 ## Pretraining screen (anti-collapse variants)
 
 Added 2 December 2026, after the seed-42 check showed dimensional collapse

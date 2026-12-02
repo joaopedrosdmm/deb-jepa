@@ -1,0 +1,238 @@
+{
+  "mode": "e1-pretrain",
+  "arm": "tjepa",
+  "seed": 43,
+  "test_scored": false,
+  "optimizer_updates": 2100,
+  "groups": [
+    {
+      "columns": [
+        "ab"
+      ],
+      "indices": [
+        0
+      ]
+    },
+    {
+      "columns": [
+        "am"
+      ],
+      "indices": [
+        1
+      ]
+    },
+    {
+      "columns": [
+        "d_V"
+      ],
+      "indices": [
+        2
+      ]
+    },
+    {
+      "columns": [
+        "Wwb"
+      ],
+      "indices": [
+        3
+      ]
+    },
+    {
+      "columns": [
+        "Wwp"
+      ],
+      "indices": [
+        4
+      ]
+    },
+    {
+      "columns": [
+        "Wwi"
+      ],
+      "indices": [
+        5
+      ]
+    },
+    {
+      "columns": [
+        "Ri"
+      ],
+      "indices": [
+        6
+      ]
+    },
+    {
+      "columns": [
+        "T_typical"
+      ],
+      "indices": [
+        7
+      ]
+    },
+    {
+      "columns": [
+        "metamorphosis"
+      ],
+      "indices": [
+        8
+      ]
+    },
+    {
+      "columns": [
+        "class_other",
+        "class_Aves",
+        "class_Actinopterygii",
+        "class_Reptilia",
+        "class_Chondrichthyes",
+        "class_Amphibia",
+        "class_Mammalia",
+        "class_Bivalvia",
+        "class_Branchiopoda",
+        "class_Malacostraca"
+      ],
+      "indices": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ]
+    },
+    {
+      "columns": [
+        "climate_A",
+        "climate_B",
+        "climate_C",
+        "climate_D",
+        "climate_E"
+      ],
+      "indices": [
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "columns": [
+        "habitat_T",
+        "habitat_F",
+        "habitat_S",
+        "habitat_M"
+      ],
+      "indices": [
+        24,
+        25,
+        26,
+        27
+      ]
+    },
+    {
+      "columns": [
+        "migrate_T"
+      ],
+      "indices": [
+        28
+      ]
+    },
+    {
+      "columns": [
+        "food_other",
+        "food_P",
+        "food_O",
+        "food_H",
+        "food_C"
+      ],
+      "indices": [
+        29,
+        30,
+        31,
+        32,
+        33
+      ]
+    }
+  ],
+  "raw_input_probe_val_mse": 0.496639817687247,
+  "final_diagnostics": {
+    "z_std_mean": 0.39560677962085966,
+    "z_std_min": 0.11625505807328894,
+    "z_effective_rank": 12.14162752688447,
+    "probe_val_mse": 0.519209555064734
+  },
+  "z_effective_rank_val": 12.044634022292096,
+  "duration_seconds": 460.5779999999795,
+  "dataset_directory": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\data\\processed\\init_net",
+  "code_commit": "7c738d7d2e1b04105c1ef5ec1a8e2daa2af29005",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/train/run_full.py": "f4c03f9f80e18c31096370d7449a8619ec03651aeb16087354981aa4064d82c2",
+    "project_code/train/run_baseline.py": "a48b934056c7e01a7496d8a5de2e912794bcf671b80b626c9dc03518bbc073c8",
+    "project_code/train/train_pytorch_model.py": "94a054beeb2aeb048dedf1f57271fe44f0adf70c79ace099f3ae537cd9d5af0d",
+    "project_code/algorithms/neural_networks.py": "8999e5bd309d3e230cb732c34798c9cbc4e29393133d272f0063ce029536ce90",
+    "project_code/data/prepare_data_pytorch.py": "22e6775c6ba388df3f777f821244a6bbb959f095a714fdbd8af237453df67dde",
+    "project_code/train/run_e1.py": "dbec7cb445b3198feecb9ea29ce376a7db83fade4d3f6d2fcb949ed6cec0f71f",
+    "project_code/jepa/model.py": "57277b80a96607a020e0847e2f457248008da70ab2aa78304b7e851c3f5985db",
+    "project_code/jepa/pretrain.py": "66a002fbb2b6440b8b5c27ba61586b025c5db17dc4d21613e9b7e0672c01fcc6"
+  },
+  "config": {
+    "downstream_config": "configs/hc_initnet.json",
+    "group_prefixes": [
+      "class_",
+      "climate_",
+      "habitat_",
+      "food_"
+    ],
+    "model": {
+      "hidden": 64,
+      "encoder_layers": 2,
+      "encoder_heads": 4,
+      "encoder_ff": 128,
+      "encoder_dropout": 0.0,
+      "reg_tokens": 1,
+      "predictor_dim": 32,
+      "predictor_layers": 2,
+      "predictor_heads": 4,
+      "predictor_ff": 64,
+      "predictor_dropout": 0.0
+    },
+    "pretrain": {
+      "epochs": 300,
+      "batch_size": 256,
+      "learning_rate": 0.00036587,
+      "warmup_epochs": 10,
+      "weight_decay": 0.0,
+      "grad_clip": 1.0,
+      "ema_start": 0.996,
+      "ema_end": 1.0,
+      "context_share": [
+        0.136,
+        0.368
+      ],
+      "target_share": [
+        0.156,
+        0.622
+      ],
+      "n_targets": 4,
+      "diagnostics_every": 10,
+      "probe_ridge": 1.0
+    }
+  },
+  "environment": {
+    "python": "3.10.22",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "torch_threads": 1,
+    "packages": {
+      "torch": "2.5.1+cu124",
+      "numpy": "1.26.4",
+      "pandas": "2.2.2",
+      "scikit-learn": "1.5.1",
+      "ray": "2.35.0"
+    }
+  }
+}

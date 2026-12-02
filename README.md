@@ -7,6 +7,7 @@ The upstream README, attribution and citation instructions follow below.
 - [Training readiness and verified commands](docs/training-readiness.md)
 - [Baseline evidence](docs/baseline-evidence.json)
 - [Compact readiness result](docs/readiness-summary.json)
+- [Agent rules for the Mac and the training PC](CLAUDE.md)
 - Research roadmap and teaching materials live in the Tese repository. For a
   local checkout at `Tese/deb-jepa/`, the Tese entry point is `../README.md`.
 

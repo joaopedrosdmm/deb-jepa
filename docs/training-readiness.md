@@ -96,7 +96,10 @@ plans to move it to Linux later. Code, data and versioned results travel through
 this fork: the PC clones `codex/training-readiness`, runs `git pull` for code
 changes and commits outputs under `results/`; `results/readiness/` and `tune/`
 stay ignored. Cloning the public fork needs no sign-in. The first `git push` from
-the PC opens Git Credential Manager for João's GitHub sign-in.
+the PC opens Git Credential Manager for João's GitHub sign-in. On 2 December João
+chose to have a Claude session on the PC run this setup and later runs. The
+PC's rules for such sessions are in [CLAUDE.md](../CLAUDE.md): no code edits,
+commits limited to `results/`, and gated training.
 
 None of these commands has run on the PC yet. The lock was recorded on Apple
 Silicon, and on Windows its PyPI Torch wheel is CPU-only, so the third step swaps

@@ -26,7 +26,7 @@ These rules apply to any session running on the Windows training PC.
   João's step.
 - Run only the [verified commands](docs/training-readiness.md#verified-commands)
   and the checks in the
-  [training PC section](docs/training-readiness.md#training-pc--reported-1-december-2026-setup-not-yet-run),
+  [training PC section](docs/training-readiness.md#training-pc--set-up-2-december-2026-smoke-pending),
   unless João gives a run brief in chat: commit, command, seed, output directory
   and expected duration. GPU and full-length training stay gated until the run
   budget is agreed. The readiness runner accepts only CPU by design; do not

@@ -89,7 +89,7 @@ regeneration instruction; they remain historical evidence. Only the explicitly
 trusted upstream checkpoint is loaded as
 a whole-object pickle in the architecture compatibility test.
 
-## Training PC — reported 1 December 2026, setup not yet run
+## Training PC — set up 2 December 2026, smoke pending
 
 João's training machine is a Windows PC with an NVIDIA RTX 3090 (24 GB). He
 plans to move it to Linux later. Code, data and versioned results travel through
@@ -101,7 +101,40 @@ chose to have a Claude session on the PC run this setup and later runs. The
 PC's rules for such sessions are in [CLAUDE.md](../CLAUDE.md): no code edits,
 commits limited to `results/`, and gated training.
 
-None of these commands has run on the PC yet. The lock was recorded on Apple
+The PC session ran the setup below on 2 December, on Windows 11 with the
+existing Anaconda install (conda 24.5.0) rather than Miniconda:
+
+| Check | PC result |
+| --- | --- |
+| LF clone at `cbc4f46c`, data sizes | `train.csv` 914,204 bytes and `val.csv` 196,388 bytes, as on the Mac |
+| Environment | Python 3.10.22 |
+| CUDA Torch with driver 610.88 (CUDA 13.3) | `2.5.1+cu124 True NVIDIA GeForce RTX 3090` |
+| Focused checks | 21 tests OK |
+| Smoke | Stopped at start: `signal.SIGALRM` does not exist on Windows |
+
+Two fixes followed. The lock's `packaging` line pointed to a conda build
+directory, so `conda env create` failed on any new machine; it is now
+`packaging==26.3`, the version installed on the Mac. The PC worked around it
+and has 26.4, so it reinstalls 26.3 from the lock. The runner's deadline now
+falls back to a timer that interrupts the main thread when `SIGALRM` is
+missing; the interrupt arrives once Python bytecode runs again. Two new tests
+cover that path, bringing the focused checks to 23. On Windows, pip also
+installs `colorama`, a Windows-only dependency of `click` and `tqdm`. After a
+`git pull`, the PC runs:
+
+```bash
+conda run -n deb-jepa pip install -r requirements-lock.txt
+```
+
+```bash
+conda run -n deb-jepa python -m project_code.train.run_baseline --mode smoke --output results/readiness/smoke-pc
+```
+
+The reinstall from the lock keeps the CUDA Torch build, because
+`2.5.1+cu124` satisfies the `torch==2.5.1` pin. The PC smoke result is not yet
+recorded.
+
+The lock was recorded on Apple
 Silicon, and on Windows its PyPI Torch wheel is CPU-only, so the third step swaps
 in the CUDA 12.4 build of the same Torch version. `--no-deps` keeps the other
 pinned packages unchanged. The NVIDIA driver must report CUDA 12.4 or later in

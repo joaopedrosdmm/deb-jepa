@@ -244,6 +244,35 @@ runs on CPU. Three one-epoch CPU seeds run in parallel took 7.0 s each against
 6.4 s alone, so several seeds can share the 8-core CPU. The projections assume
 a constant epoch time; the first full run will confirm them.
 
+### E0 — 2 December 2026
+
+E0 re-trains the approved recipe on the training PC: commit `49f20fa9` (clean
+tree), CPU with one thread per run, seeds 42–46 run in parallel, 675 epochs and
+1,111,725 optimizer updates each. Outputs are versioned in `results/E0/seed-<n>`;
+epoch logs are in ignored `results/readiness/E0-logs`. Each run took about
+53.4 minutes: five parallel runs need about 4.75 s per epoch, slower than the
+single-run probe. Every checkpoint reloads with zero difference, all metrics are
+finite and no run scored the test split.
+
+Final-epoch validation metrics (mean ± sample standard deviation over five
+seeds; range in brackets):
+
+| Metric | E0 |
+| --- | --- |
+| logQ | 0.8176 ± 0.0048 [0.8119, 0.8252] |
+| sMAPE | 31.49 ± 0.26 |
+| MAPE | 3.07 ± 0.76 |
+| DEB Loss | 0.2368 ± 0.0026 |
+| validation loss | 0.4528 ± 0.0148 |
+| training loss | 0.2399 ± 0.0042 |
+
+Per seed, logQ is 0.8175, 0.8119, 0.8252, 0.8166 and 0.8165. The retained
+upstream checkpoint's file name records logQ 0.81327, within one standard
+deviation of the E0 mean. Validation logQ reaches its minimum between epochs
+379 and 621 (0.7975–0.8136) and drifts up slightly afterwards; the recipe has no
+early stopping, so the final epoch is reported. This supports a mechanical
+reproduction of the baseline on validation data; it is not a test-set claim.
+
 No claim of published-result reproduction should be made from these runs alone.
 
 ## Review workflow and remaining science

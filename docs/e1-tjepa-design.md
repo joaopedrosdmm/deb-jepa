@@ -1,0 +1,154 @@
+# E1 — T-JEPA encoder for HC-InitNet: design proposal
+
+Status: **implemented and run with the proposed defaults** (2 December 2026).
+João chose to run E1 with the defaults below (14 tokens, training split only,
+frozen encoder, arms E1 and E1-rand, validation logQ); Diogo's review of these
+choices is pending. Code: `project_code/jepa/`, `project_code/train/run_e1.py`,
+`configs/e1_tjepa.json`.
+
+### As implemented (where it differs from the proposal below)
+
+Hyperparameters follow the official code's launch script where the paper is
+silent, after checking [jose-melo/t-jepa](https://github.com/jose-melo/t-jepa):
+
+- EMA momentum ramps **linearly** 0.996 → 1.0 over all steps (the official
+  schedule), not cosine.
+- Masks: batch-shared sizes drawn per step; context covers 13.6–36.8 % of the
+  14 tokens (2–5 tokens), each of 4 target masks 15.6–62.2 % (2–9 tokens) of
+  the tokens outside the context. Targets may overlap each other, never the
+  context. [REG] is prepended, never masked, and dropped from outputs.
+- Optimization: AdamW, lr 3.6587e-4 with 10 warm-up epochs then cosine to 0,
+  weight decay 0, batch 256, 300 epochs (7 steps per epoch, 2,100 updates),
+  gradient clipping at 1.0, CPU (about 1 s per epoch).
+- Predictor: width 32, 2 layers, 4 heads, feed-forward 64. Encoders: h = 64,
+  2 layers, 4 heads, feed-forward 128, pre-norm, final LayerNorm, dropout 0.
+- **z comes from the target (EMA) encoder**, as in the official linear probe,
+  mean-pooled over the 14 tokens; the [REG] output is excluded.
+- Each seed pretrains its own encoder with the same seed as its downstream
+  run, so the seed spread includes pretraining variance. E1-rand for seed *s*
+  uses exactly the initial weights that E1 seed *s* starts from.
+- Diagnostics every 10 epochs (`pretrain/traces.csv`): per-dimension standard
+  deviation of z on train (mean and min), effective rank (RankMe), and a
+  masked ridge probe (alpha 1) from standardized z to the transformed DEB
+  targets, validation MSE, next to the same probe on the raw inputs. They are
+  monitored only; nothing is selected on them.
+- The derived dataset (`<run>/init_net/`, raw columns plus `z_0..z_63` as
+  standardized inputs) is ignored by git and reproducible from
+  `pretrain/encoder.pt`.
+
+E1 asks one question: does a self-supervised T-JEPA representation of the 34
+species inputs improve HC-InitNet's DEB parameter predictions over E0, the
+re-trained MLP baseline? Everything except the input representation stays as
+in E0, so a difference can be attributed to the representation.
+
+Method reference: Thimonier et al., *T-JEPA: Augmentation-Free Self-Supervised
+Learning for Tabular Data*, ICLR 2025 ([arXiv 2410.05016](https://arxiv.org/abs/2410.05016),
+official code [jose-melo/t-jepa](https://github.com/jose-melo/t-jepa)). Final
+hyperparameters are mostly not stated in the paper; the code must be checked
+before implementation.
+
+## What E1 keeps from E0
+
+- Data: `data/processed/init_net`, the same 1,647 / 353 / 353 split. Test is not
+  scored until the final comparison.
+- Downstream model: `DEBNetHC` with E0's architecture, `MaskedMSELoss`, AdamW
+  settings, batch size 1, 675 epochs, no early stopping, CPU.
+- Evaluation: the upstream validation metrics (logQ, sMAPE, MAPE, DEB Loss).
+- Seeds 42–46, one run per seed, `run_full`-style provenance and outputs.
+
+## Inputs as tokens
+
+The 34 input columns form 14 semantic features, one token each:
+
+| Token | Columns | Encoding |
+| --- | --- | --- |
+| `ab`, `am`, `Wwb`, `Wwp`, `Wwi`, `Ri` | 1 each | log, then standardized (as E0) |
+| `T_typical` | 1 | standardized |
+| `d_V` | 1 | raw, as in E0 (18 distinct values) |
+| `metamorphosis`, `migrate_T` | 1 each | binary |
+| `class` | 10 | one-hot (exactly one per species) |
+| `climate` | 5 | multi-hot (1–5 per species) |
+| `habitat` | 4 | multi-hot (1–3) |
+| `food` | 5 | multi-hot (1–3) |
+
+As in the paper, each token has its own `Linear(e_j, h)` (e_j = 1 for scalars,
+the group width otherwise), plus a learned feature-index embedding. Grouping the
+one-hot and multi-hot columns means a mask hides "the climate" as a whole
+rather than leaking it through sibling columns. Scalers are fitted on the
+training split only, as in E0.
+
+## Pretraining (self-supervised, no DEB targets)
+
+- **Context encoder** f_θ: a small transformer encoder over the visible tokens.
+  Proposed start: h = 64, 2 layers, 4 heads, feed-forward 128, dropout 0.
+- **Target encoder**: same architecture; weights are an EMA of f_θ with
+  stop-gradient. It sees all 14 tokens; target masks select from its output.
+  EMA decay ramps from 0.996 to 1.0 (cosine), within the paper's searched range.
+- **Predictor** g_φ: a 2-layer transformer at width 32, fed the context outputs
+  plus learned mask tokens with the target positions' index embeddings.
+- **Masks** per sample: one context mask and 4 target masks (the paper's number),
+  never overlapping the context. With 14 tokens: context keeps 30–70 % of the
+  tokens; each target mask covers 1–3 of the remaining tokens.
+- **Anti-collapse**: one regularization token [REG] appended on both paths and
+  never masked, dropped before the loss and for downstream use. The paper
+  found it critical to escape collapse with EMA alone.
+- **Loss**: mean squared L2 distance between predicted and target-encoder
+  representations of each target token (paper Eq. 5).
+- **Optimization**: AdamW, cosine learning-rate decay, batch 256, about 300
+  epochs (about 7 steps per epoch on 1,647 rows); GPU or CPU after a timing probe.
+- **Data**: training-split species only. Validation and test species are never
+  seen, not even without labels.
+- **Collapse monitoring**, logged per epoch: per-dimension standard deviation and
+  effective rank of target representations, and a ridge linear probe from the
+  pooled representation to the transformed DEB targets, scored on validation
+  (the paper selects hyperparameters with a linear probe).
+
+## Downstream arms
+
+The pretrained context encoder is frozen and run once over all species with no
+masking. Mean-pooling the 14 output tokens gives z ∈ ℝ^h. Because the encoder is
+frozen, z can be precomputed and the downstream training is the E0 recipe on new
+input columns, on CPU, at E0 speed.
+
+| Arm | DEBNetHC input | Isolates |
+| --- | --- | --- |
+| E0 (done) | raw 34 inputs | baseline |
+| **E1** | raw 34 inputs ⊕ z | added value of the T-JEPA representation |
+| E1-rand | raw 34 inputs ⊕ z from an untrained, randomly initialized encoder | extra input width without pretraining |
+| E1-z (optional) | z only | whether z alone carries the information, as in the paper |
+
+E1-rand is the matched control: if E1 beats E0 but not E1-rand, the gain comes
+from the extra inputs, not from self-supervision. `z` columns are standardized
+with training-split statistics. The skip connection carries the full input, as
+in E0.
+
+## Comparison and success criterion
+
+Primary endpoint: final-epoch validation logQ, mean ± standard deviation over
+seeds 42–46, E1 against E0 and E1-rand. A difference smaller than the seed
+spread is not a result. Secondary: sMAPE, DEB Loss and per-parameter logQ. Test
+metrics are computed once, for the arms chosen at the end. Biological
+feasibility and calibration remain separate, later endpoints.
+
+## Risks
+
+- **Data size.** The paper's smallest dataset has about 20,000 rows; ours has
+  1,647. Pretraining may overfit or learn little, and E1 may match E0. That is a
+  valid finding; E1-rand and the linear probe will show which.
+- **Few tokens.** 14 tokens leave little room for masks; the mask ranges above
+  may need tuning.
+- **Tuning budget.** The paper tunes by Bayesian optimization. Proposed here: a
+  small grid (h ∈ {32, 64}, layers ∈ {1, 2}, context share, learning rate)
+  scored by the validation linear probe only, so the E1 downstream runs stay
+  untuned against validation logQ.
+
+## Decisions needed (João, Diogo)
+
+1. Approve the 14-token grouping, or use one token per column (34 tokens).
+2. Pretraining data: training split only (proposed), or also species from
+   `data/species` (5,626 AmP folders) outside `init_net`. These would need their
+   inputs extracted with the MATLAB pipeline, and must exclude validation and
+   test species.
+3. Frozen encoder (proposed) or fine-tuning during the downstream training.
+4. Arms: E1 and E1-rand (proposed); add E1-z?
+5. Primary endpoint: validation logQ (proposed), or another metric.

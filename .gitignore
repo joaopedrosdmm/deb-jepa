@@ -183,3 +183,6 @@ results/readiness/
 
 # macOS Finder metadata
 .DS_Store
+
+# E1 derived datasets (reproducible from pretrain/encoder.pt)
+results/E1/*/init_net/

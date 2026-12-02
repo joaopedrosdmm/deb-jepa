@@ -34,9 +34,34 @@ def gather_tokens(x, index):
     return torch.gather(x, 1, index.unsqueeze(-1).expand(-1, -1, x.size(-1)))
 
 
-def _transformer(width, layers, heads, feedforward, dropout):
+def _transformer(width, layers, heads, feedforward, dropout, final_norm=True):
     layer = nn.TransformerEncoderLayer(width, heads, feedforward, dropout, batch_first=True, norm_first=True)
-    return nn.TransformerEncoder(layer, layers, norm=nn.LayerNorm(width), enable_nested_tensor=False)
+    return nn.TransformerEncoder(layer, layers, norm=nn.LayerNorm(width) if final_norm else None,
+                                 enable_nested_tensor=False)
+
+
+def variance_term(z, eps=1e-4):
+    """VICReg hinge on the per-dimension standard deviation across the batch."""
+    return nn.functional.relu(1 - torch.sqrt(z.var(dim=0) + eps)).mean()
+
+
+def covariance_term(z):
+    """VICReg penalty on off-diagonal covariance, normalized by the dimension."""
+    z = z - z.mean(dim=0)
+    cov = z.T @ z / (z.size(0) - 1)
+    off = cov - torch.diag(torch.diag(cov))
+    return off.pow(2).sum() / z.size(1)
+
+
+def sigreg(z, generator, slices=256, knots=17):
+    """LeJEPA's sketched isotropic-Gaussian test: Epps-Pulley statistic on random 1-D projections."""
+    a = torch.randn(z.size(1), slices, generator=generator)
+    a = a / a.norm(dim=0)
+    t = torch.linspace(-5, 5, knots)
+    window = torch.exp(-0.5 * t ** 2)
+    projected = (z @ a).unsqueeze(-1) * t
+    error = (torch.cos(projected).mean(0) - window) ** 2 + torch.sin(projected).mean(0) ** 2
+    return torch.trapz(error * window, t, dim=-1).mean() * z.size(0)
 
 
 class FeatureTokenizer(nn.Module):
@@ -55,14 +80,14 @@ class FeatureTokenizer(nn.Module):
 
 
 class Encoder(nn.Module):
-    def __init__(self, groups, hidden, layers, heads, feedforward, dropout, reg_tokens):
+    def __init__(self, groups, hidden, layers, heads, feedforward, dropout, reg_tokens, final_norm=True):
         super().__init__()
         self.tokenizer = FeatureTokenizer(groups, hidden)
         self.reg_tokens = reg_tokens
         self.reg = nn.Parameter(torch.zeros(1, reg_tokens, hidden)) if reg_tokens else None
         if self.reg is not None:
             nn.init.trunc_normal_(self.reg, std=0.02)
-        self.blocks = _transformer(hidden, layers, heads, feedforward, dropout)
+        self.blocks = _transformer(hidden, layers, heads, feedforward, dropout, final_norm)
 
     def forward(self, x, keep=None):
         """x: (B, n_inputs) transformed inputs; keep: (B, K) visible token indices or None for all."""
@@ -75,7 +100,7 @@ class Encoder(nn.Module):
 
 
 class Predictor(nn.Module):
-    def __init__(self, n_tokens, hidden, width, layers, heads, feedforward, dropout):
+    def __init__(self, n_tokens, hidden, width, layers, heads, feedforward, dropout, residual_bias=None):
         super().__init__()
         self.inp = nn.Linear(hidden, width)
         self.mask_token = nn.Parameter(torch.zeros(1, 1, width))
@@ -84,13 +109,17 @@ class Predictor(nn.Module):
         nn.init.trunc_normal_(self.position, std=0.02)
         self.blocks = _transformer(width, layers, heads, feedforward, dropout)
         self.out = nn.Linear(width, hidden)
+        # ResidualPred (Drive vs. Decay): a learned additive bias on each token's attention to itself.
+        self.residual_bias = None if residual_bias is None else nn.Parameter(torch.tensor(float(residual_bias)))
 
     def forward(self, context, context_index, target_index):
         position = self.position.expand(context.size(0), -1, -1)
         visible = self.inp(context) + gather_tokens(position, context_index)
         queries = self.mask_token.expand(context.size(0), target_index.size(1), -1) \
             + gather_tokens(position, target_index)
-        x = self.blocks(torch.cat([visible, queries], dim=1))
+        x = torch.cat([visible, queries], dim=1)
+        mask = None if self.residual_bias is None else torch.eye(x.size(1)) * self.residual_bias
+        x = self.blocks(x, mask=mask)
         return self.out(x[:, context.size(1):])
 
 
@@ -99,22 +128,48 @@ class TJEPA(nn.Module):
         super().__init__()
         self.n_tokens = len(groups)
         self.context_encoder = Encoder(groups, cfg["hidden"], cfg["encoder_layers"], cfg["encoder_heads"],
-                                       cfg["encoder_ff"], cfg["encoder_dropout"], cfg["reg_tokens"])
+                                       cfg["encoder_ff"], cfg["encoder_dropout"], cfg["reg_tokens"],
+                                       cfg.get("final_norm", True))
         self.target_encoder = copy.deepcopy(self.context_encoder)
         for p in self.target_encoder.parameters():
             p.requires_grad_(False)
         self.predictor = Predictor(self.n_tokens, cfg["hidden"], cfg["predictor_dim"], cfg["predictor_layers"],
-                                   cfg["predictor_heads"], cfg["predictor_ff"], cfg["predictor_dropout"])
+                                   cfg["predictor_heads"], cfg["predictor_ff"], cfg["predictor_dropout"],
+                                   cfg.get("predictor_residual_bias"))
+        self.last_terms = {}
 
-    def loss(self, x, context_index, target_indices):
-        """Mean squared error between predicted and target-encoder token representations."""
+    def loss(self, x, context_index, target_indices, regularizer=None, generator=None):
+        """Mean squared error between predicted and target token representations.
+
+        Without ``regularizer`` this is T-JEPA's loss against the EMA target encoder. ``vicreg``
+        adds variance and covariance terms on the pooled context-encoder output. ``sigreg``
+        drops the EMA teacher: the target comes from the context encoder itself, with gradient,
+        and LeJEPA's SIGReg acts on the pooled full-input representation.
+        """
+        kind = None if regularizer is None else regularizer["kind"]
         context = self.context_encoder(x, context_index)
-        with torch.no_grad():
-            target = self.target_encoder(x)
+        if kind == "sigreg":
+            target = self.context_encoder(x)
+        else:
+            with torch.no_grad():
+                target = self.target_encoder(x)
         n = len(target_indices)
         targets = torch.cat(target_indices, dim=0)
         predicted = self.predictor(context.repeat(n, 1, 1), context_index.repeat(n, 1), targets)
-        return nn.functional.mse_loss(predicted, gather_tokens(target.repeat(n, 1, 1), targets))
+        prediction = nn.functional.mse_loss(predicted, gather_tokens(target.repeat(n, 1, 1), targets))
+        self.last_terms = {"prediction": prediction.item()}
+        if kind is None:
+            return prediction
+        if kind == "vicreg":
+            pooled = context.mean(dim=1)
+            var, cov = variance_term(pooled), covariance_term(pooled)
+            self.last_terms.update(variance=var.item(), covariance=cov.item())
+            return prediction + regularizer["variance"] * var + regularizer["covariance"] * cov
+        if kind == "sigreg":
+            reg = sigreg(target.mean(dim=1), generator, regularizer.get("slices", 256))
+            self.last_terms.update(sigreg=reg.item())
+            return (1 - regularizer["weight"]) * prediction + regularizer["weight"] * reg
+        raise ValueError(f"unknown regularizer {kind!r}")
 
     @torch.no_grad()
     def update_target(self, momentum):
@@ -122,14 +177,17 @@ class TJEPA(nn.Module):
             k.mul_(momentum).add_(q.detach(), alpha=1 - momentum)
 
     @torch.no_grad()
-    def embed(self, x, batch_size=1024):
-        """Mean-pooled target-encoder representation of all tokens, without masking."""
+    def encode_tokens(self, x, batch_size=1024):
+        """Target-encoder representation of every token, without masking: (N, T, h)."""
         was_training = self.training
         self.eval()
-        out = torch.cat([self.target_encoder(x[i:i + batch_size]).mean(dim=1)
-                         for i in range(0, x.size(0), batch_size)])
+        out = torch.cat([self.target_encoder(x[i:i + batch_size]) for i in range(0, x.size(0), batch_size)])
         self.train(was_training)
         return out
+
+    def embed(self, x, batch_size=1024):
+        """Mean-pooled target-encoder representation of all tokens, without masking."""
+        return self.encode_tokens(x, batch_size).mean(dim=1)
 
 
 def _count(n_tokens, share, u):

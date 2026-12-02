@@ -152,3 +152,35 @@ feasibility and calibration remain separate, later endpoints.
 3. Frozen encoder (proposed) or fine-tuning during the downstream training.
 4. Arms: E1 and E1-rand (proposed); add E1-z?
 5. Primary endpoint: validation logQ (proposed), or another metric.
+
+## Pretraining screen (anti-collapse variants)
+
+Added 2 December 2026, after the seed-42 check showed dimensional collapse
+(effective rank 23.5 → 9.4) and no probe gain. Variants follow
+[the anti-collapse note](e1-anticollapse-research.md) §3.2; each changes one
+thing relative to the E1 default. Runner: `project_code/train/run_e1_screen.py`.
+
+| Variant | Change |
+| --- | --- |
+| `untrained` | no pretraining (the E1-rand encoder); the reference to beat |
+| `default` | E1 as run |
+| `no-reg` | no [REG] token |
+| `context-30-70` | context share 30–70 % instead of 13.6–36.8 % |
+| `residual-pred` | learned diagonal attention bias in the predictor, initial value 10 |
+| `vicreg` | + 1.0 × variance hinge + 0.04 × covariance penalty on the pooled context-encoder output |
+| `sigreg` | no EMA teacher: target from the context encoder with gradient, 0.95 × prediction + 0.05 × SIGReg on pooled z, no final LayerNorm |
+
+Seeds 42–44, 300 epochs each, CPU. Everything uses the **training split only**:
+probes are 5-fold ridge regressions (alpha 1) inside it; the validation split is
+not read. Diagnostics every 25 epochs: per-dimension spread of pooled z,
+per-token spread, effective rank of pooled z and of all 14 tokens, mean cosine
+similarity, and three probes — z → DEB targets, raw inputs ⊕ z → DEB targets,
+z → raw inputs.
+
+**Selection rule, fixed before any screen result:** the primary score is the
+5-fold probe error from raw inputs ⊕ z to the transformed DEB targets
+(`probe_raw_z`), because that is what DEBNetHC receives. A variant earns a
+5-seed downstream arm only if its mean over seeds 42–44 is below the
+`untrained` mean by more than twice the larger of the two seed standard
+deviations. If several qualify, only the lowest goes forward. The other
+diagnostics are reported, not used for selection.

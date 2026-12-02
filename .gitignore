@@ -186,3 +186,4 @@ results/readiness/
 
 # E1 derived datasets (reproducible from pretrain/encoder.pt)
 results/E1/*/init_net/
+results/E1-screen/*/encoder.pt

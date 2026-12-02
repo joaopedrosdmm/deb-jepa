@@ -9,10 +9,10 @@ import numpy as np
 import pandas as pd
 import torch
 
-from project_code.jepa.model import TJEPA, momentum_schedule, sample_masks, token_groups
+from project_code.jepa.model import TJEPA, momentum_schedule, sample_masks, sigreg, token_groups
 from project_code.jepa.pretrain import effective_rank, pretrain, ridge_probe
 from project_code.train import run_baseline as readiness
-from project_code.train import run_e1, run_full
+from project_code.train import run_e1, run_e1_screen, run_full
 
 CONFIG = json.loads((readiness.ROOT / "configs/e1_tjepa.json").read_text())
 
@@ -93,6 +93,65 @@ class TJEPAModelTests(unittest.TestCase):
         self.assertLess(ridge_probe((x[:150], y[:150], m[:150]), (x[150:], y[150:], m[150:]), 1e-6), 1e-8)
         self.assertAlmostEqual(effective_rank(np.outer(rng.normal(size=100), rng.normal(size=8))), 1.0, places=6)
         self.assertGreater(effective_rank(rng.normal(size=(500, 8))), 7.0)
+
+
+class ScreenVariantTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        TJEPAModelTests.setUpClass.__func__(cls)
+
+    def batch(self):
+        generator = torch.Generator().manual_seed(4)
+        context, targets = sample_masks(32, 14, generator, (0.3, 0.5), (0.2, 0.3), 4)
+        return torch.randn(32, 34), context, targets, generator
+
+    def test_residual_bias_is_trained_and_absent_by_default(self):
+        self.assertIsNone(TJEPA(self.groups, CONFIG["model"]).predictor.residual_bias)
+        model = TJEPA(self.groups, dict(CONFIG["model"], predictor_residual_bias=10.0))
+        x, context, targets, _ = self.batch()
+        model.loss(x, context, targets).backward()
+        self.assertIsNotNone(model.predictor.residual_bias.grad)
+
+    def test_regularized_losses_are_finite(self):
+        x, context, targets, generator = self.batch()
+        vic = {"kind": "vicreg", "variance": 1.0, "covariance": 0.04}
+        model = TJEPA(self.groups, CONFIG["model"])
+        loss = model.loss(x, context, targets, vic, generator)
+        loss.backward()
+        self.assertTrue(torch.isfinite(loss))
+        self.assertEqual(set(model.last_terms), {"prediction", "variance", "covariance"})
+        model = TJEPA(self.groups, dict(CONFIG["model"], final_norm=False))
+        loss = model.loss(x, context, targets, {"kind": "sigreg", "weight": 0.05}, generator)
+        loss.backward()
+        self.assertTrue(torch.isfinite(loss))
+        # SIGReg gradients reach the encoder through the target path as well.
+        self.assertTrue(all(p.grad is None for p in model.target_encoder.parameters()))
+
+    def test_sigreg_prefers_gaussian_embeddings(self):
+        g = torch.Generator().manual_seed(5)
+        gaussian = sigreg(torch.randn(512, 16, generator=g), torch.Generator().manual_seed(6))
+        collapsed = sigreg(torch.zeros(512, 16), torch.Generator().manual_seed(6))
+        self.assertLess(gaussian, 0.1 * collapsed)
+
+    def test_sigreg_pretraining_keeps_target_equal_to_context(self):
+        cfg = dict(CONFIG["pretrain"], epochs=1, batch_size=32, warmup_epochs=1,
+                   regularizer={"kind": "sigreg", "weight": 0.05, "slices": 16})
+        model = TJEPA(self.groups, dict(CONFIG["model"], final_norm=False))
+        pretrain(model, torch.randn(64, 34), cfg, torch.Generator().manual_seed(7))
+        self.assertTrue(all(torch.equal(q, k) for q, k in
+                            zip(model.context_encoder.parameters(), model.target_encoder.parameters())))
+
+    def test_screen_runs_every_variant_on_training_split_only(self):
+        torch.set_num_threads(1)
+        with tempfile.TemporaryDirectory() as tmp:
+            for variant in run_e1_screen.VARIANTS:
+                output = Path(tmp) / variant
+                with patch("builtins.print"):
+                    report = run_e1_screen.run(CONFIG, variant, 3, output, epochs=1)
+                self.assertFalse(report["validation_used"])
+                self.assertEqual(sorted(p.name for p in output.iterdir()), ["encoder.pt", "report.json", "traces.csv"])
+                self.assertEqual(report["optimizer_updates"], 0 if variant == "untrained" else 7)
+                self.assertTrue(np.isfinite(list(report["final"].values())).all())
 
 
 class E1RunnerTests(unittest.TestCase):

@@ -264,6 +264,10 @@ Reading:
   losing to E0 downstream (0.826 vs 0.818). A linear probe cannot see what the
   nonlinear MLP already extracts from the raw inputs, so it overstates z.
 
+A follow-up screen of mask schemes (whole trait blocks as targets, weighted
+targets) is designed in [e1-masking-screen.md](e1-masking-screen.md) (3 December
+2026, not run).
+
 ### No-[REG] downstream arm — 3 December 2026
 
 The screen winner (`configs/e1_tjepa_noreg.json`, E1 without [REG]) ran on seeds

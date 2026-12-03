@@ -410,6 +410,9 @@ on (rtol 1e-6), and that a 1-epoch run re-scores to its recorded logQ. Smoke
 A full run should take about as long as E1-noreg's downstream run (3,105 s for
 seed 42; E0 took 3,213 s), so about 1 h per seed on one thread.
 
+Masking variants that could give E1-z a better z (block and weighted targets)
+are designed, not built, in [e1-masking-screen.md](e1-masking-screen.md).
+
 ## Review workflow and remaining science
 
 Work on small `codex/` branches in your fork. Diogo can review proposed changes

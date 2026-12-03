@@ -341,7 +341,7 @@ in parallel.
 ### Foundation-model baselines — 3 December 2026 (built; not yet run)
 
 TabPFN v2, TabICL and Mitra run in a separate Conda environment, `deb-tfm`
-(Python 3.11, Torch `2.5.1+cu124`; versions in `requirements-tfm-lock.txt`),
+(Python 3.11, Torch `2.6.0+cu124`; versions in `requirements-tfm-lock.txt`),
 so `deb-jepa` stays unchanged (its `pip freeze` was compared before and after).
 `python -m project_code.tfm.export` (deb-jepa) writes E0's preprocessed
 train/validation arrays to the ignored `results/TFM/data/trainval.npz`;
@@ -354,12 +354,19 @@ SHA-256 is recorded:
 | --- | --- | --- | --- |
 | TabPFN v2 | tabpfn 10.3.0 (`ModelVersion.V2`) | `tabpfn-v2-regressor.ckpt` | `2ab5a07d5c41` |
 | TabICL | tabicl 2.2.0 | `jingang/TabICL` `tabicl-regressor-v2-20260212.ckpt` | `0db9cb538f11` |
-| Mitra | autogluon.tabular 1.4.0 | `autogluon/mitra-regressor` | not yet downloaded |
+| Mitra | autogluon.tabular 1.4.0 (`MitraRegressor` defaults: 50 fine-tuning steps) | `autogluon/mitra-regressor` `model.safetensors` | `d8e75c62af0b` |
 
-Smokes (one output, 200 training rows, no validation) passed for TabPFN (4.6 s)
-and TabICL (3.5 s). Mitra does not import yet: AutoGluon pulled
-transformers 5.25.1, which disables itself under Torch < 2.6
-(`NameError: name 'LRScheduler' is not defined`); the fix awaits João's choice.
+`deb-tfm` first had Torch 2.5.1, like `deb-jepa`, but AutoGluon pulled
+transformers 5.25.1, which disables itself under Torch < 2.6, so Mitra failed to
+import (`NameError: name 'LRScheduler' is not defined`). On João's go-ahead
+`deb-tfm` alone moved to Torch `2.6.0+cu124`; `pip check` is clean and
+`deb-jepa` is unchanged. The foundation models are a separate recipe family from
+E0/E1/J1 (see [evaluation-protocol.md](evaluation-protocol.md#devices)), so their
+Torch version does not enter those comparisons.
+
+Smokes under Torch 2.6 (one output, 200 training rows, no validation; ignored
+`results/readiness/tfm-smoke-t26-<model>`) passed offline for TabPFN (5.1 s),
+TabICL (3.7 s) and Mitra (26.1 s).
 
 ```bash
 conda run -n deb-tfm python -m project_code.tfm.run_tfm --model tabpfn --seed 42 --output results/TFM/tabpfn/seed-42

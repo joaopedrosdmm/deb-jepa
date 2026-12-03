@@ -40,8 +40,9 @@ def make_regressor(model, seed, device):
         return reg, lambda r: r.model_path_
     if model == "mitra":
         from autogluon.tabular.models.mitra.sklearn_interface import MitraRegressor
+        from huggingface_hub import try_to_load_from_cache
         reg = MitraRegressor(device=device, seed=seed)
-        return reg, lambda r: None
+        return reg, lambda r: try_to_load_from_cache(r.hf_reg_model, "model.safetensors")
     raise ValueError(f"model must be one of {MODELS}")
 
 

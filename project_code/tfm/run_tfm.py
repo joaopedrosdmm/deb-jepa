@@ -138,6 +138,8 @@ def _run(model, seed, data, output, device, smoke, factory, start):
     report = {"mode": "tfm", "model": model, "seed": seed, "device": device, "smoke": smoke, "test_scored": False,
               "splits_predicted": sorted(k[2:] for k in arrays if k.startswith("y_")),
               "dataset_directory": meta["dataset_directory"], "input_file": str(data), "input_sha256": meta["npz_sha256"],
+              "data_files": meta["data_files"], "export_code_commit": meta["code_commit"],
+              "export_source_sha256": meta["source_sha256"],
               "training_rows_per_output": rows, "seconds_per_output": timings,
               "checkpoints": {c: sha256(c) for c in checkpoints},
               "code_commit": git("rev-parse", "HEAD"),

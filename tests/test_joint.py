@@ -117,6 +117,9 @@ class JointTests(unittest.TestCase):
             self.assertFalse(report["test_scored"])
             scored = compare_arms.run_predictions(out, "val")  # raises unless it matches the recorded logQ
             self.assertAlmostEqual(scored["logQ"], report["validation_metrics"]["logQ"], delta=1e-6)
+            wrong = joint.augment_types(self.types, 64)
+            with self.assertRaisesRegex(ValueError, "column types differ"):
+                joint.restore_checkpoint(out / "checkpoint.pt", col_types=wrong)
             with self.assertRaisesRegex(ValueError, "already exists"):
                 run_joint.run(self.jcfg, "rand", 42, out, epochs=1)
 

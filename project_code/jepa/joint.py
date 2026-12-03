@@ -181,10 +181,15 @@ def checkpoint_payload(model, config, types, joint):
                         for k in ("input", "output")}}
 
 
-def restore_checkpoint(path):
-    """Rebuild a JointDEBNet from its checkpoint (strict) in eval mode."""
+def restore_checkpoint(path, col_types=None):
+    """Rebuild a JointDEBNet from its checkpoint (strict) in eval mode.
+
+    With ``col_types`` the checkpoint must have been trained on exactly those columns.
+    """
     saved = torch.load(path, map_location="cpu", weights_only=True)
     types, training, joint = saved["column_types"], saved["config"]["training"], saved["joint"]
+    if col_types is not None and types != col_types:
+        raise ValueError(f"{path}: checkpoint column types differ from the dataset")
     scalers = {}
     for kind in ("input", "output"):
         cols = types[kind]

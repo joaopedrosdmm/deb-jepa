@@ -14,7 +14,10 @@ and reports:
 
 Run modes: ``full`` (run_full / E1 downstream), ``joint`` (run_joint) and ``tfm``
 (run_tfm predictions, clipped at DEBNetHC's bound). The test split needs
-``--final-test``, an output under ``results/final-test/`` and an empty such folder.
+``--final-test``, an output under ``results/final-test/`` and an empty such folder; the
+library functions refuse it too unless ``final_test=True``. Foundation-model runs only
+predict test when made from a ``--final-test`` export, so the test scoring reads them
+through ``--arms-config configs/arms-final-test.json``.
 """
 import argparse
 import csv
@@ -109,10 +112,15 @@ def log_parameters(y_pred, y_true, data, types):
     return log_pred, log_true
 
 
-def run_predictions(run_dir, split="val"):
-    """Rebuild one run's predictions on ``split`` and check them against the recorded logQ."""
+def run_predictions(run_dir, split="val", final_test=False):
+    """Rebuild one run's predictions on ``split`` and check them against the recorded logQ.
+
+    The test split is refused unless ``final_test`` is true (the one scoring of test).
+    """
     if split not in SPLITS:
         raise ValueError(f"split must be one of {SPLITS}")
+    if split == "test" and not final_test:
+        raise ValueError("the test split is scored only with final_test=True (see docs/evaluation-protocol.md)")
     run_dir = Path(run_dir)
     report = json.loads((run_dir / "report.json").read_text())
     mode = report["mode"]
@@ -126,9 +134,11 @@ def run_predictions(run_dir, split="val"):
         y_pred = model.predict(data["input"])
     elif mode == "joint":
         from ..jepa import joint
-        model = joint.restore_checkpoint(run_dir / "checkpoint.pt")
+        model = joint.restore_checkpoint(run_dir / "checkpoint.pt", col_types=types)
         y_pred = model.predict(data["input"])
     elif mode == "tfm":
+        if report.get("data_files") != manifest["files"]:
+            raise ValueError(f"{run_dir}: data files differ from the ones the export was made from")
         with np.load(run_dir / "predictions.npz", allow_pickle=False) as npz:
             saved = dict(npz)
         if f"y_{split}" not in saved:
@@ -202,13 +212,14 @@ def guard_output(output, split, final_test):
     return output
 
 
-def compare(reference, arms, seeds, split="val", overlap=None, arms_config=ARMS_CONFIG):
+def compare(reference, arms, seeds, split="val", overlap=None, arms_config=ARMS_CONFIG, final_test=False):
     patterns = json.loads(Path(arms_config).read_text())
     names = [reference] + [a for a in arms if a != reference]
     unknown = [a for a in names if a not in patterns]
     if unknown:
         raise ValueError(f"unknown arms {unknown}; add them to {arms_config}")
-    runs = {a: [run_predictions(ROOT / patterns[a].format(seed=s), split) for s in seeds] for a in names}
+    runs = {a: [run_predictions(ROOT / patterns[a].format(seed=s), split, final_test) for s in seeds]
+            for a in names}
     check_comparable([r for rs in runs.values() for r in rs])
     for a in names:
         if [r["seed"] for r in runs[a]] != list(seeds):
@@ -272,11 +283,13 @@ def main(argv=None):
     parser.add_argument("--overlap", type=Path, help="JSON with species lists per split to report without")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--final-test", action="store_true", help="the one scoring of the test split")
+    parser.add_argument("--arms-config", type=Path, default=ARMS_CONFIG,
+                        help="arm name -> run directory pattern (configs/arms-final-test.json for the test scoring)")
     args = parser.parse_args(argv)
     torch.set_num_threads(4)
     output = guard_output(args.output, args.split, args.final_test)
     overlap = json.loads(args.overlap.read_text())[args.split] if args.overlap else []
-    result = compare(args.reference, args.arms, args.seeds, args.split, overlap)
+    result = compare(args.reference, args.arms, args.seeds, args.split, overlap, args.arms_config, args.final_test)
     command = "python -m project_code.evaluate.compare_arms " + " ".join(argv if argv is not None else
                                                                          __import__("sys").argv[1:])
     result = write_outputs(result, output, command)

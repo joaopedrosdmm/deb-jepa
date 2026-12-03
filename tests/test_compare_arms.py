@@ -90,6 +90,21 @@ class OutputGuardTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "already exists"):
                 ca.guard_output(Path(tmp), "val", False)
 
+    def test_library_refuses_test_split_without_final_test(self):
+        # Checked before any run directory is read, so no runs are needed.
+        with self.assertRaisesRegex(ValueError, "scored only with final_test"):
+            ca.run_predictions("does-not-exist", "test")
+        with self.assertRaisesRegex(ValueError, "scored only with final_test"):
+            ca.compare("E0", ["E1"], [42], split="test")
+
+    def test_arm_configs_name_the_same_arms(self):
+        val = json.loads(ca.ARMS_CONFIG.read_text())
+        final = json.loads((runner.ROOT / "configs/arms-final-test.json").read_text())
+        self.assertEqual(val.keys(), final.keys())
+        self.assertTrue(all(final[a].startswith("results/TFM-final/") for a in final if a.startswith("TFM-")))
+        self.assertEqual({a: p for a, p in val.items() if not a.startswith("TFM-")},
+                         {a: p for a, p in final.items() if not a.startswith("TFM-")})
+
 
 class DataTests(unittest.TestCase):
     @classmethod

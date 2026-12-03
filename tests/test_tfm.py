@@ -52,6 +52,7 @@ class TfmTests(unittest.TestCase):
         self.assertFalse(any(k.endswith("_test") for k in s))
         meta = json.loads(self.data.with_suffix(".json").read_text())
         self.assertEqual(meta["splits"], ["train", "val"])
+        self.assertIn("project_code/tfm/export.py", meta["source_sha256"])
         with self.assertRaisesRegex(ValueError, "already exists"):
             export.export(self.data)
 
@@ -76,8 +77,16 @@ class TfmTests(unittest.TestCase):
         self.assertEqual(scored["mode"], "tfm")
         self.assertTrue(np.isfinite(scored["logQ"]))
         self.assertIsNone(scored["recorded_logQ"])
-        with self.assertRaisesRegex(ValueError, "no test predictions"):
+        with self.assertRaisesRegex(ValueError, "scored only with final_test"):
             compare_arms.run_predictions(out, "test")
+        with self.assertRaisesRegex(ValueError, "no test predictions"):
+            compare_arms.run_predictions(out, "test", final_test=True)
+        self.assertEqual(report["data_files"], json.loads(self.data.with_suffix(".json").read_text())["data_files"])
+        stale = json.loads((out / "report.json").read_text())
+        stale["data_files"]["val.csv"]["sha256"] = "0" * 64
+        (out / "report.json").write_text(json.dumps(stale))
+        with self.assertRaisesRegex(ValueError, "data files differ"):
+            compare_arms.run_predictions(out, "val")
 
     def test_smoke_never_predicts_validation(self):
         out = Path(self.tmp.name) / "runs/smoke"

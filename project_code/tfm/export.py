@@ -45,6 +45,7 @@ def export(output, final_test=False, config_path=ROOT / "configs/hc_initnet.json
             "npz_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
             "data_files": manifest["files"], "counts": manifest["counts"],
             "eligible_outputs": manifest["eligible_outputs"], **run_full.provenance()}
+    meta["source_sha256"]["project_code/tfm/export.py"] = readiness.sha256(Path(__file__))
     run_full.write_json(output.with_suffix(".json"), meta)
     print(json.dumps({"output": str(output), "splits": list(splits), "sha256": meta["npz_sha256"]}))
     return meta

@@ -188,5 +188,9 @@ results/readiness/
 results/E1/*/init_net/
 results/E1-screen/*/encoder.pt
 
+# E1-z derived datasets (reproducible from the E1-noreg encoders with run_e1z)
+results/E1-z/*/init_net/
+results/E1-z-rand/*/init_net/
+
 # Foundation-model data exports (reproducible with python -m project_code.tfm.export)
 results/TFM/data/

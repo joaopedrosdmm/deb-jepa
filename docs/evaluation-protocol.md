@@ -1,0 +1,114 @@
+# Evaluation protocol for arms compared with E0
+
+Status: written 3 December 2026, before J1-rand, J1 or the foundation-model
+baselines were run. Implemented by
+[`project_code/evaluate/compare_arms.py`](../project_code/evaluate/compare_arms.py).
+João confirms it with Diogo before the next training runs; anything changed after
+a result is known is marked as such in the results log below.
+
+## Why a protocol now
+
+E1 looked worse than E0 by its final-epoch logQ (0.8261 against 0.8176), yet the
+investigation of 3 December showed that most of that gap is run-to-run noise:
+averaged over the five seeds' predictions, E1 scores 0.8038 and E0 0.8012. With
+353 validation species, a paired species bootstrap puts the 95 % interval of such
+a gap at about ±0.025. Decisions about the next arms therefore need a fixed
+statistic and a fixed rule, chosen before their results exist.
+
+## Splits
+
+| Split | Species | Use |
+| --- | --- | --- |
+| train | 1,647 | Fitting, and pretraining where an arm pretrains |
+| val | 353 | Every comparison and decision in this document |
+| test | 353 | Scored once, at the end, for the arms João names (see Test policy) |
+
+The splits are the upstream ones in `data/processed/init_net`; no arm changes them.
+
+## Endpoint
+
+**Primary endpoint:** validation logQ of the model at the last epoch (675), with
+no early stopping, as recorded by the trainer. logQ is the mean over the nine
+DEB parameters of each parameter's mean |ln(predicted / true)| over the species
+where that parameter is estimated (`param_mask`).
+
+For each arm and its seeds 42–46 the scorer reports:
+
+1. **Per seed:** the logQ of each seed, their mean and standard deviation, and on
+   how many seeds the arm beats the reference trained with the same seed.
+2. **Seed-averaged:** the five seeds' predictions averaged in log-parameter space,
+   then scored. This removes most of the epoch-to-epoch and seed-to-seed noise of
+   a single network.
+3. **Gap and interval:** seed-averaged logQ of the arm minus that of the
+   reference, with a 95 % percentile interval from 10,000 paired species
+   bootstrap draws (random generator seed 0; both arms use the same resampled
+   species in each draw).
+4. **Per parameter:** the seed-averaged error of each of the nine parameters.
+
+The scorer recomputes every run's logQ from its checkpoint and stops if it
+differs from the recorded value by more than 1e-6.
+
+## Decision rule
+
+| Verdict | Condition |
+| --- | --- |
+| better | seed-averaged gap < 0 **and** the 95 % interval lies below 0 |
+| tie | the interval contains 0 |
+| worse | seed-averaged gap > 0 **and** the interval lies above 0 (reported, not acted on) |
+
+The reference is E0 unless stated otherwise. An arm that ties is reported as
+"no evidence of a difference", not as "equal".
+
+## Pre-registered for the next arms
+
+- **J1-rand** (joint LP-FT from the randomly initialized no-reg encoder) and
+  **J1** (the same from the pretrained no-reg encoder), seeds 42–46, design in
+  [joint-vs-frozen-training.md](joint-vs-frozen-training.md).
+- **J1 gate:** J1 runs only if J1-rand's seed-averaged gap to E0 is at most
+  **+0.025**. A larger gap means joint training itself hurts, and pretraining
+  cannot be judged on top of it.
+- **Pretraining effect:** J1 against J1-rand, with the same rule (J1-rand as
+  reference). Pretraining helps only if J1 is "better" than J1-rand.
+- **Foundation-model baselines:** TabPFN v2, TabICL and Mitra with their package
+  defaults, each fitted per output on that output's observed training species.
+
+## Devices
+
+All E0, E1 and J1 arms train on the training PC's CPU, one thread per run; the
+scorer refuses to compare checkpoint arms trained on different devices. The
+foundation models are a different recipe family (no training of our own; a
+fixed pretrained network conditioned on the training rows) and run on the GPU.
+Their device is recorded in each report.
+
+## Same-binomial overlap
+
+Nine training entries share a binomial (genus and species) with held-out
+entries: two in validation (`Alburnoides_eichwaldii_ZarrinGol`,
+`Heteronotia_binoei`) and three in test (`Gallus_gallus_IR`,
+`Heteronotia_binoei_EA6`, `Trichiurus_lepturus`), listed in
+[`configs/same-binomial-overlap.json`](../configs/same-binomial-overlap.json).
+Every comparison is reported for all species and without these. On validation,
+leaving them out moved logQ by at most 0.001.
+
+## Test policy
+
+- No run scores test; reports carry `test_scored: false`.
+- The scorer scores test only with `--final-test`, writing to a new folder
+  directly under `results/final-test/`, and refuses if that folder already holds
+  anything. Test is therefore scored once, for the arms João names, at the end.
+- Test results are reported with and without the three overlap species.
+
+## Limits
+
+- The bootstrap resamples species, not seeds: it treats the five-seed average as
+  fixed. The per-seed table shows the seed spread next to it.
+- Averaging predictions favours arms whose seeds disagree more (their errors
+  cancel more). The per-seed mean is therefore always reported too.
+- Validation has been looked at many times during E0 and E1; a small "better"
+  result on it is weaker evidence than the same result on test.
+
+## Results log
+
+| Date | Comparison | Output |
+| --- | --- | --- |
+| 3 Dec 2026 | E1, E1-noreg, E1-rand against E0, seeds 42–46 (re-scored existing checkpoints) | `results/comparisons/2026-12-03-e1/` |

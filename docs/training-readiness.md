@@ -186,6 +186,10 @@ On 2 December 2026 João reported that Diogo approved the E0 recipe in
 example, batch size 1, no early stopping). The run budget is what the training
 PC can run; João chooses arms and seeds.
 
+Arms are compared with E0 by the fixed rule in
+[evaluation-protocol.md](evaluation-protocol.md), using
+`python -m project_code.evaluate.compare_arms`.
+
 `project_code/train/run_full.py` runs that recipe with the original
 `train_neural_network`. It repeats the readiness data audit, trains on CPU or
 CUDA, saves a checkpoint that reloads through the readiness checks, and never

@@ -71,6 +71,12 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   reference). Pretraining helps only if J1 is "better" than J1-rand.
 - **Foundation-model baselines:** TabPFN v2, TabICL and Mitra with their package
   defaults, each fitted per output on that output's observed training species.
+- **E1-z and E1-z-rand** (decided at the 3 December 2026 meeting): the E0 recipe
+  on z alone, with the 34 raw traits removed. z comes from E1-noreg's frozen
+  encoder (E1-z) or from its initial weights (E1-z-rand), seeds 42–46. Two
+  readings, both with the rule above: E1-z against E0 (does z carry the
+  parameters by itself?) and E1-z against E1-z-rand (reference E1-z-rand: does
+  pretraining add to z when the raw traits are not there to lean on?).
 
 ## Devices
 
@@ -96,6 +102,14 @@ leaving them out moved logQ by at most 0.001.
 - The scorer scores test only with `--final-test`, writing to a new folder
   directly under `results/final-test/`, and refuses if that folder already holds
   anything. Test is therefore scored once, for the arms João names, at the end.
+  The library functions (`run_predictions`, `compare`) refuse test too unless
+  called with `final_test=True`, so a script cannot score it by accident.
+- Foundation-model runs predict test only when made from a `--final-test`
+  export (`results/TFM/data/trainvaltest.npz`) into `results/TFM-final/<model>/seed-<n>`.
+  The test scoring reads them with `--arms-config configs/arms-final-test.json`;
+  every other arm points at the same runs as in `configs/arms.json`.
+- When scoring a foundation-model run, the scorer checks that the data files the
+  export was made from (hashes in the run's report) are the ones on disk.
 - Test results are reported with and without the three overlap species.
 
 ## Limits

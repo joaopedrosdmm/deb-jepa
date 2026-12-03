@@ -372,6 +372,44 @@ TabICL (3.7 s) and Mitra (26.1 s).
 conda run -n deb-tfm python -m project_code.tfm.run_tfm --model tabpfn --seed 42 --output results/TFM/tabpfn/seed-42
 ```
 
+The validation runs predict validation only. For the one test scoring, export
+with `python -m project_code.tfm.export --final-test` and rerun each model into
+`results/TFM-final/<model>/seed-<n>`; `compare_arms --final-test --arms-config
+configs/arms-final-test.json` reads those (see
+[evaluation-protocol.md](evaluation-protocol.md#test-policy)). Each run's report
+carries the export's data-file hashes and the export code's hash, and the
+scorer refuses a run whose data files no longer match the dataset.
+
+### E1-z — 3 December 2026 (built; not yet run)
+
+Decided at the 3 December 2026 meeting: the E0 recipe on z alone, with the 34
+raw traits removed (in E1 the head saw both and could ignore z).
+`project_code/train/run_e1z.py` (settings in `configs/e1z.json`) embeds every
+species with a frozen no-reg encoder, writes a derived dataset in which `z_0..z_63`
+replace the raw input columns (`init_net/`, ignored), and trains DEBNetHC with
+E0's configuration through `run_full` on CPU. No new pretraining: arm
+`pretrained` (E1-z) uses `results/E1/noreg-seed-<n>/pretrain/encoder.pt`, arm
+`rand` (E1-z-rand) that encoder's initial weights (the J1-rand recipe).
+DEBNetHC's skip connection stays on and now carries z.
+
+```bash
+conda run -n deb-jepa python -m project_code.train.run_e1z --arm pretrained --seed 42 --output results/E1-z/seed-42 --timeout-hours 3
+```
+
+Tests check that the derived dataset has exactly the 64 z inputs with the
+outputs and masks unchanged, that E1-z's z equals the z columns E1-noreg trained
+on (rtol 1e-6), and that a 1-epoch run re-scores to its recorded logQ. Smoke
+(commit `14090f5d`, `--arm pretrained --seed 42 --epochs 2`, ignored
+`results/readiness/e1z-smoke`):
+
+```text
+{"mode": "e1z-embed", "arm": "pretrained", "seed": 42, "encoder_source": {"path": "results/E1/noreg-seed-42/pretrain/encoder.pt", "sha256": "ff59af6db380c5c266f82acc3f0e1f27c7d9ce7f527aed6af84ed340bc9d6606"}, "z_effective_rank_val": 8.049551340623168}
+{"mode": "full", "output": "...\\results\\readiness\\e1z-smoke\\downstream", "device": "cpu", "seed": 42, "epochs_completed": 2, "optimizer_updates": 3294, "duration_seconds": 10.843999999924563, "bytes": 192316, "val_logQ": 1.1109871202593067}
+```
+
+A full run should take about as long as E1-noreg's downstream run (3,105 s for
+seed 42; E0 took 3,213 s), so about 1 h per seed on one thread.
+
 ## Review workflow and remaining science
 
 Work on small `codex/` branches in your fork. Diogo can review proposed changes

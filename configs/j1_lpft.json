@@ -1,0 +1,11 @@
+{
+  "description": "J1: no-reg T-JEPA encoder trained jointly with DEBNetHC by LP-FT (frozen for the first half, then fine-tuned). See docs/joint-vs-frozen-training.md and docs/evaluation-protocol.md.",
+  "downstream_config": "configs/hc_initnet.json",
+  "encoder_config": "configs/e1_tjepa_noreg.json",
+  "encoder_path": "results/E1/noreg-seed-{seed}/pretrain/encoder.pt",
+  "unfreeze_epoch": 337,
+  "encoder_learning_rate": 1.1e-05,
+  "encoder_weight_decay": 0.0,
+  "diagnostics_every": 25,
+  "probe_ridge": 1.0
+}

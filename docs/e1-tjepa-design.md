@@ -263,3 +263,24 @@ Reading:
   0.842), but it also beats the raw inputs on the probe (0.483 vs 0.495) while
   losing to E0 downstream (0.826 vs 0.818). A linear probe cannot see what the
   nonlinear MLP already extracts from the raw inputs, so it overstates z.
+
+### No-[REG] downstream arm — 3 December 2026
+
+The screen winner (`configs/e1_tjepa_noreg.json`, E1 without [REG]) ran on seeds
+42–46, commit `db66a90a` (clean tree), CPU, 5 runs in parallel, 1,111,725 updates
+each. Outputs: `results/E1/noreg-seed-{42..46}/`.
+
+| Seed | E0 | E1 | E1-noreg |
+| --- | --- | --- | --- |
+| 42 | 0.8175 | 0.8307 | 0.8171 |
+| 43 | 0.8119 | 0.8158 | 0.8289 |
+| 44 | 0.8252 | 0.8223 | 0.8401 |
+| 45 | 0.8166 | 0.8319 | 0.8097 |
+| 46 | 0.8165 | 0.8296 | 0.8253 |
+| **Mean ± sd** | **0.8176 ± 0.0048** | 0.8261 ± 0.0068 | 0.8242 ± 0.0116 |
+
+Paired by seed: E1-noreg − E0 = +0.0067; E1-noreg − E1 = −0.0018. E1-noreg ties
+E1 and stays behind E0, with a larger seed spread (better than E0 on 2 of 5
+seeds). Other validation metrics: sMAPE 31.99 ± 0.32, DEB Loss 0.2430 ± 0.0030,
+val loss 0.4572 ± 0.0056, train loss 0.2487 ± 0.0068. Removing [REG] does not
+change the E1 conclusion.

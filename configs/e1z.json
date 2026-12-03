@@ -1,0 +1,6 @@
+{
+  "description": "E1-z: the E0 recipe on z only (the 34 raw traits removed). z comes from E1-noreg's frozen target encoder (arm pretrained) or from that encoder's initial weights (arm rand).",
+  "downstream_config": "configs/hc_initnet.json",
+  "encoder_config": "configs/e1_tjepa_noreg.json",
+  "encoder_path": "results/E1/noreg-seed-{seed}/pretrain/encoder.pt"
+}

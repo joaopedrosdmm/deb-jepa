@@ -129,7 +129,8 @@ def run_predictions(run_dir, split="val"):
         model = joint.restore_checkpoint(run_dir / "checkpoint.pt")
         y_pred = model.predict(data["input"])
     elif mode == "tfm":
-        saved = np.load(run_dir / "predictions.npz", allow_pickle=False)
+        with np.load(run_dir / "predictions.npz", allow_pickle=False) as npz:
+            saved = dict(npz)
         if f"y_{split}" not in saved:
             raise ValueError(f"{run_dir}: no {split} predictions (test needs a --final-test export)")
         if list(saved[f"species_{split}"]) != manifest["species_ids"][split]:

@@ -1,0 +1,91 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from project_code.evaluate import compare_arms
+from project_code.tfm import export, run_tfm
+
+
+class FakeRegressor:
+    fitted_rows = []
+
+    def fit(self, x, y):
+        FakeRegressor.fitted_rows.append(len(x))
+        self.mean = float(np.mean(y))
+        return self
+
+    def predict(self, x):
+        return np.full(len(x), self.mean)
+
+
+def fake_factory():
+    return FakeRegressor(), lambda r: None
+
+
+class TfmTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.data = Path(cls.tmp.name) / "data/trainval.npz"
+        export.export(cls.data)
+        with np.load(cls.data, allow_pickle=False) as saved:
+            cls.saved = dict(saved)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_module_imports_without_foundation_model_packages(self):
+        for name in ("tabpfn", "tabicl", "autogluon"):
+            self.assertNotIn(name, sys.modules)
+
+    def test_export_has_train_and_val_only(self):
+        s = self.saved
+        self.assertEqual(s["x_train"].shape, (1647, 34))
+        self.assertEqual(s["x_val"].shape, (353, 34))
+        self.assertEqual(s["y_train"].shape, s["m_train"].shape)
+        self.assertEqual(s["m_train"].dtype, np.bool_)
+        self.assertFalse(any(k.endswith("_test") for k in s))
+        meta = json.loads(self.data.with_suffix(".json").read_text())
+        self.assertEqual(meta["splits"], ["train", "val"])
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            export.export(self.data)
+
+    def test_each_output_fits_on_its_observed_rows(self):
+        s = self.saved
+        FakeRegressor.fitted_rows = []
+        preds, rows, _, _ = run_tfm.fit_predict(fake_factory, s["x_train"], s["y_train"], s["m_train"],
+                                                {"val": s["x_val"]})
+        expected = s["m_train"].sum(axis=0).tolist()
+        self.assertEqual(FakeRegressor.fitted_rows, expected)
+        self.assertEqual([rows[j] for j in range(len(expected))], expected)
+        self.assertEqual(preds["val"].shape, (353, s["y_train"].shape[1]))
+
+    def test_run_writes_scorable_predictions_and_refuses_existing_output(self):
+        out = Path(self.tmp.name) / "runs/fake-seed-42"
+        report = run_tfm.run("tabpfn", 42, self.data, out, device="cpu", factory=fake_factory)
+        self.assertFalse(report["test_scored"])
+        self.assertEqual(report["splits_predicted"], ["val"])
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            run_tfm.run("tabpfn", 42, self.data, out, device="cpu", factory=fake_factory)
+        scored = compare_arms.run_predictions(out, "val")
+        self.assertEqual(scored["mode"], "tfm")
+        self.assertTrue(np.isfinite(scored["logQ"]))
+        self.assertIsNone(scored["recorded_logQ"])
+        with self.assertRaisesRegex(ValueError, "no test predictions"):
+            compare_arms.run_predictions(out, "test")
+
+    def test_smoke_never_predicts_validation(self):
+        out = Path(self.tmp.name) / "runs/smoke"
+        FakeRegressor.fitted_rows = []
+        report = run_tfm.run("tabpfn", 42, self.data, out, device="cpu", smoke=True, factory=fake_factory)
+        self.assertEqual(report["splits_predicted"], ["smoke"])
+        self.assertEqual(FakeRegressor.fitted_rows, [200])
+
+
+if __name__ == "__main__":
+    unittest.main()

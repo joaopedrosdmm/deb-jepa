@@ -1,0 +1,176 @@
+"""Fit a tabular foundation model per DEB output and save its predictions (runs in deb-tfm).
+
+Reads the export written by ``project_code.tfm.export`` in deb-jepa. For each of the
+ten outputs the model is conditioned on the training species where that output is
+observed (``m_train[:, j]``) and predicts every validation species, in the
+standardized log scale of E0. Package defaults are used and recorded; checkpoints are
+read from the local cache (``HF_HUB_OFFLINE=1``). Scoring happens in deb-jepa with
+``python -m project_code.evaluate.compare_arms``; this runner never scores anything.
+
+Only numpy and the standard library are imported at module level, so the module (and
+its tests) also load in deb-jepa, where the foundation-model packages are absent.
+"""
+import argparse
+import hashlib
+import importlib.metadata
+import json
+import os
+import platform
+import subprocess
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+MODELS = ("tabpfn", "tabicl", "mitra")
+PACKAGES = ("torch", "numpy", "scikit-learn", "tabpfn", "tabicl", "autogluon.tabular", "huggingface-hub")
+
+
+def make_regressor(model, seed, device):
+    """A fresh scikit-learn style regressor with package defaults, plus its checkpoint path getter."""
+    if model == "tabpfn":
+        from tabpfn import TabPFNRegressor
+        from tabpfn.constants import ModelVersion
+        reg = TabPFNRegressor.create_default_for_version(ModelVersion.V2, device=device, random_state=seed)
+        return reg, lambda r: r.model_path
+    if model == "tabicl":
+        from tabicl import TabICLRegressor
+        reg = TabICLRegressor(device=device, random_state=seed)
+        return reg, lambda r: r.model_path_
+    if model == "mitra":
+        from autogluon.tabular.models.mitra.sklearn_interface import MitraRegressor
+        reg = MitraRegressor(device=device, seed=seed)
+        return reg, lambda r: None
+    raise ValueError(f"model must be one of {MODELS}")
+
+
+def seed_everything(seed):
+    np.random.seed(seed)  # Mitra draws its fine-tuning split from the global generator
+    try:
+        import torch
+        torch.manual_seed(seed)
+    except ImportError:
+        pass
+
+
+def fit_predict(factory, x_train, y_train, m_train, x_eval, targets=None, max_train_rows=None):
+    """Fit one regressor per output on its observed training rows; predict every row of each x_eval."""
+    targets = range(y_train.shape[1]) if targets is None else targets
+    preds = {k: np.full((x.shape[0], y_train.shape[1]), np.nan, dtype=np.float64) for k, x in x_eval.items()}
+    rows, timings, checkpoints = {}, {}, set()
+    for j in targets:
+        observed = np.flatnonzero(m_train[:, j])
+        if max_train_rows is not None:
+            observed = observed[:max_train_rows]
+        start = time.monotonic()
+        reg, checkpoint = factory()
+        reg.fit(x_train[observed], y_train[observed, j])
+        for k, x in x_eval.items():
+            preds[k][:, j] = np.asarray(reg.predict(x), dtype=np.float64).reshape(-1)
+        rows[int(j)] = int(observed.size)
+        timings[int(j)] = time.monotonic() - start
+        path = checkpoint(reg)
+        if path is not None:
+            checkpoints.add(str(path))
+    return preds, rows, timings, sorted(checkpoints)
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def versions():
+    out = {}
+    for p in PACKAGES:
+        try:
+            out[p] = importlib.metadata.version(p)
+        except importlib.metadata.PackageNotFoundError:
+            out[p] = None
+    return out
+
+
+def run(model, seed, data, output, device="cuda", smoke=False, factory=None):
+    start = time.monotonic()
+    output = Path(output).resolve()
+    if model not in MODELS:
+        raise ValueError(f"model must be one of {MODELS}")
+    try:
+        output.mkdir(parents=True)
+    except FileExistsError:
+        raise ValueError("output directory already exists; choose a fresh run directory") from None
+    try:
+        return _run(model, seed, Path(data).resolve(), output, device, smoke, factory, start)
+    except BaseException:
+        if not any(output.iterdir()):
+            output.rmdir()
+        raise
+
+
+def _run(model, seed, data, output, device, smoke, factory, start):
+    meta = json.loads(data.with_suffix(".json").read_text())
+    if sha256(data) != meta["npz_sha256"]:
+        raise ValueError("export file differs from the hash recorded at export time")
+    with np.load(data, allow_pickle=False) as npz:
+        saved = dict(npz)
+    x_train, y_train, m_train = saved["x_train"], saved["y_train"], saved["m_train"]
+    if factory is None:
+        factory = lambda: make_regressor(model, seed, device)
+    seeded = lambda: (seed_everything(seed), factory())[1]
+    if smoke:
+        # Mechanics only: one output, 200 training rows, predictions on 10 training rows; no validation.
+        preds, rows, timings, checkpoints = fit_predict(seeded, x_train, y_train, m_train,
+                                                        {"smoke": x_train[:10]}, targets=[0], max_train_rows=200)
+        arrays = {"y_smoke": preds["smoke"]}
+    else:
+        splits = [s for s in ("val", "test") if f"x_{s}" in saved]
+        preds, rows, timings, checkpoints = fit_predict(seeded, x_train, y_train, m_train,
+                                                        {s: saved[f"x_{s}"] for s in splits})
+        if not all(np.isfinite(p).all() for p in preds.values()):
+            raise ValueError("non-finite foundation-model predictions")
+        arrays = {}
+        for s in splits:
+            arrays[f"y_{s}"] = preds[s]
+            arrays[f"species_{s}"] = saved[f"species_{s}"]
+    np.savez(output / "predictions.npz", **arrays)
+    git = lambda *a: subprocess.check_output(["git", *a], cwd=ROOT, text=True).strip()
+    report = {"mode": "tfm", "model": model, "seed": seed, "device": device, "smoke": smoke, "test_scored": False,
+              "splits_predicted": sorted(k[2:] for k in arrays if k.startswith("y_")),
+              "dataset_directory": meta["dataset_directory"], "input_file": str(data), "input_sha256": meta["npz_sha256"],
+              "training_rows_per_output": rows, "seconds_per_output": timings,
+              "checkpoints": {c: sha256(c) for c in checkpoints},
+              "code_commit": git("rev-parse", "HEAD"),
+              "working_tree_clean": not git("status", "--porcelain", "--untracked-files=no"),
+              "source_sha256": {"project_code/tfm/run_tfm.py": sha256(Path(__file__))},
+              "environment": {"python": platform.python_version(), "platform": platform.platform(),
+                              "packages": versions(), "hf_hub_offline": os.environ.get("HF_HUB_OFFLINE")},
+              "duration_seconds": time.monotonic() - start}
+    (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", newline="\n")
+    print(json.dumps({"mode": "tfm", "model": model, "seed": seed, "output": str(output), "smoke": smoke,
+                      "duration_seconds": report["duration_seconds"]}))
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--data", type=Path, default=ROOT / "results/TFM/data/trainval.npz")
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--threads", type=int, default=2)
+    parser.add_argument("--smoke", action="store_true", help="one output, 200 training rows, no validation")
+    parser.add_argument("--allow-download", action="store_true", help="let the packages fetch missing checkpoints")
+    args = parser.parse_args()
+    if not args.allow_download:
+        os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ.setdefault("OMP_NUM_THREADS", str(args.threads))
+    import torch
+    torch.set_num_threads(args.threads)
+    if args.device.startswith("cuda") and not torch.cuda.is_available():
+        raise ValueError("CUDA requested but torch.cuda.is_available() is False")
+    run(args.model, args.seed, args.data, args.output, args.device, args.smoke)
+
+
+if __name__ == "__main__":
+    main()

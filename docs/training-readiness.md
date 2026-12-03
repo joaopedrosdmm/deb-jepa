@@ -279,6 +279,34 @@ reproduction of the baseline on validation data; it is not a test-set claim.
 
 No claim of published-result reproduction should be made from these runs alone.
 
+### Trainer hooks for J1 — 3 December 2026
+
+J1 trains the T-JEPA encoder together with DEBNetHC, which needs a second
+optimizer parameter group and an unfreeze step mid-training. One minimal
+upstream edit makes that possible: `train_neural_network` in
+`project_code/train/train_pytorch_model.py` gained two optional arguments,
+`optimizer_factory(model, config)` (replaces the AdamW line when given) and
+`on_epoch_start(epoch, model, optimizer)` (called before each epoch). With both
+left as `None`, the default, the code path is the original one.
+
+Evidence that E0 is unchanged, from one-epoch CPU runs with seed 42 before
+(commit `a1308417`, `results/readiness/hook-pre`) and after the edit
+(`results/readiness/hook-post`), command
+`python -m project_code.train.run_full --device cpu --seed 42 --epochs 1 --output <dir>`:
+
+```text
+state_dict tensors: 26 differing: []
+scaler tensors differing: []
+traces.csv identical: True
+validation_metrics identical: True 1.3945189790758552
+optimizer_updates: 1647 1647
+trainer sha256 pre/post: 94a054beeb2a 6ce8b3b8b335
+```
+
+`tests/test_runner.py` also checks that an equivalent AdamW factory with a
+no-op hook gives exactly the default weights, metrics and counts, and that the
+hook runs before each epoch with the factory's optimizer.
+
 ## Review workflow and remaining science
 
 Work on small `codex/` branches in your fork. Diogo can review proposed changes

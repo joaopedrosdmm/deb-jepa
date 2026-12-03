@@ -41,10 +41,14 @@ def adjust_config(config):
 def train_neural_network(config, model_class, dataset_name,
                          device=None, seed=42, verbose=False, print_val_metrics_every=10,
                          report_val_scores=False, datasets_folder='data/processed',
-                         return_training_stats=False, return_traces=False):
+                         return_training_stats=False, return_traces=False,
+                         optimizer_factory=None, on_epoch_start=None):
     """Optionally return actual step/epoch counts alongside the usual model and metrics.
 
     With ``return_traces`` the stats also carry the per-epoch traces of completed epochs.
+    ``optimizer_factory(model, config)`` replaces the default AdamW and
+    ``on_epoch_start(epoch, model, optimizer)`` runs before each epoch (J1 uses both);
+    left as None, training is unchanged.
     """
     if return_traces and not return_training_stats:
         raise ValueError('return_traces requires return_training_stats=True')
@@ -94,7 +98,10 @@ def train_neural_network(config, model_class, dataset_name,
     criterion.to(device)
 
     # Create optimizer
-    optimizer = optim.AdamW(model.parameters(), lr=config['learning_rate'], weight_decay=config['weight_decay'])
+    if optimizer_factory is None:
+        optimizer = optim.AdamW(model.parameters(), lr=config['learning_rate'], weight_decay=config['weight_decay'])
+    else:
+        optimizer = optimizer_factory(model, config)
 
     # Get training configuration from config
     max_epochs = config['max_epochs']
@@ -113,6 +120,8 @@ def train_neural_network(config, model_class, dataset_name,
 
     # Train the model with batches
     for epoch in range(max_epochs):
+        if on_epoch_start is not None:
+            on_epoch_start(epoch, model, optimizer)
         optimizer.zero_grad()
         model.train()
         epoch_loss = 0

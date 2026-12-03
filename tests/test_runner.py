@@ -118,7 +118,7 @@ class RunnerRegressionTests(unittest.TestCase):
         self.assertEqual(report["epochs_requested"], 2)
         self.assertFalse(report["test_scored"])
 
-    def train_fixture(self, accumulation=0, early_stop=False, stats=True, max_epochs=2):
+    def train_fixture(self, accumulation=0, early_stop=False, stats=True, max_epochs=2, **hooks):
         cfg = copy.deepcopy(self.config["training"])
         cfg.update(batch_size=2, max_epochs=max_epochs, n_epochs_gradient_descent=accumulation,
                    early_stopping_metric="val_loss" if early_stop else None, patience=1)
@@ -136,7 +136,28 @@ class RunnerRegressionTests(unittest.TestCase):
              patch("builtins.print"):
             return trainer.train_neural_network(cfg, lambda **kw: torch.nn.Linear(1, 1),
                                                 "fixture", device=torch.device("cpu"),
-                                                return_training_stats=stats)
+                                                return_training_stats=stats, **hooks)
+
+    def test_equivalent_optimizer_factory_and_noop_hook_change_nothing(self):
+        default = self.train_fixture()
+        adamw = lambda model, cfg: torch.optim.AdamW(model.parameters(), lr=cfg["learning_rate"],
+                                                     weight_decay=cfg["weight_decay"])
+        hooked = self.train_fixture(optimizer_factory=adamw, on_epoch_start=lambda *a: None)
+        for (k, a), (_, b) in zip(default[0].state_dict().items(), hooked[0].state_dict().items()):
+            self.assertTrue(torch.equal(a, b), k)
+        pd.testing.assert_series_equal(default[1], hooked[1])
+        self.assertEqual(default[2], hooked[2])
+
+    def test_epoch_hook_runs_before_each_epoch_with_the_factory_optimizer(self):
+        made, calls = [], []
+        def factory(model, cfg):
+            made.append(torch.optim.SGD(model.parameters(), lr=0.1))
+            return made[-1]
+        def hook(epoch, model, optimizer):
+            calls.append((epoch, optimizer is made[0]))
+        self.train_fixture(optimizer_factory=factory, on_epoch_start=hook)
+        self.assertEqual(calls, [(0, True), (1, True)])
+        self.assertEqual(len(made), 1)
 
     def test_counts_real_steps_with_larger_batches(self):
         self.assertEqual(self.train_fixture()[2], {

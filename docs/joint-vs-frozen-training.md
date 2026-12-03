@@ -5,6 +5,12 @@ trained for it, apart from a 30-second single-thread timing probe (§3.3). It
 answers João's question *"devemos treinar o MLP e o transformer juntos ou
 separado?"* and proposes arms for him and Diogo to choose from.
 
+Update, 3 December 2026: J1 (LP-FT, no-reg encoder) and J1-rand are
+implemented in `project_code/jepa/joint.py` and `project_code/train/run_joint.py`
+([training-readiness.md](training-readiness.md#j1-runner--3-december-2026-built-not-yet-run));
+they are compared with E0 by [evaluation-protocol.md](evaluation-protocol.md).
+Not yet run.
+
 Evidence labels: **[paper]** read in the paper (section given; *abstract* when
 only the abstract was checked), **[code]** read in code, statically unless
 stated, **[measured]** run on the training PC, **[inference]** our reasoning,

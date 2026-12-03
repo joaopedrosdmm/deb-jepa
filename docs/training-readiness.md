@@ -307,6 +307,64 @@ trainer sha256 pre/post: 94a054beeb2a 6ce8b3b8b335
 no-op hook gives exactly the default weights, metrics and counts, and that the
 hook runs before each epoch with the factory's optimizer.
 
+### J1 runner — 3 December 2026 (built; not yet run)
+
+`project_code/train/run_joint.py` trains the no-reg T-JEPA encoder together with
+DEBNetHC (`project_code/jepa/joint.py`, settings in `configs/j1_lpft.json`):
+the head is E0's recipe on raw inputs plus z, as in E1; the encoder is frozen
+for epochs 0–336 and fine-tuned from epoch 337 as a second AdamW group
+(lr 1.1e-5, no weight decay). Arm `pretrained` (J1) starts from
+`results/E1/noreg-seed-<n>/pretrain/encoder.pt`; arm `rand` (J1-rand) from the
+same encoder's initial weights, rebuilt with E1's recipe, so the arms differ
+only in pretraining. Design: [joint-vs-frozen-training.md](joint-vs-frozen-training.md);
+decision rule and J1 gate: [evaluation-protocol.md](evaluation-protocol.md).
+
+```bash
+conda run -n deb-jepa python -m project_code.train.run_joint --arm rand --seed 42 --output results/J1-rand/seed-42 --timeout-hours 5
+```
+
+Tests check that the rebuilt initial encoder equals E1-rand seed 42's exactly,
+that the head and random stream match a plain 98-input DEBNetHC, that the head's
+input at step 0 equals E1-noreg's derived dataset (rtol 1e-5), the LP-FT
+switch, and exact reload. Smoke (commit `ad155ad2`, `--arm pretrained --seed 42
+--epochs 2 --unfreeze-epoch 1`, ignored `results/readiness/j1-smoke`):
+
+```text
+{"mode": "joint", "arm": "pretrained", "output": "...\\results\\readiness\\j1-smoke", "seed": 42, "epochs_completed": 2, "optimizer_updates": 3294, "encoder_unfrozen": true, "duration_seconds": 22.32799999997951, "bytes": 515995, "val_logQ": 1.0515886588498498}
+```
+
+A 4-epoch timing probe on one thread (unfreezing at epoch 2,
+`results/readiness/j1-timing`) took about 6.1 s per frozen and 13.9 s per
+unfrozen epoch: about 1.9 h for 675 epochs alone, roughly 2.1 h with five seeds
+in parallel.
+
+### Foundation-model baselines — 3 December 2026 (built; not yet run)
+
+TabPFN v2, TabICL and Mitra run in a separate Conda environment, `deb-tfm`
+(Python 3.11, Torch `2.5.1+cu124`; versions in `requirements-tfm-lock.txt`),
+so `deb-jepa` stays unchanged (its `pip freeze` was compared before and after).
+`python -m project_code.tfm.export` (deb-jepa) writes E0's preprocessed
+train/validation arrays to the ignored `results/TFM/data/trainval.npz`;
+`python -m project_code.tfm.run_tfm` (deb-tfm) fits each output on its observed
+training species and saves validation predictions; `compare_arms` scores them.
+Checkpoints are read from the local cache (`HF_HUB_OFFLINE=1`) and their
+SHA-256 is recorded:
+
+| Model | Package | Checkpoint | SHA-256 (first 12) |
+| --- | --- | --- | --- |
+| TabPFN v2 | tabpfn 10.3.0 (`ModelVersion.V2`) | `tabpfn-v2-regressor.ckpt` | `2ab5a07d5c41` |
+| TabICL | tabicl 2.2.0 | `jingang/TabICL` `tabicl-regressor-v2-20260212.ckpt` | `0db9cb538f11` |
+| Mitra | autogluon.tabular 1.4.0 | `autogluon/mitra-regressor` | not yet downloaded |
+
+Smokes (one output, 200 training rows, no validation) passed for TabPFN (4.6 s)
+and TabICL (3.5 s). Mitra does not import yet: AutoGluon pulled
+transformers 5.25.1, which disables itself under Torch < 2.6
+(`NameError: name 'LRScheduler' is not defined`); the fix awaits João's choice.
+
+```bash
+conda run -n deb-tfm python -m project_code.tfm.run_tfm --model tabpfn --seed 42 --output results/TFM/tabpfn/seed-42
+```
+
 ## Review workflow and remaining science
 
 Work on small `codex/` branches in your fork. Diogo can review proposed changes

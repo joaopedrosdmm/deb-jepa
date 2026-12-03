@@ -1,0 +1,11 @@
+{
+  "E0": "results/E0/seed-{seed}",
+  "E1": "results/E1/tjepa-seed-{seed}/downstream",
+  "E1-noreg": "results/E1/noreg-seed-{seed}/downstream",
+  "E1-rand": "results/E1/rand-seed-{seed}/downstream",
+  "J1": "results/J1/seed-{seed}",
+  "J1-rand": "results/J1-rand/seed-{seed}",
+  "TFM-tabpfn": "results/TFM/tabpfn/seed-{seed}",
+  "TFM-tabicl": "results/TFM/tabicl/seed-{seed}",
+  "TFM-mitra": "results/TFM/mitra/seed-{seed}"
+}

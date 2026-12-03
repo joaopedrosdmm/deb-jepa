@@ -1,0 +1,5 @@
+{
+  "note": "Held-out entries whose binomial (genus_species) also appears in train; checked 3 Dec 2026. Results are reported with and without them.",
+  "val": ["Alburnoides_eichwaldii_ZarrinGol", "Heteronotia_binoei"],
+  "test": ["Gallus_gallus_IR", "Heteronotia_binoei_EA6", "Trichiurus_lepturus"]
+}

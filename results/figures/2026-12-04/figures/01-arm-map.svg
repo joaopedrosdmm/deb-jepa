@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="767.7pt" height="339.222281pt" viewBox="0 0 767.7 339.222281" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 339.222281 
+L 767.7 339.222281 
+L 767.7 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mbe0c6f6071" d="M -3.162278 3.162278 
+L 3.162278 3.162278 
+L 3.162278 -3.162278 
+L -3.162278 -3.162278 
+z
+" style="stroke: #5f5e5a"/>
+    </defs>
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#mbe0c6f6071" x="10.9665" y="66.716681" style="fill: #5f5e5a; stroke: #5f5e5a"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m1b7d4380db" d="M -3.162278 3.162278 
+L 3.162278 3.162278 
+L 3.162278 -3.162278 
+L -3.162278 -3.162278 
+z
+" style="stroke: #257de0"/>
+    </defs>
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m1b7d4380db" x="10.9665" y="104.348681" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m1b7d4380db" x="10.9665" y="123.164681" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m1b7d4380db" x="10.9665" y="141.980681" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <defs>
+     <path id="m0b2380c6d2" d="M -3.162278 3.162278 
+L 3.162278 3.162278 
+L 3.162278 -3.162278 
+L -3.162278 -3.162278 
+z
+" style="stroke: #f47230"/>
+    </defs>
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m0b2380c6d2" x="10.9665" y="179.612681" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m0b2380c6d2" x="10.9665" y="198.428681" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="PathCollection_7">
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m0b2380c6d2" x="10.9665" y="217.244681" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="PathCollection_8">
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m0b2380c6d2" x="10.9665" y="236.060681" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="PathCollection_9">
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m0b2380c6d2" x="10.9665" y="254.876681" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="PathCollection_10">
+    <defs>
+     <path id="m74e9f3e6e8" d="M -3.162278 3.162278 
+L 3.162278 3.162278 
+L 3.162278 -3.162278 
+L -3.162278 -3.162278 
+z
+" style="stroke: #00b894"/>
+    </defs>
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m74e9f3e6e8" x="10.9665" y="292.508681" style="fill: #00b894; stroke: #00b894"/>
+    </g>
+   </g>
+   <g id="PathCollection_11">
+    <g clip-path="url(#pd4d9095fa4)">
+     <use xlink:href="#m74e9f3e6e8" x="10.9665" y="311.324681" style="fill: #00b894; stroke: #00b894"/>
+    </g>
+   </g>
+   <g id="line2d_1">
+    <path d="M 7.2 39.433481 
+L 760.5 39.433481 
+" clip-path="url(#pd4d9095fa4)" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="7.2" y="33.31175" transform="rotate(-0 7.2 33.31175)">Arm</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="74.997" y="33.31175" transform="rotate(-0 74.997 33.31175)">MLP inputs</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="184.2255" y="33.31175" transform="rotate(-0 184.2255 33.31175)">Encoder</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="395.1495" y="33.31175" transform="rotate(-0 395.1495 33.31175)">Pretraining data</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="568.4085" y="33.31175" transform="rotate(-0 568.4085 33.31175)">Training</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="7.2" y="50.24615" transform="rotate(-0 7.2 50.24615)">Reference</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="69.06215" transform="rotate(-0 20.7594 69.06215)">E0</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="69.06215" transform="rotate(-0 74.997 69.06215)">34 traits</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="69.06215" transform="rotate(-0 184.2255 69.06215)">none</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="69.06215" transform="rotate(-0 395.1495 69.06215)">none</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="69.06215" transform="rotate(-0 568.4085 69.06215)">MLP, Diogo's recipe (675 epochs)</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="7.2" y="87.844947" transform="rotate(-0 7.2 87.844947)">Outside knowledge (foundation models)</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="106.69415" transform="rotate(-0 20.7594 106.69415)">TabICL</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="106.69415" transform="rotate(-0 74.997 106.69415)">34 traits (in context)</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="106.69415" transform="rotate(-0 184.2255 106.69415)">TabICL v2, 28.5 M parameters</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="106.69415" transform="rotate(-0 395.1495 106.69415)">synthetic tables (package checkpoint)</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="106.69415" transform="rotate(-0 568.4085 106.69415)">in-context, no gradient steps</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="125.51015" transform="rotate(-0 20.7594 125.51015)">TabPFN</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="125.51015" transform="rotate(-0 74.997 125.51015)">34 traits (in context)</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="125.51015" transform="rotate(-0 184.2255 125.51015)">TabPFN v2, 11.1 M parameters</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="125.51015" transform="rotate(-0 395.1495 125.51015)">synthetic tables (package checkpoint)</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="125.51015" transform="rotate(-0 568.4085 125.51015)">in-context, no gradient steps</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="144.32615" transform="rotate(-0 20.7594 144.32615)">Mitra</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="144.32615" transform="rotate(-0 74.997 144.32615)">34 traits (in context)</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="144.32615" transform="rotate(-0 184.2255 144.32615)">Mitra, 75.7 M parameters</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="144.32615" transform="rotate(-0 395.1495 144.32615)">synthetic tables (package checkpoint)</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="144.32615" transform="rotate(-0 568.4085 144.32615)">fine-tuned on our training split</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="7.2" y="163.14215" transform="rotate(-0 7.2 163.14215)">Same-table T-JEPA</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="181.95815" transform="rotate(-0 20.7594 181.95815)">E1-noreg</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="181.95815" transform="rotate(-0 74.997 181.95815)">34 traits + 64 z = 98</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="181.95815" transform="rotate(-0 184.2255 181.95815)">T-JEPA without regulariser, frozen</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="181.95815" transform="rotate(-0 395.1495 181.95815)">training split, same 34 traits</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="181.95815" transform="rotate(-0 568.4085 181.95815)">MLP</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="200.77415" transform="rotate(-0 20.7594 200.77415)">E1</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="200.77415" transform="rotate(-0 74.997 200.77415)">34 traits + 64 z = 98</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="200.77415" transform="rotate(-0 184.2255 200.77415)">T-JEPA, frozen</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="200.77415" transform="rotate(-0 395.1495 200.77415)">training split, same 34 traits</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="200.77415" transform="rotate(-0 568.4085 200.77415)">MLP</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="219.59015" transform="rotate(-0 20.7594 219.59015)">J1</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="219.59015" transform="rotate(-0 74.997 219.59015)">34 traits + 64 z = 98</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="219.59015" transform="rotate(-0 184.2255 219.59015)">E1-noreg encoder, frozen then trained jointly</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="219.59015" transform="rotate(-0 395.1495 219.59015)">training split, same 34 traits</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="219.59015" transform="rotate(-0 568.4085 219.59015)">MLP and encoder jointly (LP-FT)</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="238.40615" transform="rotate(-0 20.7594 238.40615)">J1-rand</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="238.40615" transform="rotate(-0 74.997 238.40615)">34 traits + 64 z = 98</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="238.40615" transform="rotate(-0 184.2255 238.40615)">random encoder, frozen then trained jointly</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="238.40615" transform="rotate(-0 395.1495 238.40615)">none</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="238.40615" transform="rotate(-0 568.4085 238.40615)">MLP and encoder jointly (LP-FT)</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="257.22215" transform="rotate(-0 20.7594 257.22215)">E1-z</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="257.22215" transform="rotate(-0 74.997 257.22215)">64 z only</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="257.22215" transform="rotate(-0 184.2255 257.22215)">E1-noreg encoder, frozen</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="257.22215" transform="rotate(-0 395.1495 257.22215)">training split, same 34 traits</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="257.22215" transform="rotate(-0 568.4085 257.22215)">MLP</text>
+   </g>
+   <g id="text_54">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #666666" x="7.2" y="276.03815" transform="rotate(-0 7.2 276.03815)">Random-encoder controls</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="294.85415" transform="rotate(-0 20.7594 294.85415)">E1-rand</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="294.85415" transform="rotate(-0 74.997 294.85415)">34 traits + 64 z = 98</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="294.85415" transform="rotate(-0 184.2255 294.85415)">random encoder, frozen</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="294.85415" transform="rotate(-0 395.1495 294.85415)">none</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="294.85415" transform="rotate(-0 568.4085 294.85415)">MLP</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="20.7594" y="313.67015" transform="rotate(-0 20.7594 313.67015)">E1-z-rand</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="74.997" y="313.67015" transform="rotate(-0 74.997 313.67015)">64 z only</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="184.2255" y="313.67015" transform="rotate(-0 184.2255 313.67015)">random encoder, frozen</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="395.1495" y="313.67015" transform="rotate(-0 395.1495 313.67015)">none</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="568.4085" y="313.67015" transform="rotate(-0 568.4085 313.67015)">MLP</text>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="7.2" y="15.558281" transform="rotate(-0 7.2 15.558281)">What each arm feeds the MLP</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pd4d9095fa4">
+   <rect x="7.2" y="21.558281" width="753.3" height="310.464"/>
+  </clipPath>
+ </defs>
+</svg>

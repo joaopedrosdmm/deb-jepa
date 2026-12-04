@@ -1,0 +1,64 @@
+{
+  "command": "python -m project_code.report --output results/figures/2026-12-04",
+  "split": "val",
+  "reference": "E0",
+  "code_commit": "11a1a26731c9af8105b98abcce4ebe52c60f7ace",
+  "working_tree_clean": true,
+  "comparisons": [
+    "2026-12-03-e1",
+    "2026-12-04-e1z",
+    "2026-12-04-e1z-vs-rand",
+    "2026-12-04-j1",
+    "2026-12-04-j1-vs-rand",
+    "2026-12-04-j1rand-gate",
+    "2026-12-04-tfm"
+  ],
+  "arms": [
+    "E0",
+    "TFM-tabicl",
+    "TFM-tabpfn",
+    "TFM-mitra",
+    "E1-noreg",
+    "E1",
+    "J1",
+    "J1-rand",
+    "E1-z",
+    "E1-rand",
+    "E1-z-rand"
+  ],
+  "groups": [
+    "Reference",
+    "Outside knowledge (foundation models)",
+    "Same-table T-JEPA",
+    "Random-encoder controls"
+  ],
+  "parameters": [
+    "p_Am",
+    "kap",
+    "v",
+    "p_M",
+    "E_Hb",
+    "E_Hj",
+    "E_Hp",
+    "k_J",
+    "s_M"
+  ],
+  "excluded_overlap_species": [
+    "Alburnoides_eichwaldii_ZarrinGol",
+    "Heteronotia_binoei"
+  ],
+  "max_logQ_difference_from_comparisons": 0.0,
+  "rows": {
+    "gaps": 22,
+    "pairwise": 4,
+    "per_seed": 55,
+    "per_parameter": 198,
+    "arms": 11,
+    "species_errors": 27093,
+    "species": 353,
+    "curves": 27000,
+    "encoder": 16180,
+    "split_counts": 30,
+    "input_missing": 34
+  }
+}

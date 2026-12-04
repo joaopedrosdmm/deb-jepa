@@ -128,3 +128,13 @@ leaving them out moved logQ by at most 0.001.
 | Date | Comparison | Output |
 | --- | --- | --- |
 | 3 Dec 2026 | E1, E1-noreg, E1-rand against E0, seeds 42–46 (re-scored existing checkpoints) | `results/comparisons/2026-12-03-e1/` |
+| 4 Dec 2026 | TabPFN v2 −0.0372 [−0.0744, −0.0023] better; TabICL −0.0451 [−0.0816, −0.0104] better; Mitra −0.0152 [−0.0510, +0.0195] tie; against E0, seeds 42–46 | `results/comparisons/2026-12-04-tfm/` |
+| 4 Dec 2026 | J1 gate: J1-rand +0.0186 [−0.0137, +0.0470] tie against E0; +0.0186 ≤ +0.025, so the gate passed and J1 ran | `results/comparisons/2026-12-04-j1rand-gate/` |
+| 4 Dec 2026 | E1-z +0.0221 [−0.0130, +0.0552] tie; E1-z-rand +0.0406 [+0.0097, +0.0702] worse; against E0 | `results/comparisons/2026-12-04-e1z/` |
+| 4 Dec 2026 | E1-z against E1-z-rand: −0.0186 [−0.0455, +0.0074] tie | `results/comparisons/2026-12-04-e1z-vs-rand/` |
+| 4 Dec 2026 | Pretraining effect: J1 against J1-rand −0.0184 [−0.0383, +0.0007] tie (5/5 seeds better, interval reaches zero), so "pretraining helps" is not shown | `results/comparisons/2026-12-04-j1-vs-rand/` |
+| 4 Dec 2026 | J1 against E0: +0.0002 [−0.0359, +0.0318] tie | `results/comparisons/2026-12-04-j1/` |
+
+Gaps are seed-averaged logQ differences (all validation species) with the 95 %
+species-bootstrap interval; the tables without the overlap species are in each
+folder's `summary.md`.

@@ -307,7 +307,7 @@ trainer sha256 pre/post: 94a054beeb2a 6ce8b3b8b335
 no-op hook gives exactly the default weights, metrics and counts, and that the
 hook runs before each epoch with the factory's optimizer.
 
-### J1 runner — 3 December 2026 (built; not yet run)
+### J1 runner — 3 December 2026 (built; run 4 December 2026, see Batch 1 runs)
 
 `project_code/train/run_joint.py` trains the no-reg T-JEPA encoder together with
 DEBNetHC (`project_code/jepa/joint.py`, settings in `configs/j1_lpft.json`):
@@ -338,7 +338,7 @@ A 4-epoch timing probe on one thread (unfreezing at epoch 2,
 unfrozen epoch: about 1.9 h for 675 epochs alone, roughly 2.1 h with five seeds
 in parallel.
 
-### Foundation-model baselines — 3 December 2026 (built; not yet run)
+### Foundation-model baselines — 3 December 2026 (built; run 4 December 2026, see Batch 1 runs)
 
 TabPFN v2, TabICL and Mitra run in a separate Conda environment, `deb-tfm`
 (Python 3.11, Torch `2.6.0+cu124`; versions in `requirements-tfm-lock.txt`),
@@ -380,7 +380,7 @@ configs/arms-final-test.json` reads those (see
 carries the export's data-file hashes and the export code's hash, and the
 scorer refuses a run whose data files no longer match the dataset.
 
-### E1-z — 3 December 2026 (built; not yet run)
+### E1-z — 3 December 2026 (built; run 4 December 2026, see Batch 1 runs)
 
 Decided at the 3 December 2026 meeting: the E0 recipe on z alone, with the 34
 raw traits removed (in E1 the head saw both and could ignore z).
@@ -412,6 +412,31 @@ seed 42; E0 took 3,213 s), so about 1 h per seed on one thread.
 
 Masking variants that could give E1-z a better z (block and weighted targets)
 are designed, not built, in [e1-masking-screen.md](e1-masking-screen.md).
+
+### Batch 1 runs — 4 December 2026
+
+The J1 runner, the foundation-model baselines and E1-z above ran on this PC
+for seeds 42–46, five seeds in parallel. Every run exited 0. CPU arms used one
+thread each.
+
+| Arm | Command (seed 42) | Code commit | Device | Duration per seed | Results commit |
+| --- | --- | --- | --- | --- | --- |
+| TabPFN v2, TabICL, Mitra | `conda run -n deb-tfm python -m project_code.tfm.run_tfm --model <model> --seed 42 --output results/TFM/<model>/seed-42` | `1117d05c` | cuda | 18–20 s, 14–16 s, 476–505 s | `eeed097d` |
+| J1-rand | `conda run -n deb-jepa python -m project_code.train.run_joint --arm rand --seed 42 --output results/J1-rand/seed-42 --timeout-hours 5` | `1117d05c` | cpu | 7,856–7,878 s | `497373c8` |
+| E1-z, E1-z-rand | `conda run -n deb-jepa python -m project_code.train.run_e1z --arm <pretrained\|rand> --seed 42 --output results/<E1-z\|E1-z-rand>/seed-42 --timeout-hours 3` | `1117d05c` | cpu | 3,098–3,474 s, 3,051–3,098 s | `bf5da351` |
+| J1 | `conda run -n deb-jepa python -m project_code.train.run_joint --arm pretrained --seed 42 --output results/J1/seed-42 --timeout-hours 5` | `2922a9de` | cpu | 7,406–7,421 s | `1b1cb7fc` |
+
+J1 ran only after J1-rand passed the gate (gap to E0 +0.0186, limit +0.025).
+J1 seed 42's final line:
+
+```text
+{"mode": "joint", "arm": "pretrained", "output": "...\\results\\J1\\seed-42", "seed": 42, "epochs_completed": 675, "optimizer_updates": 1111725, "encoder_unfrozen": true, "duration_seconds": 7406.140000000014, "bytes": 596740, "val_logQ": 0.8436850372856797}
+```
+
+Scored with `compare_arms` (validation only). Verdicts and intervals are in the
+[results log](evaluation-protocol.md#results-log): TabPFN and TabICL are better
+than E0; every other arm ties with E0 except E1-z-rand (worse); J1 ties with
+J1-rand, so pretraining is not shown to help even when the encoder adapts.
 
 ## Review workflow and remaining science
 

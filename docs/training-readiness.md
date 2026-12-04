@@ -438,6 +438,12 @@ Scored with `compare_arms` (validation only). Verdicts and intervals are in the
 than E0; every other arm ties with E0 except E1-z-rand (worse); J1 ties with
 J1-rand, so pretraining is not shown to help even when the encoder adapts.
 
+### Figures
+
+`python -m project_code.report --output results/figures/<date>` rebuilds a data
+bundle, nine thesis figures and an interactive dashboard from the committed
+comparisons and runs. See [figures.md](figures.md).
+
 ## Review workflow and remaining science
 
 Work on small `codex/` branches in your fork. Diogo can review proposed changes

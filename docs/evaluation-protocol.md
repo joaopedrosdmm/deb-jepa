@@ -3,8 +3,10 @@
 Status: written 3 December 2026, before J1-rand, J1 or the foundation-model
 baselines were run. Implemented by
 [`project_code/evaluate/compare_arms.py`](../project_code/evaluate/compare_arms.py).
-João confirms it with Diogo before the next training runs; anything changed after
-a result is known is marked as such in the results log below.
+Confirmed by João on 4 December 2026, before any batch-1 result, unchanged.
+Diogo is consulted for direction and domain knowledge; his approval is not
+required. Anything changed after a result is known is marked as such in the
+results log below.
 
 ## Why a protocol now
 

@@ -284,10 +284,11 @@ def encoder_diagnostics(t):
             _median_band(ax, sub[sub["arm"] == a], "value", _colour(arms, a), _label(arms, a),
                          LINESTYLES[k % len(LINESTYLES)])
         if phase == "joint":
-            tr = enc[(enc["phase"] == "joint") & (enc["metric"] == "encoder_trainable") & (enc["value"] > 0)]
-            if not tr.empty:
-                ax.axvline(tr["epoch"].min(), color=INK2, linestyle=":", linewidth=1)
-                ax.text(tr["epoch"].min(), 1.0, " encoder unfrozen", transform=ax.get_xaxis_transform(),
+            un = enc[(enc["phase"] == "joint") & (enc["metric"] == "unfreeze_epoch")]["value"]
+            if not un.empty:
+                e = int(un.min())
+                ax.axvline(e, color=INK2, linestyle=":", linewidth=1)
+                ax.text(e, 1.0, f" encoder unfrozen (epoch {e})", transform=ax.get_xaxis_transform(),
                         color=INK2, fontsize=7.5, va="top")
         if sub.empty:
             ax.text(0.5, 0.5, "no runs yet", transform=ax.transAxes, ha="center", color=INK2)

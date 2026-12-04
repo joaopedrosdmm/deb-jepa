@@ -330,7 +330,7 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
   }
 
   var metrics = Array.from(new Set(ENC.map(function (r) { return r.phase + "|" + r.metric; }))).filter(function (k) {
-    return k !== "joint|encoder_trainable" && k !== "pretraining|loss"; });
+    return k !== "joint|encoder_trainable" && k !== "joint|unfreeze_epoch" && k !== "pretraining|loss"; });
   var ms = document.getElementById("enc-metric");
   metrics.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k.replace("|", ": ").replace(/_/g, " "); ms.appendChild(o); });
   function encoder() {
@@ -345,10 +345,10 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
     yAxis(s, y, 56, c.w - 80, lo - pad, hi + pad, 5, function (t) { return +t.toPrecision(3); });
     ticks(0, maxE, 6).forEach(function (t) { el("text", {x: x(t), y: H - 8, "text-anchor": "middle"}, s, t); });
     if (k[0] === "joint") {
-      var un = ENC.filter(function (r) { return r.metric === "encoder_trainable" && r.value > 0; });
-      if (un.length) { var ue = Math.min.apply(null, un.map(function (r) { return r.epoch; }));
+      var un = ENC.filter(function (r) { return r.metric === "unfreeze_epoch"; });
+      if (un.length) { var ue = Math.min.apply(null, un.map(function (r) { return r.value; }));
         el("line", {x1: x(ue), x2: x(ue), y1: 8, y2: H - 26, stroke: v("--ink2"), "stroke-dasharray": "2 3"}, s);
-        el("text", {x: x(ue) + 4, y: 18}, s, "encoder unfrozen"); }
+        el("text", {x: x(ue) + 4, y: 18}, s, "encoder unfrozen (epoch " + ue + ")"); }
     }
     lines(s, series, x, y, c.w, lab);
     crosshair(s, x, y, 56, c.w - 80, 8, H - 26, series, function (t) { return (+t.toPrecision(4)).toString(); });

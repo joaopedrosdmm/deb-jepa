@@ -138,6 +138,22 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(set(payload["tables"]), set(tables))
         self.assertEqual(payload["meta"]["arms"], ["E0", "X"])
 
+    def test_joint_arm_takes_the_unfreeze_epoch_from_its_report(self):
+        for run in self.fake.comparison["runs"]["X"]:
+            run["mode"] = "joint"
+            d = Path(run["run"])
+            pd.DataFrame({"epoch": [0, 25, 50], "encoder_trainable": [False, False, True],
+                          "encoder_relative_drift": [0.0, 0.0, 0.1]}).to_csv(d / "joint-traces.csv", index=False)
+            (d / "report.json").write_text(json.dumps({"joint": {"unfreeze_epoch": 37}}))
+        self.fake.write_comparison()
+        tables, _ = self.fake.build(self.out)
+        enc = tables["encoder"]
+        un = enc[(enc["arm"] == "X") & (enc["metric"] == "unfreeze_epoch")]
+        self.assertEqual(un["value"].tolist(), [37.0, 37.0])
+        self.assertEqual(un["epoch"].tolist(), [37, 37])
+        self.assertEqual(len(enc[(enc["arm"] == "X") & (enc["metric"] == "encoder_relative_drift")]), 6)
+        figures.render(self.out, Path(self.tmp.name) / "figures")
+
     def test_figures_render_every_file(self):
         self.fake.build(self.out)
         written = figures.render(self.out, Path(self.tmp.name) / "figures")

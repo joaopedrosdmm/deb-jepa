@@ -177,6 +177,12 @@ def encoder_traces(arms, seeds_of, patterns, modes, descriptions):
                 long.insert(0, "seed", s)
                 long.insert(0, "arm", arm)
                 out.append(long)
+            if modes[arm] == "joint":
+                # Traces are logged every few epochs; the exact switch comes from the run's report.
+                report = json.loads((ROOT / patterns[arm].format(seed=s) / "report.json").read_text())
+                e = report["joint"]["unfreeze_epoch"]
+                out.append(pd.DataFrame([{"arm": arm, "seed": s, "phase": "joint", "epoch": e,
+                                          "metric": "unfreeze_epoch", "value": e}]))
     columns = ["arm", "seed", "phase", "epoch", "metric", "value"]
     df = pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=columns)
     if not df.empty:

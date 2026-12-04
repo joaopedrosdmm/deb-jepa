@@ -1,0 +1,117 @@
+{
+  "mode": "joint",
+  "arm": "pretrained",
+  "seed": 46,
+  "device": "cpu",
+  "test_scored": false,
+  "optimizer_updates": 1111725,
+  "epochs_completed": 675,
+  "selected_epoch": 675,
+  "epochs_requested": 675,
+  "encoder_unfrozen": true,
+  "validation_metrics": {
+    "train_loss": 0.1542215134465584,
+    "val_loss": 0.480521023273468,
+    "MAPE": 6.341653627384172,
+    "sMAPE": 32.091797272067886,
+    "logQ": 0.8475132859928904,
+    "DEB Loss": 0.24473218508552932
+  },
+  "final_joint_diagnostics": {
+    "epoch": 675,
+    "encoder_trainable": true,
+    "encoder_relative_drift": 0.09356569279755443,
+    "z_effective_rank_val": 31.59294638416958,
+    "z_probe_val_mse": 0.47947804406573175
+  },
+  "reload_max_abs_difference": 0.0,
+  "dataset_directory": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\data\\processed\\init_net",
+  "baseline_commit": "be4494174931406f5b2a9beddd7da918df0f19dd",
+  "code_commit": "2922a9de91126856beb40da5031cbb0e83e37e38",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/train/run_full.py": "f4c03f9f80e18c31096370d7449a8619ec03651aeb16087354981aa4064d82c2",
+    "project_code/train/run_baseline.py": "a48b934056c7e01a7496d8a5de2e912794bcf671b80b626c9dc03518bbc073c8",
+    "project_code/train/train_pytorch_model.py": "6ce8b3b8b335b417f354aa91b40f3a3ff308431b5904370722969d36e3d4487f",
+    "project_code/algorithms/neural_networks.py": "8999e5bd309d3e230cb732c34798c9cbc4e29393133d272f0063ce029536ce90",
+    "project_code/data/prepare_data_pytorch.py": "22e6775c6ba388df3f777f821244a6bbb959f095a714fdbd8af237453df67dde",
+    "project_code/train/run_joint.py": "13e2f754f0e70332a703c6d32ae67cf39f6677f95637c36f8cb174db1a8b953b",
+    "project_code/jepa/joint.py": "76731a2a5f2f2ba1b7a426b85718c72dc3a5e85649001f58db4e784090078ca9",
+    "project_code/jepa/model.py": "87edaf6994729c4d1ce547e204cfedf57f49f6d2a216cba5cde729fdb9feb275",
+    "project_code/jepa/pretrain.py": "4b5ceba735c6053dd9890f193d85011b56c3436838c51a7bd937a7283914cbf9"
+  },
+  "config": {
+    "baseline_commit": "be4494174931406f5b2a9beddd7da918df0f19dd",
+    "model_class": "DEBNetHC",
+    "dataset": "data/processed/init_net",
+    "seed": 46,
+    "device": "cpu",
+    "training": {
+      "scaling_type": "log_standardize",
+      "batch_size": 1,
+      "max_epochs": 675,
+      "learning_rate": 0.00011,
+      "weight_decay": 0.0317,
+      "shared_hidden_layers": [
+        128,
+        128
+      ],
+      "par_hidden_layers": [],
+      "dropout_prob": 0.24,
+      "clamp_function": "logsigmoid",
+      "use_skip_connection": true,
+      "n_epochs_gradient_descent": 0,
+      "patience": 10,
+      "early_stopping_metric": null,
+      "loss_function": "mse"
+    }
+  },
+  "joint": {
+    "arm": "pretrained",
+    "encoder_model": {
+      "hidden": 64,
+      "encoder_layers": 2,
+      "encoder_heads": 4,
+      "encoder_ff": 128,
+      "encoder_dropout": 0.0,
+      "reg_tokens": 0,
+      "predictor_dim": 32,
+      "predictor_layers": 2,
+      "predictor_heads": 4,
+      "predictor_ff": 64,
+      "predictor_dropout": 0.0
+    },
+    "encoder_source": {
+      "path": "results/E1/noreg-seed-46/pretrain/encoder.pt",
+      "sha256": "0c050a41ffb376b8e7bb73365fda7f504a01442221fe373f488b586018126f3a"
+    },
+    "unfreeze_epoch": 337,
+    "encoder_learning_rate": 1.1e-05,
+    "encoder_weight_decay": 0.0,
+    "encoder_config": "configs/e1_tjepa_noreg.json"
+  },
+  "joint_config": {
+    "description": "J1: no-reg T-JEPA encoder trained jointly with DEBNetHC by LP-FT (frozen for the first half, then fine-tuned). See docs/joint-vs-frozen-training.md and docs/evaluation-protocol.md.",
+    "downstream_config": "configs/hc_initnet.json",
+    "encoder_config": "configs/e1_tjepa_noreg.json",
+    "encoder_path": "results/E1/noreg-seed-{seed}/pretrain/encoder.pt",
+    "unfreeze_epoch": 337,
+    "encoder_learning_rate": 1.1e-05,
+    "encoder_weight_decay": 0.0,
+    "diagnostics_every": 25,
+    "probe_ridge": 1.0
+  },
+  "environment": {
+    "python": "3.10.22",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "torch_threads": 1,
+    "packages": {
+      "torch": "2.5.1+cu124",
+      "numpy": "1.26.4",
+      "pandas": "2.2.2",
+      "scikit-learn": "1.5.1",
+      "ray": "2.35.0"
+    }
+  },
+  "duration_seconds": 7413.0629999999655
+}

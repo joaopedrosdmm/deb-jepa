@@ -1,0 +1,92 @@
+{
+  "mode": "tfm",
+  "model": "tabpfn",
+  "seed": 45,
+  "device": "cuda",
+  "smoke": false,
+  "test_scored": false,
+  "splits_predicted": [
+    "val"
+  ],
+  "dataset_directory": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\data\\processed\\init_net",
+  "input_file": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\data\\trainval-802fc051.npz",
+  "input_sha256": "16e30b150d8a190cce5c84018f95daaa7ff0d03cf70079815892135d41312607",
+  "data_files": {
+    "init_net.csv": {
+      "sha256": "c69f3cda546068412a64c160c3516c84061cb7d3c5af8756d3d174d231da3d2a",
+      "bytes": 1318886
+    },
+    "train.csv": {
+      "sha256": "557f143a0276cb3b7f702d1f13246ed06dca15e54d78e4756f58a5729b2eecdc",
+      "bytes": 914204
+    },
+    "val.csv": {
+      "sha256": "68f7b46aec099c8e611f7b9383439eca3f83e35c36346086e1512b3827d128c3",
+      "bytes": 196388
+    },
+    "test.csv": {
+      "sha256": "abcb807ce477762b65f907d5787f16a6b11c140cd2889b6e632f782bb446c31e",
+      "bytes": 196384
+    },
+    "types_of_col.json": {
+      "sha256": "025663ec92d917e9b47a7fcfb45d397976e7bea69aec224a86b2370dd0d6cf54",
+      "bytes": 8702
+    }
+  },
+  "export_code_commit": "1117d05c485cf35d2c804378a0727bd6abb336e4",
+  "export_source_sha256": {
+    "project_code/train/run_full.py": "f4c03f9f80e18c31096370d7449a8619ec03651aeb16087354981aa4064d82c2",
+    "project_code/train/run_baseline.py": "a48b934056c7e01a7496d8a5de2e912794bcf671b80b626c9dc03518bbc073c8",
+    "project_code/train/train_pytorch_model.py": "6ce8b3b8b335b417f354aa91b40f3a3ff308431b5904370722969d36e3d4487f",
+    "project_code/algorithms/neural_networks.py": "8999e5bd309d3e230cb732c34798c9cbc4e29393133d272f0063ce029536ce90",
+    "project_code/data/prepare_data_pytorch.py": "22e6775c6ba388df3f777f821244a6bbb959f095a714fdbd8af237453df67dde",
+    "project_code/tfm/export.py": "754b08bc3ee59b9359589b243f41f7ed7d33398fd862ff8453c421e35efc5639"
+  },
+  "training_rows_per_output": {
+    "0": 1605,
+    "1": 1592,
+    "2": 1484,
+    "3": 1647,
+    "4": 1102,
+    "5": 544,
+    "6": 544,
+    "7": 1643,
+    "8": 822,
+    "9": 544
+  },
+  "seconds_per_output": {
+    "0": 6.875,
+    "1": 1.5150000000139698,
+    "2": 1.547000000020489,
+    "3": 1.75,
+    "4": 1.3439999999245629,
+    "5": 0.9530000000959262,
+    "6": 1.077999999979511,
+    "7": 1.7809999999590218,
+    "8": 1.0320000000065193,
+    "9": 0.8120000000344589
+  },
+  "checkpoints": {
+    "C:\\Users\\joaop\\AppData\\Roaming\\tabpfn\\tabpfn-v2-regressor.ckpt": "2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736"
+  },
+  "code_commit": "1117d05c485cf35d2c804378a0727bd6abb336e4",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/tfm/run_tfm.py": "5c639ac5e9555193a2d9e60847287e1301c618fe9bf1cd4c78e6763c8fcbaa0f"
+  },
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "numpy": "2.3.5",
+      "scikit-learn": "1.7.2",
+      "tabpfn": "10.3.0",
+      "tabicl": "2.2.0",
+      "autogluon.tabular": "1.4.0",
+      "huggingface-hub": "2.5.0"
+    },
+    "hf_hub_offline": "1"
+  },
+  "duration_seconds": 18.984000000054948
+}

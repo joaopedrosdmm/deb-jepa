@@ -466,6 +466,8 @@ Scored with `compare_arms` (validation only). Verdicts and intervals are in the
 [results log](evaluation-protocol.md#results-log): TabPFN and TabICL are better
 than E0; every other arm ties with E0 except E1-z-rand (worse); J1 ties with
 J1-rand, so pretraining is not shown to help even when the encoder adapts.
+Exploratory analysis of these results: [batch1-analysis.md](batch1-analysis.md);
+what follows: [next-steps.md](next-steps.md).
 
 ### Figures
 

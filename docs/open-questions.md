@@ -1,7 +1,8 @@
 # Open questions and pending actions
 
 Living list, started 5 December 2026. Remove an item once it is answered or done,
-and record the answer where the work it affects is documented.
+and record the answer where the work it affects is documented. Evidence:
+[batch1-analysis.md](batch1-analysis.md); plan: [next-steps.md](next-steps.md).
 
 ## Questions for Diogo
 

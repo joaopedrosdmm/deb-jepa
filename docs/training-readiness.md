@@ -413,6 +413,35 @@ seed 42; E0 took 3,213 s), so about 1 h per seed on one thread.
 Masking variants that could give E1-z a better z (block and weighted targets)
 are designed, not built, in [e1-masking-screen.md](e1-masking-screen.md).
 
+### J1-z — 5 December 2026 (built; not yet run)
+
+Proposed by João: J1 with the head on z alone. `run_joint` reads `"z_only": true`
+from `configs/j1z_lpft.json` (otherwise identical to `configs/j1_lpft.json`);
+`JointDEBNet` then builds a 64-input DEBNetHC on E1-z's column types and feeds it
+z only. Arm `pretrained` (J1-z) starts from E1-noreg's encoder, arm `rand`
+(J1-z-rand) from its initial weights. Checkpoints record `z_only`, so
+`compare_arms` re-scores them unchanged. Pre-registered readings are in
+[evaluation-protocol.md](evaluation-protocol.md#pre-registered-for-the-next-arms).
+
+```bash
+conda run -n deb-jepa python -m project_code.train.run_joint --config configs/j1z_lpft.json --arm pretrained --seed 42 --output results/J1-z/seed-42 --timeout-hours 5
+conda run -n deb-jepa python -m project_code.train.run_joint --config configs/j1z_lpft.json --arm rand --seed 42 --output results/J1-z-rand/seed-42 --timeout-hours 5
+```
+
+Tests check that the z-only head and the RNG after it equal a plain 64-input
+DEBNetHC for the same seed (so the frozen phase starts like E1-z), that the head's
+step-zero input equals E1-z's z columns for seed 42 (rtol 1e-5), and that a
+1-epoch run reloads exactly, records `z_only` and re-scores to its logQ. Smoke
+(working tree on top of `5cd6aa40`, `--arm pretrained --seed 42 --epochs 2
+--unfreeze-epoch 1`, ignored `results/readiness/j1z-smoke`):
+
+```text
+{"mode": "joint", "arm": "pretrained", "z_only": true, "output": "...\\results\\readiness\\j1z-smoke", "seed": 42, "epochs_completed": 2, "optimizer_updates": 3294, "encoder_unfrozen": true, "duration_seconds": 23.311999999918044, "bytes": 497350, "val_logQ": 1.0769916851348784}
+```
+
+The encoder dominates the cost, so a full run should take about as long as J1
+(7,406–7,421 s per seed): ten runs at seven in parallel take about 4 h.
+
 ### Batch 1 runs — 4 December 2026
 
 The J1 runner, the foundation-model baselines and E1-z above ran on this PC

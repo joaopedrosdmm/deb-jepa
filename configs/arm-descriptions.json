@@ -28,9 +28,15 @@
     "E1-z": {"label": "E1-z", "group": "Same-table T-JEPA", "inputs": "64 z only",
              "encoder": "E1-noreg encoder, frozen", "pretraining": "training split, same 34 traits",
              "training": "MLP"},
+    "J1-z": {"label": "J1-z", "group": "Same-table T-JEPA", "inputs": "64 z only",
+             "encoder": "E1-noreg encoder, frozen then trained jointly", "pretraining": "training split, same 34 traits",
+             "training": "MLP and encoder jointly (LP-FT)"},
     "E1-rand": {"label": "E1-rand", "group": "Random-encoder controls", "inputs": "34 traits + 64 z = 98",
                 "encoder": "random encoder, frozen", "pretraining": "none", "training": "MLP"},
     "E1-z-rand": {"label": "E1-z-rand", "group": "Random-encoder controls", "inputs": "64 z only",
-                  "encoder": "random encoder, frozen", "pretraining": "none", "training": "MLP"}
+                  "encoder": "random encoder, frozen", "pretraining": "none", "training": "MLP"},
+    "J1-z-rand": {"label": "J1-z-rand", "group": "Random-encoder controls", "inputs": "64 z only",
+                  "encoder": "random encoder, frozen then trained jointly", "pretraining": "none",
+                  "training": "MLP and encoder jointly (LP-FT)"}
   }
 }

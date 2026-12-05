@@ -79,6 +79,14 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   readings, both with the rule above: E1-z against E0 (does z carry the
   parameters by itself?) and E1-z against E1-z-rand (reference E1-z-rand: does
   pretraining add to z when the raw traits are not there to lean on?).
+- **J1-z and J1-z-rand** (proposed by João, 5 December 2026, before any run):
+  J1's LP-FT recipe with the head on z alone, as in E1-z, from the pretrained
+  no-reg encoder (J1-z) or its initial weights (J1-z-rand), seeds 42–46, run
+  together with no gate. In J1 the head can lean on the raw traits; here every
+  prediction passes through the encoder, so the two arms differ only in the
+  encoder's starting weights. Two readings, both with the rule above: J1-z
+  against J1-z-rand (reference J1-z-rand: is pretraining a better
+  initialization?) and J1-z against E0.
 
 ## Devices
 

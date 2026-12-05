@@ -1,0 +1,12 @@
+{
+  "description": "J1-z: J1's LP-FT recipe with the head on z only (the 34 raw traits removed, as in E1-z), so everything the head learns passes through the encoder. See docs/evaluation-protocol.md.",
+  "downstream_config": "configs/hc_initnet.json",
+  "encoder_config": "configs/e1_tjepa_noreg.json",
+  "encoder_path": "results/E1/noreg-seed-{seed}/pretrain/encoder.pt",
+  "z_only": true,
+  "unfreeze_epoch": 337,
+  "encoder_learning_rate": 1.1e-05,
+  "encoder_weight_decay": 0.0,
+  "diagnostics_every": 25,
+  "probe_ridge": 1.0
+}

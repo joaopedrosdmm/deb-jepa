@@ -6,6 +6,9 @@ from), so the two arms differ only in pretraining. The head is E0's DEBNetHC rec
 raw inputs plus z, as in E1. The encoder is frozen until ``unfreeze_epoch`` and then
 fine-tuned with its own learning rate (configs/j1_lpft.json).
 
+J1-z / J1-z-rand: the same with ``"z_only": true`` (configs/j1z_lpft.json). The head sees
+z alone, as in E1-z, so everything it learns passes through the encoder.
+
 Writes ``checkpoint.pt``, ``traces.csv`` (the trainer's per-epoch validation traces),
 ``joint-traces.csv`` (encoder drift, z rank and z probe), ``data-manifest.json`` and
 ``report.json``, and prints one final JSON line. Never scores the test split; refuses an
@@ -91,12 +94,15 @@ def _run(jcfg, arm, seed, output, epochs, unfreeze_epoch, verbose):
     groups = token_groups(types["input"]["all"], enc["group_prefixes"])
     encoder_state, source = encoder_start(arm, seed, jcfg, groups, enc["model"], types, scalers)
     z_mean, z_std = joint.z_stats(joint.embed(encoder_state, groups, enc["model"], x["train"]))
+    z_only = jcfg.get("z_only", False)
+    if not isinstance(z_only, bool):
+        raise ValueError("z_only must be true or false")
     schedule = joint.LPFTSchedule(jcfg["unfreeze_epoch"], jcfg["encoder_learning_rate"],
                                   jcfg["encoder_weight_decay"], jcfg["diagnostics_every"], x, y, m, jcfg["probe_ridge"])
 
     model, metrics, stats = trainer.train_neural_network(
         copy.deepcopy(config["training"]),
-        joint.make_factory(config["training"], groups, enc["model"], encoder_state, z_mean, z_std),
+        joint.make_factory(config["training"], groups, enc["model"], encoder_state, z_mean, z_std, z_only),
         dataset.name, device=torch.device("cpu"), seed=seed, verbose=verbose, datasets_folder=dataset.parent,
         return_training_stats=True, return_traces=True,
         optimizer_factory=joint.optimizer_factory, on_epoch_start=schedule)
@@ -112,7 +118,8 @@ def _run(jcfg, arm, seed, output, epochs, unfreeze_epoch, verbose):
 
     meta = {"arm": arm, "groups": groups, "encoder_model": enc["model"], "encoder_source": source,
             "unfreeze_epoch": jcfg["unfreeze_epoch"], "encoder_learning_rate": jcfg["encoder_learning_rate"],
-            "encoder_weight_decay": jcfg["encoder_weight_decay"], "encoder_config": jcfg["encoder_config"]}
+            "encoder_weight_decay": jcfg["encoder_weight_decay"], "encoder_config": jcfg["encoder_config"],
+            "z_only": z_only}
     checkpoint = output / "checkpoint.pt"
     torch.save(joint.checkpoint_payload(model, config, types, meta), checkpoint)
     restored = joint.restore_checkpoint(checkpoint)
@@ -137,7 +144,7 @@ def _run(jcfg, arm, seed, output, epochs, unfreeze_epoch, verbose):
     run_full.write_json(output / "data-manifest.json", manifest)
     run_full.write_json(output / "report.json", report)
     size = sum(p.stat().st_size for p in output.rglob("*") if p.is_file())
-    print(json.dumps({"mode": "joint", "arm": arm, "output": str(output), "seed": seed,
+    print(json.dumps({"mode": "joint", "arm": arm, "z_only": z_only, "output": str(output), "seed": seed,
                       "epochs_completed": report["epochs_completed"], "optimizer_updates": report["optimizer_updates"],
                       "encoder_unfrozen": report["encoder_unfrozen"], "duration_seconds": report["duration_seconds"],
                       "bytes": size, "val_logQ": report["validation_metrics"].get("logQ")}))

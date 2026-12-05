@@ -8,6 +8,14 @@ than the 1,647 training species, and on which ones? Input for João's and
 Diogo's decision. Companion to [e1-tjepa-design.md](e1-tjepa-design.md) and
 [e1-anticollapse-research.md](e1-anticollapse-research.md).
 
+Update, 4 December 2026: Diogo's new AmP export arrived
+(`data/raw/raw_amp_dataset_20261204.csv`, commit `57598311`): 7,473 species and
+66 columns. It contains 1,645 of 1,647 training, 352 of 353 validation and all 353
+test species of init_net, so about 5,100 species are outside every split.
+Pretraining on it must drop the validation and test species first. Its
+parameters are AmP's own values, not the recalibrated ones of init_net. Still
+nothing implemented or decided; the counts below refer to the older export.
+
 Evidence labels: **[local]** counted on this PC from `data/` with a read-only
 script (not in the repo); **[paper]** / **[code]** read in the cited source;
 **[abstract]** abstract or secondary page only; **[not verified]**;

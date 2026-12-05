@@ -7,9 +7,18 @@ separado?"* and proposes arms for him and Diogo to choose from.
 
 Update, 3 December 2026: J1 (LP-FT, no-reg encoder) and J1-rand are
 implemented in `project_code/jepa/joint.py` and `project_code/train/run_joint.py`
-([training-readiness.md](training-readiness.md#j1-runner--3-december-2026-built-not-yet-run));
+([training-readiness.md](training-readiness.md#j1-runner--3-december-2026-built-run-4-december-2026-see-batch-1-runs));
 they are compared with E0 by [evaluation-protocol.md](evaluation-protocol.md).
-Not yet run.
+
+Update, 4 December 2026: both ran (seeds 42–46). J1 against J1-rand −0.0184
+[−0.0383, +0.0007], tie (5/5 seeds lower); J1 against E0 +0.0002, tie
+([results log](evaluation-protocol.md#results-log)). The J1 − J1-rand gap is
+already about −0.015 at the end of the frozen phase and stays between −0.013
+and −0.020 after unfreezing; both arms' validation logQ rises after unfreezing.
+
+Update, 5 December 2026: J1-z / J1-z-rand (the same LP-FT with the head on z
+only) are built, not yet run
+([training-readiness.md](training-readiness.md#j1-z--5-december-2026-built-not-yet-run)).
 
 Evidence labels: **[paper]** read in the paper (section given; *abstract* when
 only the abstract was checked), **[code]** read in code, statically unless

@@ -142,6 +142,8 @@ leaving them out moved logQ by at most 0.001.
 | 4 Dec 2026 | E1-z against E1-z-rand: −0.0186 [−0.0455, +0.0074] tie | `results/comparisons/2026-12-04-e1z-vs-rand/` |
 | 4 Dec 2026 | Pretraining effect: J1 against J1-rand −0.0184 [−0.0383, +0.0007] tie (5/5 seeds better, interval reaches zero), so "pretraining helps" is not shown | `results/comparisons/2026-12-04-j1-vs-rand/` |
 | 4 Dec 2026 | J1 against E0: +0.0002 [−0.0359, +0.0318] tie | `results/comparisons/2026-12-04-j1/` |
+| 5 Dec 2026 | Pretraining as initialization: J1-z against J1-z-rand −0.0220 [−0.0440, −0.0003] better (4/5 seeds; without overlap −0.0215 [−0.0434, −0.0000], better). The gap is below the ±0.025 resolution and the interval ends just below zero, so this is weak evidence (see the caveat on repeated use of validation above) | `results/comparisons/2026-12-05-j1z-vs-rand/` |
+| 5 Dec 2026 | J1-z +0.0018 [−0.0327, +0.0339] tie; J1-z-rand +0.0239 [−0.0060, +0.0523] tie; against E0 (no seed of either arm beats E0's seed) | `results/comparisons/2026-12-05-j1z/` |
 
 Gaps are seed-averaged logQ differences (all validation species) with the 95 %
 species-bootstrap interval; the tables without the overlap species are in each

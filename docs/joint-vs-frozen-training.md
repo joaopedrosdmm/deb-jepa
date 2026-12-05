@@ -17,8 +17,10 @@ already about −0.015 at the end of the frozen phase and stays between −0.013
 and −0.020 after unfreezing; both arms' validation logQ rises after unfreezing.
 
 Update, 5 December 2026: J1-z / J1-z-rand (the same LP-FT with the head on z
-only) are built, not yet run
-([training-readiness.md](training-readiness.md#j1-z--5-december-2026-built-not-yet-run)).
+only) are built and ran the same day
+([training-readiness.md](training-readiness.md#j1-z--5-december-2026-built-run-5-december-2026-see-batch-2-runs)).
+J1-z against J1-z-rand −0.0220 [−0.0440, −0.0003], better (4/5 seeds), but below
+the ±0.025 resolution; J1-z against E0 +0.0018, tie.
 
 Evidence labels: **[paper]** read in the paper (section given; *abstract* when
 only the abstract was checked), **[code]** read in code, statically unless

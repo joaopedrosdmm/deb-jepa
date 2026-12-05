@@ -8,7 +8,7 @@ Questions for Diogo and João's own pending actions: [open-questions.md](open-qu
 
 | # | Step | Why | Status / depends on |
 | --- | --- | --- | --- |
-| 1 | J1-z and J1-z-rand (seeds 42–46), scored against each other and against E0 | Cleanest test of pretraining as an initialization: the head sees z only | **Running** since 5 Dec 12:48 (batch 2) |
+| 1 | J1-z and J1-z-rand (seeds 42–46), scored against each other and against E0 | Cleanest test of pretraining as an initialization: the head sees z only | **Done** 5 Dec: J1-z better than J1-z-rand (−0.0220 [−0.0440, −0.0003]), below the ±0.025 resolution; both tie with E0 |
 | 2 | E0 + TabICL average; per-class, abj/std and distance-from-training scores in the dashboard | No training; shows where each model fails and whether two models with different errors combine | Proposed |
 | 3 | New baselines: CatBoost/LightGBM and RealMLP tuned inside the training split; TabPFN-3.5 | Examiners expect tree baselines; the tested foundation models are not the newest | Proposed; TabPFN-3.5 needs João's licence step |
 | 4 | Discuss [open-questions.md](open-questions.md) with Diogo | Data errors, abj, taxonomy, how to use the new export | João |

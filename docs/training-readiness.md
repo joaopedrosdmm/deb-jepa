@@ -413,7 +413,7 @@ seed 42; E0 took 3,213 s), so about 1 h per seed on one thread.
 Masking variants that could give E1-z a better z (block and weighted targets)
 are designed, not built, in [e1-masking-screen.md](e1-masking-screen.md).
 
-### J1-z — 5 December 2026 (built; not yet run)
+### J1-z — 5 December 2026 (built; run 5 December 2026, see Batch 2 runs)
 
 Proposed by João: J1 with the head on z alone. `run_joint` reads `"z_only": true`
 from `configs/j1z_lpft.json` (otherwise identical to `configs/j1_lpft.json`);
@@ -468,6 +468,30 @@ than E0; every other arm ties with E0 except E1-z-rand (worse); J1 ties with
 J1-rand, so pretraining is not shown to help even when the encoder adapts.
 Exploratory analysis of these results: [batch1-analysis.md](batch1-analysis.md);
 what follows: [next-steps.md](next-steps.md).
+
+### Batch 2 runs — 5 December 2026
+
+J1-z and J1-z-rand, seeds 42–46, launched on João's instruction at 12:48 from code
+commit `b11a902e` (runner as in `8da27863`); CPU, one thread per run, at most
+seven in parallel (seven runs, then the last three from 14:55). All ten exited 0.
+Logs in ignored `results/readiness/batch2-logs`.
+
+| Arm | Command (seed 42) | Device | Duration per seed | Results commit |
+| --- | --- | --- | --- | --- |
+| J1-z | `conda run -n deb-jepa python -m project_code.train.run_joint --config configs/j1z_lpft.json --arm pretrained --seed 42 --output results/J1-z/seed-42 --timeout-hours 5` | cpu | 7,139–7,595 s | `5da86f3e` |
+| J1-z-rand | `conda run -n deb-jepa python -m project_code.train.run_joint --config configs/j1z_lpft.json --arm rand --seed 42 --output results/J1-z-rand/seed-42 --timeout-hours 5` | cpu | 7,136–7,586 s | `5da86f3e` |
+
+Final validation logQ per seed (42–46): J1-z 0.8644, 0.8637, 0.8518, 0.8477,
+0.8645; J1-z-rand 0.8505, 0.8701, 0.8573, 0.8755, 0.8753. J1-z seed 42's final line:
+
+```text
+{"mode": "joint", "arm": "pretrained", "z_only": true, "output": "...\\results\\J1-z\\seed-42", "seed": 42, "epochs_completed": 675, "optimizer_updates": 1111725, "encoder_unfrozen": true, "duration_seconds": 7580.9070000000065, "bytes": 578151, "val_logQ": 0.8643867479991862}
+```
+
+Scored with `compare_arms` (comparisons commit `d03592c2`): J1-z is better than
+J1-z-rand (−0.0220 [−0.0440, −0.0003]), the first pretrained-vs-random pair to
+clear the rule, but by less than the ±0.025 resolution; J1-z and J1-z-rand tie
+with E0 ([results log](evaluation-protocol.md#results-log)).
 
 ### Figures
 

@@ -6,12 +6,12 @@
 <title>deb-jepa evidence dashboard</title>
 <style>
 :root{--bg:#ffffff;--ink:#1a1a1a;--ink2:#666666;--muted:#878787;--grid:#e7e7e7;--axis:#c2c2c2;--card:#f6f5f2;--band:rgba(136,135,128,.14);--mid:#efefef;
---g0:#5f5e5a;--g1:#257de0;--g2:#f47230;--g3:#00b894;--better:#257de0;--worse:#ec4647;--tag:#faeeda;--tagink:#633806}
+--g0:#5f5e5a;--g1:#257de0;--g2:#f47230;--g3:#00b894;--g4:#f2a600;--better:#257de0;--worse:#ec4647;--tag:#faeeda;--tagink:#633806}
 :root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]){--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--card:#222222;--band:rgba(180,178,169,.16);--mid:#383838;
---g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}}
+--g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--card:#222222;--band:rgba(180,178,169,.16);--mid:#383838;
---g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}
+--g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
@@ -78,6 +78,15 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
 <div class="chart" id="species"></div>
 <table id="sp-table"></table>
 
+<h2>Where models fail <span class="tag">exploratory, not a protocol result</span></h2>
+<p class="sub" id="bd-sub">Seed-averaged error of an arm within groups of validation species, minus E0's on the same species (dot), with a 95 % species-bootstrap interval (line). Score: mean over parameters of the mean |ln ratio|. Groups smaller than 15 species are pooled.</p>
+<div class="controls">
+<label>Grouping <select id="bd-facet"></select></label>
+<label>Arm <select id="bd-arm"></select></label>
+</div>
+<div class="chart" id="breakdown"></div>
+<table id="bd-table"></table>
+
 <h2>Data and arms</h2>
 <p class="sub">What each arm feeds the MLP, and the data it is trained and scored on. The test split is only counted.</p>
 <table id="armtable"></table>
@@ -99,7 +108,7 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
       SP = rows("species"), CNT = rows("split_counts"), PARAMS = M.parameters;
   var css = getComputedStyle(document.documentElement);
   function v(name) { return css.getPropertyValue(name).trim(); }
-  var GROUPS = M.groups, GVAR = ["--g0", "--g1", "--g2", "--g3"];
+  var GROUPS = M.groups, GVAR = ["--g0", "--g1", "--g2", "--g3", "--g4"];
   function arm(a) { return ARMS.find(function (r) { return r.arm === a; }); }
   function col(a) { return v(GVAR[GROUPS.indexOf(arm(a).group)]); }
   function lab(a) { return arm(a).label; }
@@ -400,6 +409,43 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
         var td = tr.insertCell(); td.textContent = val; if (i > 1) td.className = "num"; }); });
   }
 
+  var BD = rows("breakdown"), bdFacet = document.getElementById("bd-facet"), bdArm = document.getElementById("bd-arm");
+  var single = cands.filter(function (r) { return arm(r.arm).mode !== "average"; }).sort(function (a, b) { return a.gap - b.gap; })[0] || best;
+  Object.keys(M.breakdown.facets).forEach(function (f) {
+    var o = document.createElement("option"); o.value = f; o.textContent = M.breakdown.facets[f]; bdFacet.appendChild(o); });
+  ARMS.filter(function (a) { return a.arm !== "E0" && BD.some(function (r) { return r.arm === a.arm; }); }).forEach(function (a) {
+    var o = document.createElement("option"); o.value = a.arm; o.textContent = a.label; if (a.arm === single.arm) o.selected = true; bdArm.appendChild(o); });
+  document.getElementById("bd-sub").textContent += " Distance: mean distance to the " + M.breakdown.neighbours +
+    " nearest training species over " + M.breakdown.distance_inputs.join(", ") + " (log, standardized), in quartiles.";
+  function breakdownChart() {
+    var f = bdFacet.value, a = bdArm.value, rs = BD.filter(function (r) { return r.facet === f && r.arm === a; });
+    var H = 24 + rs.length * 30 + 34, c = svg(document.getElementById("breakdown"), H, "Error by " + M.breakdown.facets[f] + ", " + lab(a) + " versus E0"), s = c.s;
+    if (!rs.length) return;
+    var lo = Math.min(0, Math.min.apply(null, rs.map(function (r) { return r.ci_low; }))) - 0.02;
+    var hi = Math.max(0, Math.max.apply(null, rs.map(function (r) { return r.ci_high; }))) + 0.02;
+    var L = Math.min(240, c.w * 0.34), R = c.w - 140, x = scale(lo, hi, L, R), y1 = H - 30, cc = col(a);
+    xAxis(s, x, 8, y1, lo, hi, 6, function (t) { return t === 0 ? "0" : fmt(t, 2); });
+    el("text", {x: L, y: H - 2}, s, "← " + lab(a) + " better");
+    el("text", {x: R, y: H - 2, "text-anchor": "end"}, s, "E0 better →");
+    el("text", {x: R + 12, y: 14, style: "font-size:11px"}, s, "E0 → " + lab(a));
+    rs.forEach(function (r, i) {
+      var yy = 30 + i * 30, gr = el("g", {}, s);
+      el("text", {x: 4, y: yy + 4, style: "fill:" + v("--ink") + ";font-size:13px"}, gr, r.level + " (n=" + r.species + ")");
+      el("line", {x1: x(r.ci_low), x2: x(r.ci_high), y1: yy, y2: yy, stroke: cc, "stroke-width": 2, "stroke-linecap": "round"}, gr);
+      el("circle", {cx: x(r.gap), cy: yy, r: 5.5, fill: cc, stroke: v("--bg"), "stroke-width": 2}, gr);
+      el("text", {x: R + 12, y: yy + 4, style: "fill:" + v("--ink") + ";font-size:12px"}, gr, r.reference_score.toFixed(2) + " → " + r.score.toFixed(2));
+      el("rect", {x: 0, y: yy - 14, width: c.w, height: 28, fill: "transparent"}, gr);
+      hover(gr, r.level + ", " + r.species + " species, " + r.parameters + " parameters\nE0 " + r.reference_score.toFixed(3) + ", " + lab(a) + " " +
+        r.score.toFixed(3) + "\ndifference " + fmt(r.gap) + " [" + fmt(r.ci_low) + ", " + fmt(r.ci_high) + "]");
+    });
+    var t = document.getElementById("bd-table"); t.textContent = "";
+    var hr = t.insertRow(); [M.breakdown.facets[f], "Species", "E0", lab(a), "Difference", "95 % interval"].forEach(function (h, i) {
+      var th = document.createElement("th"); th.textContent = h; if (i) th.className = "num"; hr.appendChild(th); });
+    rs.forEach(function (r) {
+      var tr = t.insertRow(); [r.level, r.species, r.reference_score.toFixed(3), r.score.toFixed(3), fmt(r.gap), "[" + fmt(r.ci_low) + ", " + fmt(r.ci_high) + "]"].forEach(function (val, i) {
+        var td = tr.insertCell(); td.textContent = val; if (i) td.className = "num"; }); });
+  }
+
   function armTable() {
     var t = document.getElementById("armtable"), hr = t.insertRow();
     ["Arm", "Group", "MLP inputs", "Encoder", "Pretraining data", "Training", "Seeds"].forEach(function (h) {
@@ -431,10 +477,11 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
     el("text", {x: c.w - 4, y: 14, "text-anchor": "end"}, s, "dots: train (dark), validation, test (light)");
   }
 
-  function all() { forest(); heat(); seeds(); curves(); encoder(); species(); }
+  function all() { forest(); heat(); seeds(); curves(); encoder(); species(); breakdownChart(); }
   document.getElementById("block").addEventListener("change", forest);
   ms.addEventListener("change", encoder);
   [spArm, spParam, spClass].forEach(function (e) { e.addEventListener("change", species); });
+  [bdFacet, bdArm].forEach(function (e) { e.addEventListener("change", breakdownChart); });
   armTable(); counts(); all();
   var lastW = window.innerWidth;
   window.addEventListener("resize", function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; all(); counts(); } });

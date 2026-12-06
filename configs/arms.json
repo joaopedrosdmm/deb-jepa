@@ -11,5 +11,6 @@
   "J1-z-rand": "results/J1-z-rand/seed-{seed}",
   "TFM-tabpfn": "results/TFM/tabpfn/seed-{seed}",
   "TFM-tabicl": "results/TFM/tabicl/seed-{seed}",
-  "TFM-mitra": "results/TFM/mitra/seed-{seed}"
+  "TFM-mitra": "results/TFM/mitra/seed-{seed}",
+  "E0+TabICL": {"average": ["E0", "TFM-tabicl"]}
 }

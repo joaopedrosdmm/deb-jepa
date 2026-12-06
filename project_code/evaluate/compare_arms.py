@@ -13,7 +13,9 @@ and reports:
 * the same with the same-binomial overlap species left out.
 
 Run modes: ``full`` (run_full / E1 downstream), ``joint`` (run_joint) and ``tfm``
-(run_tfm predictions, clipped at DEBNetHC's bound). The test split needs
+(run_tfm predictions, clipped at DEBNetHC's bound). An arm entry ``{"average": [arms]}``
+in the arms config is the per-seed, equal-weight log-space mean of those arms (mode
+``average``, nothing trained). The test split needs
 ``--final-test``, an output under ``results/final-test/`` and an empty such folder; the
 library functions refuse it too unless ``final_test=True``. Foundation-model runs only
 predict test when made from a ``--final-test`` export, so the test scoring reads them
@@ -174,6 +176,37 @@ def check_comparable(runs):
         raise ValueError(f"checkpoint arms were trained on different devices: {sorted(devices)}")
 
 
+def arm_runs(arm, patterns, seeds, load):
+    """The runs of one arm for ``seeds``; ``load(path)`` rebuilds one run's predictions.
+
+    An arm entry is a run-directory pattern, or ``{"average": [arm, ...]}``: for each seed, the
+    equal-weight mean in log-parameter space of those arms' same-seed predictions (no training).
+    """
+    spec = patterns[arm]
+    if isinstance(spec, str):
+        return [load(ROOT / spec.format(seed=s)) for s in seeds]
+    if not (isinstance(spec, dict) and set(spec) == {"average"}):
+        raise ValueError(f"{arm}: an arm entry is a run pattern or {{'average': [arms]}}")
+    members = spec["average"]
+    if len(members) < 2 or len(set(members)) != len(members) or \
+            any(not isinstance(patterns.get(m), str) for m in members):
+        raise ValueError(f"{arm}: 'average' needs two or more distinct arms that are run patterns")
+    parts = {m: arm_runs(m, patterns, seeds, load) for m in members}
+    check_comparable([r for rs in parts.values() for r in rs])
+    out = []
+    for i, s in enumerate(seeds):
+        runs = [parts[m][i] for m in members]
+        if any(r["seed"] != s for r in runs):
+            raise ValueError(f"{arm}: member seeds {[r['seed'] for r in runs]} differ from {s}")
+        truth = runs[0]["log_true"]
+        log_pred = np.mean([r["log_pred"] for r in runs], axis=0)
+        out.append({"run": " + ".join(r["run"] for r in runs), "mode": "average", "device": None, "seed": s,
+                    "species": runs[0]["species"], "log_pred": log_pred, "log_true": truth,
+                    "logQ": logq(np.abs(log_pred - truth)), "recorded_logQ": None, "clipped_outputs": None,
+                    "code_commit": None})
+    return out
+
+
 def arm_summary(runs, ref_runs, keep):
     """Per-seed and seed-averaged statistics of one arm on the species selected by ``keep``."""
     err = lambda lp, lt: np.abs(lp - lt)[keep]
@@ -218,8 +251,8 @@ def compare(reference, arms, seeds, split="val", overlap=None, arms_config=ARMS_
     unknown = [a for a in names if a not in patterns]
     if unknown:
         raise ValueError(f"unknown arms {unknown}; add them to {arms_config}")
-    runs = {a: [run_predictions(ROOT / patterns[a].format(seed=s), split, final_test) for s in seeds]
-            for a in names}
+    load = lambda path: run_predictions(path, split, final_test)
+    runs = {a: arm_runs(a, patterns, seeds, load) for a in names}
     check_comparable([r for rs in runs.values() for r in rs])
     for a in names:
         if [r["seed"] for r in runs[a]] != list(seeds):
@@ -229,6 +262,7 @@ def compare(reference, arms, seeds, split="val", overlap=None, arms_config=ARMS_
     blocks = {"all": np.ones(len(species), dtype=bool),
               "without_overlap": ~np.isin(species, excluded)}
     result = {"split": split, "reference": reference, "seeds": list(seeds), "excluded_overlap_species": excluded,
+              "averages": {a: patterns[a]["average"] for a in names if isinstance(patterns[a], dict)},
               "runs": {a: [{k: r[k] for k in ("run", "mode", "device", "seed", "logQ", "recorded_logQ",
                                               "clipped_outputs", "code_commit")} for r in rs]
                        for a, rs in runs.items()},

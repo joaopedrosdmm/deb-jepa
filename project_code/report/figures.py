@@ -16,12 +16,14 @@ from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 INK, INK2, GRID, AXIS = "#1a1a1a", "#666666", "#e7e7e7", "#c2c2c2"
 GROUP_COLOURS = {"Reference": "#5f5e5a", "Outside knowledge (foundation models)": "#257de0",
-                 "Same-table T-JEPA": "#f47230", "Random-encoder controls": "#00b894"}
+                 "Same-table T-JEPA": "#f47230", "Random-encoder controls": "#00b894",
+                 "Averages of arms": "#f2a600"}
 DIVERGING = LinearSegmentedColormap.from_list("better_worse", ["#257de0", "#efefef", "#ec4647"])
 RESOLUTION = 0.025
 EXPLORATORY = "Exploratory, not a protocol result"
 FIGURES = ("01-arm-map", "02-data-overview", "03-gap-to-e0", "04-per-seed", "05-per-parameter",
-           "06-training-curves", "07-encoder-diagnostics", "08-per-species", "09-predicted-vs-true")
+           "06-training-curves", "07-encoder-diagnostics", "08-per-species", "09-predicted-vs-true",
+           "10-error-breakdown")
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": AXIS, "axes.labelcolor": INK2,
                      "xtick.color": INK2, "ytick.color": INK2, "axes.titlesize": 10, "axes.titleweight": "normal",
@@ -54,8 +56,10 @@ def _label(arms, arm):
     return arms.set_index("arm").loc[arm, "label"]
 
 
-def _best_arm(gaps):
-    g = gaps[(gaps["block"] == "all") & gaps["gap"].notna()]
+def _best_arm(gaps, arms):
+    """Best single arm against E0; averages of arms are left out (they contain E0)."""
+    averages = set(arms.loc[arms["mode"] == "average", "arm"])
+    g = gaps[(gaps["block"] == "all") & gaps["gap"].notna() & ~gaps["arm"].isin(averages)]
     return g.sort_values("gap").iloc[0]["arm"]
 
 
@@ -311,7 +315,7 @@ def _species_mean(err, arm, species):
 
 def per_species(t, min_class=15, draws=2000, seed=0):
     arms, err, sp, gaps = t["arms"], t["species_errors"], t["species"], t["gaps"]
-    best = _best_arm(gaps)
+    best = _best_arm(gaps, arms)
     species = sp["species"].tolist()
     e0, b = _species_mean(err, "E0", species), _species_mean(err, best, species)
     fig, axes = plt.subplots(1, 2, figsize=(12, 5), gridspec_kw={"width_ratios": [1, 1.2]})
@@ -358,7 +362,7 @@ def per_species(t, min_class=15, draws=2000, seed=0):
 
 def predicted_vs_true(t):
     arms, err, gaps = t["arms"], t["species_errors"], t["gaps"]
-    best = _best_arm(gaps)
+    best = _best_arm(gaps, arms)
     params = t["meta"]["parameters"]
     fig, axes = plt.subplots(3, 3, figsize=(11, 10.5), squeeze=False)
     for ax, p in zip(axes.flat, params):
@@ -383,8 +387,42 @@ def predicted_vs_true(t):
     return fig
 
 
+def error_breakdown(t):
+    """Best single arm minus E0 within subgroups of validation species (one panel per facet)."""
+    arms, bd, meta = t["arms"], t["breakdown"], t["meta"]
+    best = _best_arm(t["gaps"], arms)
+    facets = list(meta["breakdown"]["facets"])
+    sub = bd[bd["arm"] == best]
+    sizes = [max(len(sub[sub["facet"] == f]), 1) for f in facets]
+    fig, axes = plt.subplots(len(facets), 1, figsize=(8.5, 1.1 + 0.42 * sum(sizes) + 0.5 * len(facets)),
+                             gridspec_kw={"height_ratios": sizes}, sharex=True, squeeze=False)
+    colour = _colour(arms, best)
+    lo = min(sub["ci_low"].min(), 0) - 0.02
+    hi = max(sub["ci_high"].max(), 0) + 0.02
+    for ax, facet in zip(axes[:, 0], facets):
+        rows = sub[sub["facet"] == facet].reset_index(drop=True)
+        for i, r in rows.iterrows():
+            ax.plot([r["ci_low"], r["ci_high"]], [i, i], color=colour, linewidth=2, solid_capstyle="round")
+            ax.scatter([r["gap"]], [i], color=colour, s=40, edgecolors="white", zorder=3)
+            ax.text(hi, i, f"  E0 {r['reference_score']:.2f} → {r['score']:.2f}", va="center", fontsize=8,
+                    color=INK2)
+        ax.axvline(0, color=AXIS, linewidth=1)
+        ax.set_yticks(range(len(rows)), [f"{lv} (n={n})" for lv, n in zip(rows["level"], rows["species"])])
+        ax.set_ylim(len(rows) - 0.5, -0.5)
+        ax.tick_params(axis="y", length=0)
+        ax.set_title(meta["breakdown"]["facets"][facet], loc="left")
+        _grid(ax)
+    axes[-1, 0].set_xlim(lo, hi)
+    axes[-1, 0].set_xlabel(f"{_label(arms, best)} − E0, mean over parameters of mean |ln ratio| "
+                           f"(← {_label(arms, best)} better); 95 % species bootstrap")
+    fig.suptitle(f"Where {_label(arms, best)} gains or loses against E0. {EXPLORATORY}", x=0.01, ha="left",
+                 color=INK, fontsize=11)
+    fig.tight_layout()
+    return fig
+
+
 DRAW = dict(zip(FIGURES, (arm_map, data_overview, gap_forest, per_seed, per_parameter, training_curves,
-                          encoder_diagnostics, per_species, predicted_vs_true)))
+                          encoder_diagnostics, per_species, predicted_vs_true, error_breakdown)))
 
 
 def render(bundle_dir, out_dir):

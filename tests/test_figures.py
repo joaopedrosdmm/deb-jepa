@@ -69,8 +69,32 @@ class FakeResults:
             raise AssertionError("the bundle must only ask for validation predictions")
         a, s = Path(run_dir).parent.name, int(Path(run_dir).name.split("-")[1])
         pred = self.preds[(a, s)]
-        return {"run": str(run_dir), "seed": s, "species": SPECIES, "log_pred": pred, "log_true": self.truth,
-                "logQ": ca.logq(np.abs(pred - self.truth))}
+        return {"run": str(run_dir), "mode": "full", "device": "cpu", "seed": s, "species": SPECIES,
+                "log_pred": pred, "log_true": self.truth, "logQ": ca.logq(np.abs(pred - self.truth))}
+
+    @staticmethod
+    def features(_, species):
+        return pd.DataFrame({"species": species,
+                             "class_input": ["class_other" if i % 4 == 0 else "own one-hot" for i in range(len(species))],
+                             "nn_distance": np.linspace(0.5, 3.0, len(species))})
+
+    def add_average(self):
+        """An averaged arm 'AV' of E0 and X, scored against E0 like the real scorer does."""
+        patterns = json.loads(self.arms_config.read_text())
+        patterns["AV"] = {"average": ["E0", "X"]}
+        self.arms_config.write_text(json.dumps(patterns))
+        load = lambda path: self.predict(path, "val")
+        runs = {a: ca.arm_runs(a, patterns, SEEDS, load) for a in ("E0", "AV")}
+        keep = {"all": np.ones(len(SPECIES), bool), "without_overlap": ~np.isin(SPECIES, OVERLAP)}
+        self.comparison["runs"]["AV"] = [{k: r[k] for k in ("run", "mode", "device", "seed", "logQ", "recorded_logQ",
+                                                            "clipped_outputs", "code_commit")} for r in runs["AV"]]
+        self.comparison["arms"]["AV"] = {b: ca.arm_summary(runs["AV"], runs["E0"], k) for b, k in keep.items()}
+        self.write_comparison()
+        desc = json.loads(self.descriptions.read_text())
+        desc["groups"].append("Averages of arms")
+        desc["arms"]["AV"] = {"label": "E0 + Ex", "group": "Averages of arms", "inputs": "34", "encoder": "none",
+                              "pretraining": "none", "training": "none"}
+        self.descriptions.write_text(json.dumps(desc))
 
     @staticmethod
     def overview(_):
@@ -82,7 +106,8 @@ class FakeResults:
     def build(self, output):
         return bundle.build(output, comparisons_dir=self.comparisons, arms_config=self.arms_config,
                             descriptions_path=self.descriptions, overlap_path=self.overlap,
-                            taxonomy_csv=self.taxonomy, predict=self.predict, overview=self.overview)
+                            taxonomy_csv=self.taxonomy, predict=self.predict, overview=self.overview,
+                            features=self.features)
 
 
 class BundleTests(unittest.TestCase):
@@ -154,12 +179,82 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(len(enc[(enc["arm"] == "X") & (enc["metric"] == "encoder_relative_drift")]), 6)
         figures.render(self.out, Path(self.tmp.name) / "figures")
 
+    def test_averaged_arm_is_bundled_and_left_out_of_best_single_arm(self):
+        self.fake.add_average()
+        tables, meta = self.fake.build(self.out)
+        self.assertLessEqual(meta["max_logQ_difference_from_comparisons"], bundle.TOLERANCE)
+        arms = tables["arms"].set_index("arm")
+        self.assertEqual(arms.loc["AV", "mode"], "average")
+        self.assertEqual(arms.loc["AV", "run_pattern"], "average of E0, X")
+        self.assertTrue(tables["curves"][tables["curves"]["arm"] == "AV"].empty)
+        av = tables["species_errors"][tables["species_errors"]["arm"] == "AV"].set_index(["species", "parameter"])
+        s = SPECIES.index("Genus_s5")
+        j = next(j for j, p in enumerate(PARAMETER_COLS) if np.isfinite(self.fake.truth[s, j]))
+        expected = np.mean([self.fake.preds[(a, seed)][s, j] for a in ("E0", "X") for seed in SEEDS])
+        self.assertAlmostEqual(av.loc[("Genus_s5", PARAMETER_COLS[j]), "log_pred"], expected, places=12)
+        self.assertEqual(figures._best_arm(tables["gaps"], tables["arms"]), "X")
+        figures.render(self.out, Path(self.tmp.name) / "figures")
+
+    def test_breakdown_pools_small_groups_and_matches_scores(self):
+        tables, meta = self.fake.build(self.out)
+        bd, sp = tables["breakdown"], tables["species"]
+        self.assertEqual(set(bd["facet"]), set(bundle.FACETS))
+        self.assertTrue(meta["breakdown"]["exploratory"])
+        # The fake taxonomy has no model column: every species is one "unknown" level.
+        self.assertEqual(bd[(bd["facet"] == "model") & (bd["arm"] == "E0")]["level"].tolist(), ["unknown"])
+        # 10 'class_other' species are fewer than 15, so they are pooled.
+        ci = bd[(bd["facet"] == "class_input") & (bd["arm"] == "E0")]
+        self.assertEqual(ci["level"].tolist(), ["own one-hot", "other (< 15 species each)"])
+        bands = bd[(bd["facet"] == "distance_band") & (bd["arm"] == "X")]
+        self.assertEqual(bands["level"].tolist(), bundle.DISTANCE_BANDS)
+        self.assertEqual(bands["species"].sum(), len(SPECIES))
+        for r in bd[bd["arm"] == "X"].itertuples():
+            self.assertAlmostEqual(r.gap, r.score - r.reference_score, places=12)
+            self.assertLessEqual(r.ci_low, r.ci_high)
+        self.assertTrue(bd[bd["arm"] == "E0"]["gap"].isna().all())
+        # Over every species the score equals the protocol logQ when each parameter has an eligible species.
+        err = bundle.error_matrix(tables["species_errors"], "X", SPECIES)
+        whole = bd[(bd["facet"] == "distance_band") & (bd["arm"] == "X")]
+        self.assertAlmostEqual(float(bundle._group_scores(err)), ca.logq(err), places=12)
+        self.assertEqual(len(whole), 4)
+        self.assertIn("nn_distance", sp.columns)
+
+    def test_identical_arm_has_zero_breakdown_gap(self):
+        errors = pd.DataFrame({"arm": ["E0", "Y"] * 4, "species": ["a", "a", "b", "b", "c", "c", "d", "d"],
+                               "parameter": PARAMETER_COLS[0], "abs_error": [0.1, 0.1, 0.4, 0.4, 0.2, 0.2, 0.3, 0.3]})
+        sp = pd.DataFrame({"species": list("abcd"), "class": "Aves", "model": "std", "class_input": "own one-hot",
+                           "nn_distance": [1.0, 2.0, 3.0, 4.0]})
+        bd = bundle.breakdown(errors, sp, ["E0", "Y"], min_level=1, draws=200)
+        y = bd[bd["arm"] == "Y"]
+        self.assertTrue((y["gap"] == 0).all() and (y["ci_low"] == 0).all() and (y["ci_high"] == 0).all())
+
     def test_figures_render_every_file(self):
         self.fake.build(self.out)
         written = figures.render(self.out, Path(self.tmp.name) / "figures")
         names = sorted(p.name for p in written)
         self.assertEqual(names, sorted(f"{n}.{e}" for n in figures.FIGURES for e in ("png", "svg")))
         self.assertTrue(all(p.stat().st_size > 0 for p in written))
+
+
+class SpeciesFeatureTests(unittest.TestCase):
+    def test_distance_and_class_input(self):
+        rng = np.random.default_rng(0)
+        cols = bundle.DISTANCE_INPUTS
+        with tempfile.TemporaryDirectory() as tmp:
+            train = pd.DataFrame(np.exp(rng.normal(size=(30, len(cols)))), columns=cols,
+                                 index=pd.Index([f"t{i}" for i in range(30)], name="species"))
+            near = train.iloc[:1].rename(index={"t0": "near"})
+            far = (train.iloc[:1] * np.exp(8)).rename(index={"t0": "far"})
+            val = pd.concat([near, far])
+            val["class_other"] = [False, True]
+            train.to_csv(Path(tmp) / "train.csv")
+            val.to_csv(Path(tmp) / "val.csv")
+            f = bundle.species_features(tmp, ["far", "near"]).set_index("species")
+            self.assertGreater(f.loc["far", "nn_distance"], f.loc["near", "nn_distance"])
+            self.assertEqual(f.loc["far", "class_input"], "class_other")
+            self.assertEqual(f.loc["near", "class_input"], "own one-hot")
+            with self.assertRaisesRegex(ValueError, "not in"):
+                bundle.species_features(tmp, ["near", "absent"])
 
 
 if __name__ == "__main__":

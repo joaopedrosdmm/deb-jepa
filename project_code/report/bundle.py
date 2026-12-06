@@ -6,9 +6,14 @@ new verdicts. Per-species errors are rebuilt with ``compare_arms.run_predictions
 validation split only, averaged over seeds in log-parameter space exactly as the scorer does,
 and checked against the committed seed-averaged logQ. The test split is never read beyond its
 species and eligibility counts.
+
+``breakdown`` (exploratory, no verdicts) splits the validation species by class, DEB model type,
+how the class enters the inputs, and distance to the training species, and reports each arm's
+error and its difference to E0 there with a 95 % species bootstrap.
 """
 import json
 import subprocess
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -107,9 +112,15 @@ def protocol_tables(comparisons, order):
 
 def species_errors(arms, seeds_of, patterns, predict=ca.run_predictions):
     """Seed-averaged log predictions per arm, species and eligible parameter (validation only)."""
-    rows, species, truth = [], None, None
+    rows, species, truth, cache = [], None, None, {}
+
+    def load(path):
+        if str(path) not in cache:
+            cache[str(path)] = predict(path, SPLIT)
+        return cache[str(path)]
+
     for arm in arms:
-        runs = [predict(ROOT / patterns[arm].format(seed=s), SPLIT) for s in seeds_of[arm]]
+        runs = ca.arm_runs(arm, patterns, seeds_of[arm], load)
         if species is None:
             species, truth = runs[0]["species"], runs[0]["log_true"]
         for r in runs:
@@ -192,14 +203,102 @@ def encoder_traces(arms, seeds_of, patterns, modes, descriptions):
 
 
 def species_table(species, overlap, taxonomy_csv):
-    """Validation species with taxonomy (joined by name) and the same-binomial overlap flag."""
-    tax = pd.read_csv(taxonomy_csv, usecols=["Row", "phylum", "class", "order"]).drop_duplicates("Row")
-    tax = tax.set_index("Row")
+    """Validation species with taxonomy and DEB model type (joined by name) and the overlap flag."""
+    wanted = ["Row", "phylum", "class", "order", "model"]
+    tax = pd.read_csv(taxonomy_csv, usecols=lambda c: c in wanted).drop_duplicates("Row").set_index("Row")
     df = pd.DataFrame({"species": species, "split": SPLIT})
     df = df.join(tax, on="species")
-    df[["phylum", "class", "order"]] = df[["phylum", "class", "order"]].fillna("unknown")
+    for c in wanted[1:]:
+        df[c] = df[c].fillna("unknown") if c in df else "unknown"
     df["overlap"] = df["species"].isin(overlap)
     return df
+
+
+DISTANCE_INPUTS = ["ab", "am", "d_V", "Wwb", "Wwp", "Wwi", "Ri", "T_typical"]
+NEIGHBOURS = 5
+
+
+def species_features(dataset_dir, species):
+    """How each validation species' class enters the inputs, and its distance to the training species.
+
+    Distance: mean Euclidean distance to the ``NEIGHBOURS`` nearest training species over the
+    continuous inputs, log-transformed and standardized with the training mean and sd.
+    """
+    d = Path(dataset_dir)
+    train = pd.read_csv(d / "train.csv", index_col=0)
+    val = pd.read_csv(d / "val.csv", index_col=0)
+    missing = sorted(set(species) - set(val.index))
+    if missing:
+        raise ValueError(f"{len(missing)} species are not in {d / 'val.csv'}, e.g. {missing[:3]}")
+    val = val.loc[species]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        xt, xv = np.log(train[DISTANCE_INPUTS].astype(float)), np.log(val[DISTANCE_INPUTS].astype(float))
+    if not (np.isfinite(xt.to_numpy()).all() and np.isfinite(xv.to_numpy()).all()):
+        raise ValueError("distance inputs must be positive and finite")
+    mu, sd = xt.mean(), xt.std()
+    zt, zv = ((xt - mu) / sd).to_numpy(), ((xv - mu) / sd).to_numpy()
+    dist = np.sqrt(((zv[:, None, :] - zt[None, :, :]) ** 2).sum(-1))
+    return pd.DataFrame({"species": species,
+                         "class_input": np.where(val["class_other"].astype(bool), "class_other", "own one-hot"),
+                         "nn_distance": np.sort(dist, axis=1)[:, :NEIGHBOURS].mean(axis=1)})
+
+
+MIN_LEVEL = 15
+FACETS = {"class": "Class", "model": "DEB model type", "class_input": "Class in the inputs",
+          "distance_band": "Distance to the training species"}
+DISTANCE_BANDS = ["Q1 nearest", "Q2", "Q3", "Q4 farthest"]
+
+
+def facet_levels(sp, min_level=MIN_LEVEL):
+    """Facet -> (label per species, ordered levels); levels with fewer than ``min_level`` species pooled."""
+    out = {}
+    for facet in FACETS:
+        if facet == "distance_band":
+            labels = pd.qcut(sp["nn_distance"], 4, labels=DISTANCE_BANDS).astype(str)
+            out[facet] = (labels.to_numpy(), DISTANCE_BANDS)
+            continue
+        labels = sp[facet].astype(str)
+        counts = labels.value_counts()
+        small = counts.index[counts < min_level]
+        labels = labels.where(~labels.isin(small), f"other (< {min_level} species each)")
+        levels = [lv for lv in labels.value_counts().index if not lv.startswith("other (")]
+        levels += [lv for lv in labels.unique() if lv.startswith("other (")]
+        out[facet] = (labels.to_numpy(), levels)
+    return out
+
+
+def _group_scores(err):
+    """Mean over parameters (those with an eligible species) of the mean |ln ratio|; err (..., species, parameter)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return np.nanmean(np.nanmean(err, axis=-2), axis=-1)
+
+
+def breakdown(errors, sp, arms, reference=REFERENCE, min_level=MIN_LEVEL, draws=2000, seed=0):
+    """Exploratory: each arm's seed-averaged error within subgroups of validation species, and its
+    difference to the reference with a 95 % species-bootstrap interval (same draws for every arm)."""
+    species = sp["species"].tolist()
+    mats = {a: error_matrix(errors, a, species) for a in arms}
+    rng = np.random.default_rng(seed)
+    rows = []
+    for facet, (labels, levels) in facet_levels(sp, min_level).items():
+        for level in levels:
+            idx = np.flatnonzero(labels == level)
+            boot = rng.integers(0, len(idx), (draws, len(idx)))
+            ref = mats[reference][idx]
+            ref_score, ref_boot = float(_group_scores(ref)), _group_scores(ref[boot])
+            for a in arms:
+                m = mats[a][idx]
+                row = {"facet": facet, "facet_label": FACETS[facet], "level": level, "species": len(idx),
+                       "parameters": int(np.isfinite(m).any(axis=0).sum()), "arm": a,
+                       "score": float(_group_scores(m)), "reference_score": ref_score,
+                       "gap": None, "ci_low": None, "ci_high": None}
+                if a != reference:
+                    diff = _group_scores(m[boot]) - ref_boot
+                    lo, hi = np.percentile(diff[np.isfinite(diff)], [2.5, 97.5])
+                    row.update(gap=row["score"] - ref_score, ci_low=float(lo), ci_high=float(hi))
+                rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def data_overview(dataset_dir):
@@ -219,7 +318,8 @@ def data_overview(dataset_dir):
 
 
 def build(output, comparisons_dir=None, arms_config=None, descriptions_path=None, overlap_path=None,
-          taxonomy_csv=None, predict=ca.run_predictions, dataset_dir=None, overview=data_overview, command=""):
+          taxonomy_csv=None, predict=ca.run_predictions, dataset_dir=None, overview=data_overview,
+          features=species_features, command=""):
     """Write the bundle CSVs and bundle.js into ``output`` (a fresh folder); return the tables."""
     output = Path(output)
     if output.exists():
@@ -246,16 +346,19 @@ def build(output, comparisons_dir=None, arms_config=None, descriptions_path=None
     errors, species = species_errors(order, seeds_of, patterns, predict)
     worst = check_errors(errors, species, tables["gaps"], overlap)
 
-    arms_rows = [{"arm": a, "seeds": len(seeds_of[a]), "mode": modes[a], "run_pattern": patterns[a],
+    pattern_text = lambda p: p if isinstance(p, str) else "average of " + ", ".join(p["average"])
+    arms_rows = [{"arm": a, "seeds": len(seeds_of[a]), "mode": modes[a], "run_pattern": pattern_text(patterns[a]),
                   **{k: v for k, v in desc["arms"][a].items() if k != "pretrain_traces"}} for a in order]
     tables["arms"] = pd.DataFrame(arms_rows)
     tables["species_errors"] = errors
-    tables["species"] = species_table(species, overlap, taxonomy_csv or DEFAULTS["taxonomy"])
-    tables["curves"] = curves(order, seeds_of, patterns, modes)
-    tables["encoder"] = encoder_traces(order, seeds_of, patterns, modes, desc["arms"])
-    if dataset_dir is None and overview is data_overview:
+    if dataset_dir is None and (overview is data_overview or features is species_features):
         report = json.loads((ROOT / patterns[REFERENCE].format(seed=seeds_of[REFERENCE][0]) / "report.json").read_text())
         dataset_dir = report["dataset_directory"]
+    sp = species_table(species, overlap, taxonomy_csv or DEFAULTS["taxonomy"])
+    tables["species"] = sp.merge(features(dataset_dir, species), on="species", how="left", validate="one_to_one")
+    tables["breakdown"] = breakdown(errors, tables["species"], order)
+    tables["curves"] = curves(order, seeds_of, patterns, modes)
+    tables["encoder"] = encoder_traces(order, seeds_of, patterns, modes, desc["arms"])
     tables["split_counts"], tables["input_missing"] = overview(dataset_dir)
 
     output.mkdir(parents=True)
@@ -266,6 +369,8 @@ def build(output, comparisons_dir=None, arms_config=None, descriptions_path=None
             "working_tree_clean": not git("status", "--porcelain", "--untracked-files=no"),
             "comparisons": [n for n, _ in comps], "arms": order, "groups": desc["groups"],
             "parameters": PARAMETER_COLS, "excluded_overlap_species": overlap,
+            "breakdown": {"facets": FACETS, "min_level": MIN_LEVEL, "distance_inputs": DISTANCE_INPUTS,
+                          "neighbours": NEIGHBOURS, "exploratory": True},
             "max_logQ_difference_from_comparisons": worst, "rows": {n: len(df) for n, df in tables.items()}}
     (output / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n", newline="\n")
     write_js(output / "bundle.js", tables, meta)

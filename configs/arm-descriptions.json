@@ -1,6 +1,6 @@
 {
-  "note": "What each arm feeds the MLP, for the figures and dashboard (project_code.report). Order = display order. Groups: reference, outside knowledge, same-table T-JEPA, random-encoder control.",
-  "groups": ["Reference", "Outside knowledge (foundation models)", "Same-table T-JEPA", "Random-encoder controls"],
+  "note": "What each arm feeds the MLP, for the figures and dashboard (project_code.report). Order = display order. Groups: reference, outside knowledge, same-table T-JEPA, random-encoder control, averages of arms (no training).",
+  "groups": ["Reference", "Outside knowledge (foundation models)", "Same-table T-JEPA", "Random-encoder controls", "Averages of arms"],
   "arms": {
     "E0": {"label": "E0", "group": "Reference", "inputs": "34 traits", "encoder": "none",
            "pretraining": "none", "training": "MLP, Diogo's recipe (675 epochs)"},
@@ -13,6 +13,9 @@
     "TFM-mitra": {"label": "Mitra", "group": "Outside knowledge (foundation models)", "inputs": "34 traits (in context)",
                   "encoder": "Mitra, 75.7 M parameters", "pretraining": "synthetic tables (package checkpoint)",
                   "training": "fine-tuned on our training split"},
+    "E0+TabICL": {"label": "E0 + TabICL", "group": "Averages of arms", "inputs": "34 traits",
+                  "encoder": "none (E0) and TabICL v2", "pretraining": "TabICL: synthetic tables",
+                  "training": "none: per-seed mean of E0 and TabICL log predictions, weights 1/2"},
     "E1-noreg": {"label": "E1-noreg", "group": "Same-table T-JEPA", "inputs": "34 traits + 64 z = 98",
                  "encoder": "T-JEPA without regulariser, frozen", "pretraining": "training split, same 34 traits",
                  "training": "MLP", "pretrain_traces": "results/E1/noreg-seed-{seed}/pretrain/traces.csv"},

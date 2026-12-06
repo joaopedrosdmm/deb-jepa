@@ -87,6 +87,18 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   encoder's starting weights. Two readings, both with the rule above: J1-z
   against J1-z-rand (reference J1-z-rand: is pretraining a better
   initialization?) and J1-z against E0.
+- **E0+TabICL** (proposed 5 December, written 6 December 2026, before the
+  scorer could compute it): no new training. For each seed s, the arm's
+  prediction is the equal-weight mean, in log-parameter space, of E0's seed-s
+  and TabICL's seed-s predictions; weights are fixed at 1/2 and are not tuned.
+  Two readings, both with the rule above: E0+TabICL against E0, and E0+TabICL
+  against TabICL (reference `TFM-tabicl`: does adding E0 improve on the best
+  single arm?). Caveats stated in advance: (1) the pair was not chosen blind,
+  since E0's and TabICL's per-species errors were already looked at in the
+  exploratory views of 4 December; (2) its seed-averaged prediction pools ten
+  predictions against five for a single arm, so part of any gain is ensemble
+  size, which the per-seed table (one E0 and one TabICL prediction per seed)
+  separates.
 
 ## Devices
 

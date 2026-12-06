@@ -202,9 +202,10 @@ class BundleTests(unittest.TestCase):
         self.assertTrue(meta["breakdown"]["exploratory"])
         # The fake taxonomy has no model column: every species is one "unknown" level.
         self.assertEqual(bd[(bd["facet"] == "model") & (bd["arm"] == "E0")]["level"].tolist(), ["unknown"])
-        # 10 'class_other' species are fewer than 15, so they are pooled.
+        # The class-input facet keeps its small 'class_other' level (10 species) unpooled.
         ci = bd[(bd["facet"] == "class_input") & (bd["arm"] == "E0")]
-        self.assertEqual(ci["level"].tolist(), ["own one-hot", "other (< 15 species each)"])
+        self.assertEqual(ci["level"].tolist(), ["own one-hot", "class_other"])
+        self.assertEqual(ci["species"].tolist(), [30, 10])
         bands = bd[(bd["facet"] == "distance_band") & (bd["arm"] == "X")]
         self.assertEqual(bands["level"].tolist(), bundle.DISTANCE_BANDS)
         self.assertEqual(bands["species"].sum(), len(SPECIES))

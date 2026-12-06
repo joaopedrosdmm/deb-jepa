@@ -247,10 +247,15 @@ MIN_LEVEL = 15
 FACETS = {"class": "Class", "model": "DEB model type", "class_input": "Class in the inputs",
           "distance_band": "Distance to the training species"}
 DISTANCE_BANDS = ["Q1 nearest", "Q2", "Q3", "Q4 farthest"]
+POOLED = ("class", "model")
 
 
 def facet_levels(sp, min_level=MIN_LEVEL):
-    """Facet -> (label per species, ordered levels); levels with fewer than ``min_level`` species pooled."""
+    """Facet -> (label per species, ordered levels).
+
+    Class and model-type levels with fewer than ``min_level`` species are pooled; the two-level
+    class-input facet is kept as it is (its small level is the point of the view).
+    """
     out = {}
     for facet in FACETS:
         if facet == "distance_band":
@@ -259,7 +264,7 @@ def facet_levels(sp, min_level=MIN_LEVEL):
             continue
         labels = sp[facet].astype(str)
         counts = labels.value_counts()
-        small = counts.index[counts < min_level]
+        small = counts.index[counts < min_level] if facet in POOLED else []
         labels = labels.where(~labels.isin(small), f"other (< {min_level} species each)")
         levels = [lv for lv in labels.value_counts().index if not lv.startswith("other (")]
         levels += [lv for lv in labels.unique() if lv.startswith("other (")]

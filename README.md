@@ -38,24 +38,42 @@ The repository also includes the DEBtool implementation of the algorithms and co
 
 ## Repository Structure
 
-```
+```text
 DEB_ML_Init/
-├─ data/ — the raw data derived from AmP and processed datasets. See README file inside.
-├─ notebooks/ — Jupyter notebooks to build datasets, train/evaluate models, and reproduce results from the paper
-├─ project_code/ — Python and MATLAB code for data processing, model training and inference, feasibility checks, and calibration hand‑off
-│  ├─ algorithms/ — Implements the neural network, the taxonomy 1‑NN, and the bijection method
-│  ├─ data/ — dataset building and preprocessing scripts
-│  ├─ debtool_port/ — Implementation in MATLAB of the ML initialization methods for DEBtool integration
-│  ├─ evaluate/ — metrics and model evaluation scripts for feasibility and initialization performance
-│  ├─ inference/ — scripts to run inference on trained models
-│  ├─ calibration/ — MATLAB/DEBtool glue + Python helpers to launch calibrations
-│  ├─ plotters/ — plotting utilities for results visualization
-│  ├─ train/ — scripts to train and tune hyperparameters of the ML models
-│  └─ utils/ — general utility functions
-├─ results/ — saved models, metrics, and plots from experiment runs
-├─ filepaths.csv — central config of local paths (edit to reflect your setup)
-└─ requirements.txt — Python dependency list
+├─ data/
+├─ notebooks/
+├─ project_code/
+│  ├─ algorithms/
+│  ├─ data/
+│  ├─ debtool_port/
+│  ├─ evaluate/
+│  ├─ inference/
+│  ├─ calibration/
+│  ├─ plotters/
+│  ├─ train/
+│  └─ utils/
+├─ results/
+├─ filepaths.csv
+└─ requirements.txt
 ```
+
+| Path | Contents |
+| --- | --- |
+| `data/` | the raw data derived from AmP and processed datasets. See README file inside. |
+| `notebooks/` | Jupyter notebooks to build datasets, train/evaluate models, and reproduce results from the paper |
+| `project_code/` | Python and MATLAB code for data processing, model training and inference, feasibility checks, and calibration hand‑off |
+| `project_code/algorithms/` | Implements the neural network, the taxonomy 1‑NN, and the bijection method |
+| `project_code/data/` | dataset building and preprocessing scripts |
+| `project_code/debtool_port/` | Implementation in MATLAB of the ML initialization methods for DEBtool integration |
+| `project_code/evaluate/` | metrics and model evaluation scripts for feasibility and initialization performance |
+| `project_code/inference/` | scripts to run inference on trained models |
+| `project_code/calibration/` | MATLAB/DEBtool glue + Python helpers to launch calibrations |
+| `project_code/plotters/` | plotting utilities for results visualization |
+| `project_code/train/` | scripts to train and tune hyperparameters of the ML models |
+| `project_code/utils/` | general utility functions |
+| `results/` | saved models, metrics, and plots from experiment runs |
+| `filepaths.csv` | central config of local paths (edit to reflect your setup) |
+| `requirements.txt` | Python dependency list |
 
 ---
 

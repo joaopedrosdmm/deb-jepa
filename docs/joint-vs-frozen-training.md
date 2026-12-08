@@ -215,6 +215,20 @@ and official code; TabPFN v2 from the Nature page) on 2–3 December 2026.
 
 ### 3.1 What a joint model would look like
 
+The joint model wires the encoder into DEBNetHC as below. In LP-FT no gradient
+reaches the encoder until the unfreeze epoch:
+
+```mermaid
+flowchart TD
+  X["34 standardized inputs"] --> ENC["Target encoder, E1 weights"]
+  ENC --> Z["Mean-pool, fixed affine: z"]
+  X --> CAT["34 inputs ⊕ z: 98 columns"]
+  Z --> CAT
+  CAT --> NET["DEBNetHC"]
+  NET --> LOSS["MaskedMSELoss on DEB targets"]
+  LOSS -.->|"after unfreeze, lower lr"| ENC
+```
+
 Today the encoder's output enters DEBNetHC only as 64 extra columns in a
 derived CSV (`write_derived_dataset`, `run_e1.py` lines 40–54), and
 `train_neural_network` builds a plain DEBNetHC over the dataset's input
@@ -383,7 +397,14 @@ If joint training is run, in this order:
 Step 1 runs both arms together: ten runs, about 4–4.5 h in one night, or two
 batches of five at about 1.9 h each.
 
-Reading rules, fixed now:
+Reading rules, fixed now. Each comparison answers one question:
+
+```mermaid
+flowchart LR
+  J1["J1"] ---|"does pretraining help?"| JR["J1-rand"]
+  J1 ---|"thesis result"| E0["E0"]
+  J1 ---|"did unfreezing help?"| E1["E1"]
+```
 
 - **J1 vs J1-rand** isolates pretraining under fine-tuning (the analogue of
   E1 vs E1-rand). **J1 vs E0** is the result that matters for the thesis. **J1

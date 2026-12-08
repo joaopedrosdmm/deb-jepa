@@ -79,6 +79,19 @@ training split only, as in E0.
 
 ## Pretraining (self-supervised, no DEB targets)
 
+The context encoder learns by predicting the target encoder's representations
+of tokens it cannot see; the target encoder only follows it by EMA:
+
+```mermaid
+flowchart TD
+  T["14 input tokens + [REG]"] -->|"context mask: visible tokens"| CE["Context encoder f_θ"]
+  T -->|"all tokens"| TE["Target encoder"]
+  CE --> P["Predictor g_φ, with mask tokens"]
+  P -->|"predicted target tokens"| L["Loss: squared L2 per target token"]
+  TE -->|"4 target masks, stop-gradient"| L
+  CE -.->|"EMA of weights"| TE
+```
+
 - **Context encoder** f_θ: a small transformer encoder over the visible tokens.
   Proposed start: h = 64, 2 layers, 4 heads, feed-forward 128, dropout 0.
 - **Target encoder**: same architecture; weights are an EMA of f_θ with

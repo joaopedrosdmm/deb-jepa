@@ -30,6 +30,22 @@ errors (E0 and TabICL, `results/figures/2026-12-04/bundle`), not a protocol resu
    parameters, not the recalibrated ones of init_net. Use it only for
    self-supervised pretraining (init_net unchanged, comparable with E0), or rebuild
    the splits and rerun everything?
+6. **Fixed maturity levels.** In init_net, all maturity outputs of
+   *Brachionus plicatilis* are marked not estimated, so its E_Hb and E_Hj are
+   undefined. The 4 December export shows the levels exist but were fixed:
+   `E_Hb` = 0.000313 and `E_Hp` = 0.000623, with `estim_E_Hb` = `estim_E_Hp` = 0.
+   Should species whose maturity levels were fixed, not estimated, train those
+   outputs?
+7. **FYI on his code, no answer needed.** `get_parameter_mask` raises
+   `IndexError` on a one-row DataFrame (reproduced at `3015b043` for a single
+   species); on a full split the mask matches the flags.
+
+## Questions for later
+
+- **What the foundation-model result means for the thesis.** On the old data,
+  TabICL and TabPFN v2 beat E0 with no training of their own, while every E1 and
+  J1 arm ties E0. Treat them as the reference T-JEPA must beat, or as a direction
+  of its own? João decides once batch 1 is repeated on the 4 December export.
 
 ## João's to-do
 

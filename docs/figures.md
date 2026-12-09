@@ -13,7 +13,7 @@ It writes three folders and refuses an existing output folder:
 |---|---|
 | `bundle/` | Tidy CSV tables, `manifest.json` (commit, comparisons used, row counts, self-check) and `bundle.js` for the dashboard |
 | `figures/` | Ten figures, each as PNG (300 dpi) and SVG |
-| `dashboard/` | `index.html` + `bundle.js`: open the HTML file in a browser, or publish both files as a page |
+| `dashboard/` | `index.html` + `bundle.js`: open the HTML file in a browser, or publish both files as a page. Its first section, "How the arms are wired", draws each scored arm's path (traits, T-JEPA encoder, foundation model, MLP head, log-space average) from the `arms`, `gaps`, `pairwise` and `encoder` tables |
 
 Code: `project_code/report/` (`bundle.py`, `figures.py`, `dashboard/index.html`). Tests:
 `tests/test_figures.py`.

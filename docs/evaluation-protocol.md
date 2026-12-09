@@ -194,3 +194,5 @@ leaving them out moved logQ by at most 0.001.
 Gaps are seed-averaged logQ differences (all validation species) with the 95 %
 species-bootstrap interval; the tables without the overlap species are in each
 folder's `summary.md`.
+| 9 Dec 2026 | RealMLP (BL-realmlp) against E0: +0.0226 [−0.0121, +0.0558] tie (0/5 seeds); against TabICL: +0.0677 [+0.0399, +0.0948] worse. Pre-registered reading: TabICL's lead is not explained by a stronger MLP recipe | `results/comparisons/2026-12-09-realmlp/`, `…-realmlp-vs-tabicl/` |
+| 9 Dec 2026 | LightGBM (BL-lightgbm) against E0: +0.0256 [−0.0164, +0.0657] tie (0/5 seeds); against TabICL: +0.0706 [+0.0408, +0.1010] worse | `results/comparisons/2026-12-09-lightgbm/`, `…-lightgbm-vs-tabicl/` |

@@ -1,6 +1,6 @@
 {
-  "note": "What each arm feeds the MLP, for the figures and dashboard (project_code.report). Order = display order. Groups: reference, outside knowledge, same-table T-JEPA, random-encoder control, averages of arms (no training).",
-  "groups": ["Reference", "Outside knowledge (foundation models)", "Same-table T-JEPA", "Random-encoder controls", "Averages of arms"],
+  "note": "What each arm feeds the MLP, for the figures and dashboard (project_code.report). Order = display order. Groups: reference, outside knowledge, same-table T-JEPA, random-encoder control, averages of arms (no training), same-table baselines.",
+  "groups": ["Reference", "Outside knowledge (foundation models)", "Same-table T-JEPA", "Random-encoder controls", "Averages of arms", "Same-table baselines"],
   "arms": {
     "E0": {"label": "E0", "group": "Reference", "inputs": "34 traits", "encoder": "none",
            "pretraining": "none", "training": "MLP, Diogo's recipe (675 epochs)"},
@@ -13,6 +13,12 @@
     "TFM-mitra": {"label": "Mitra", "group": "Outside knowledge (foundation models)", "inputs": "34 traits (in context)",
                   "encoder": "Mitra, 75.7 M parameters", "pretraining": "synthetic tables (package checkpoint)",
                   "training": "fine-tuned on our training split"},
+    "BL-lightgbm": {"label": "LightGBM", "group": "Same-table baselines", "inputs": "34 traits",
+                    "encoder": "LightGBM gradient-boosted trees", "pretraining": "none",
+                    "training": "per output, 40-draw random search with 5-fold CV inside the training split"},
+    "BL-realmlp": {"label": "RealMLP", "group": "Same-table baselines", "inputs": "34 traits",
+                   "encoder": "RealMLP-TD (pytabkit 1.8.0)", "pretraining": "none",
+                   "training": "per output, tuned defaults, 5-fold cross-validated ensemble inside the training split"},
     "E0+TabICL": {"label": "E0 + TabICL", "group": "Averages of arms", "inputs": "34 traits",
                   "encoder": "none (E0) and TabICL v2", "pretraining": "TabICL: synthetic tables",
                   "training": "none: per-seed mean of E0 and TabICL log predictions, weights 1/2"},

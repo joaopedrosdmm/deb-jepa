@@ -141,10 +141,12 @@ class OutputGuardTests(unittest.TestCase):
         val = json.loads(ca.ARMS_CONFIG.read_text())
         final = json.loads((runner.ROOT / "configs/arms-final-test.json").read_text())
         self.assertEqual(val.keys(), final.keys())
-        self.assertTrue(all(final[a].startswith("results/TFM-final/") for a in final if a.startswith("TFM-")))
+        refit = {"TFM-": "results/TFM-final/", "BL-": "results/BL-final/"}  # arms refitted for the test export
+        for prefix, folder in refit.items():
+            self.assertTrue(all(final[a].startswith(folder) for a in final if a.startswith(prefix)))
         self.assertTrue(all(isinstance(p, str) or set(p) == {"average"} for p in val.values()))
-        self.assertEqual({a: p for a, p in val.items() if not a.startswith("TFM-")},
-                         {a: p for a, p in final.items() if not a.startswith("TFM-")})
+        same = lambda cfg: {a: p for a, p in cfg.items() if not a.startswith(tuple(refit))}
+        self.assertEqual(same(val), same(final))
 
 
 class DataTests(unittest.TestCase):

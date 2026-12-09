@@ -6,12 +6,12 @@
 <title>deb-jepa evidence dashboard</title>
 <style>
 :root{--bg:#ffffff;--ink:#1a1a1a;--ink2:#666666;--muted:#878787;--grid:#e7e7e7;--axis:#c2c2c2;--card:#f6f5f2;--band:rgba(136,135,128,.14);--mid:#efefef;
---g0:#5f5e5a;--g1:#257de0;--g2:#f47230;--g3:#00b894;--g4:#f2a600;--better:#257de0;--worse:#ec4647;--tag:#faeeda;--tagink:#633806}
+--g0:#5f5e5a;--g1:#257de0;--g2:#f47230;--g3:#00b894;--g4:#f2a600;--g5:#ee7fac;--better:#257de0;--worse:#ec4647;--tag:#faeeda;--tagink:#633806}
 :root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]){--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--card:#222222;--band:rgba(180,178,169,.16);--mid:#383838;
---g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}}
+--g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--g5:#e24d8b;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--card:#222222;--band:rgba(180,178,169,.16);--mid:#383838;
---g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}
+--g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--g5:#e24d8b;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
@@ -50,7 +50,7 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
 <div class="kpis" id="kpis"></div>
 
 <h2>How the arms are wired</h2>
-<p class="sub">Choose an arm to light up its path. Our arms all end in the same MLP head and differ in what it is fed and whether the T-JEPA encoder learns; the foundation models bypass our pipeline. Descriptions and gaps come from the bundle.</p>
+<p class="sub">Choose an arm to light up its path. Our arms all end in the same MLP head and differ in what it is fed and whether the T-JEPA encoder learns; the foundation models and the same-table baselines bypass our pipeline. Descriptions and gaps come from the bundle.</p>
 <div class="armbtns" id="arch-btns"></div>
 <svg class="arch" viewBox="0 0 680 544" width="100%" role="img" aria-labelledby="arch-title">
 <title id="arch-title">Architecture of the arms: traits to MLP head, T-JEPA encoder, foundation model, log-space average, and the nine DEB parameters</title>
@@ -73,9 +73,9 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
 <text class="st" id="a-t-state" x="140" y="190" text-anchor="middle"></text>
 <text class="st" x="140" y="208" text-anchor="middle">z = mean of tokens (64)</text></g>
 <g id="a-n-I" class="k-i"><rect x="430" y="130" width="220" height="92" rx="8"/>
-<text class="tt" id="a-i-title" x="540" y="152" text-anchor="middle">Foundation model</text>
+<text class="tt" id="a-i-title" x="540" y="152" text-anchor="middle">Foundation model or baseline</text>
 <text class="st" id="a-i-enc" x="540" y="172" text-anchor="middle"></text>
-<text class="st" x="540" y="190" text-anchor="middle">training species as context</text>
+<text class="st" id="a-i-pre" x="540" y="190" text-anchor="middle"></text>
 <text class="st" id="a-i-train" x="540" y="208" text-anchor="middle"></text></g>
 <g id="a-n-M" class="k-m"><rect x="150" y="270" width="240" height="76" rx="8"/>
 <text class="tt" x="270" y="292" text-anchor="middle">MLP head (DEBNetHC)</text>
@@ -154,7 +154,7 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
       SP = rows("species"), CNT = rows("split_counts"), PARAMS = M.parameters;
   var css = getComputedStyle(document.documentElement);
   function v(name) { return css.getPropertyValue(name).trim(); }
-  var GROUPS = M.groups, GVAR = ["--g0", "--g1", "--g2", "--g3", "--g4"];
+  var GROUPS = M.groups, GVAR = ["--g0", "--g1", "--g2", "--g3", "--g4", "--g5"];
   function arm(a) { return ARMS.find(function (r) { return r.arm === a; }); }
   function col(a) { return v(GVAR[GROUPS.indexOf(arm(a).group)]); }
   function lab(a) { return arm(a).label; }
@@ -496,9 +496,11 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
       setText("a-t-state", (a.pretraining === "none" ? "random weights" : "pretrained") + (a.mode === "joint" ? ", unfrozen at epoch " + (ue === null ? "?" : ue) : ", frozen"));
     } else setText("a-t-state", "not used");
     setText("a-m-in", w.mlp ? "inputs: " + w.mlp.inputs : "not used");
-    setText("a-i-title", w.fm ? w.fm.label : "Foundation model");
+    setText("a-i-title", w.fm ? w.fm.label : "Foundation model or baseline");
+    setText("a-i-pre", w.fm ? "pretraining: " + w.fm.pretraining.replace(/ \(package checkpoint\)$/, "") : "");
     setText("a-i-enc", w.fm ? w.fm.encoder : "not used");
-    setText("a-i-train", w.fm ? w.fm.training : "");
+    var tr = w.fm ? w.fm.training : "";
+    setText("a-i-train", tr.length > 36 ? tr.slice(0, 34).replace(/[ ,]+$/, "") + "…" : tr);
     var g = GAPS.find(function (r) { return r.arm === a.arm && r.block === "all"; }), out = document.getElementById("arch-out");
     out.textContent = "";
     var b = document.createElement("b"); b.textContent = a.label + " (" + a.group + "). "; out.appendChild(b);

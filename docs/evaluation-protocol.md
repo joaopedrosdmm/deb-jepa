@@ -99,6 +99,38 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   predictions against five for a single arm, so part of any gain is ensemble
   size, which the per-seed table (one E0 and one TabICL prediction per seed)
   separates.
+- **Same-table baselines: LightGBM and RealMLP** (approved by João and written
+  9 December 2026, before any run). Both are fitted per output on that output's
+  observed training species, on the same export as the foundation models
+  (`results/TFM/data/trainval.npz`), seeds 42–46, through
+  `project_code.tfm.run_tfm` (`--model lightgbm` / `--model realmlp`). No
+  validation species is used for any choice.
+  - *LightGBM (`BL-lightgbm`)*, CPU: a 40-draw random search, seeded per
+    seed, over objective (L2 or L1), `num_leaves` 4–63, learning rate
+    0.01–0.2 (log), 100–1,500 trees, `min_child_samples` 5–60, row subsample
+    0.5–1 (every iteration), column subsample 0.4–1, L2 penalty 10⁻³–10 (log);
+    each draw is scored by mean absolute error in the standardized log scale
+    over 5 shuffled folds of the training rows (per output this ranks draws
+    exactly as logQ's term for that output does), and the best draw is refit
+    on all training rows.
+  - *RealMLP (`BL-realmlp`)*, GPU: pytabkit 1.8.0's `RealMLP_TD_Regressor`,
+    its meta-tuned defaults (Holzmüller et al. 2024), as a 5-fold
+    cross-validated ensemble (`n_cv=5`): each member trains on four folds of
+    the training rows and keeps its best epoch on the fifth. No search of our
+    own, which is the package's recommended use and keeps the cost to minutes.
+  - Readings, with the rule above: each against E0 (a tuned tree model and a
+    modern MLP on the same 34 traits), and each against TabICL (reference
+    `TFM-tabicl`). Interpretation stated in advance: if RealMLP ties with or
+    beats TabICL, TabICL's lead is not evidence of outside knowledge, only of a
+    stronger recipe than E0's; if RealMLP stays behind TabICL while beating or
+    tying E0, the outside-knowledge reading holds.
+- **Cross-fitted stacking, TabICL → MLP (`ST-tabicl`)** (approved by João on
+  9 December 2026; design written before any run, details in the run record):
+  E0's MLP recipe on the 34 traits plus TabICL's out-of-fold predictions for
+  the training species (5 folds, each fold's species left out of TabICL's
+  context) and TabICL's ordinary predictions for validation species. Reading:
+  against TabICL (reference `TFM-tabicl`), since TabICL is the bar to beat. It
+  runs after the two baselines.
 
 ## Devices
 

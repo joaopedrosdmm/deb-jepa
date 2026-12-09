@@ -12,5 +12,7 @@
   "TFM-tabpfn": "results/TFM-final/tabpfn/seed-{seed}",
   "TFM-tabicl": "results/TFM-final/tabicl/seed-{seed}",
   "TFM-mitra": "results/TFM-final/mitra/seed-{seed}",
+  "BL-lightgbm": "results/BL-final/lightgbm/seed-{seed}",
+  "BL-realmlp": "results/BL-final/realmlp/seed-{seed}",
   "E0+TabICL": {"average": ["E0", "TFM-tabicl"]}
 }

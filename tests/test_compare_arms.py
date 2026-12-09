@@ -75,6 +75,46 @@ class ScoringTests(unittest.TestCase):
         ca.check_comparable([a, fake_run(self.pred, self.truth, self.species, device="cuda", mode="tfm")])
 
 
+class AverageArmTests(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(2)
+        self.truth = rng.normal(size=(30, 9))
+        self.truth[rng.random((30, 9)) < 0.2] = np.nan
+        self.species = [f"s{i}" for i in range(30)]
+        self.preds = {(a, s): self.truth + rng.normal(scale=0.5, size=self.truth.shape) for a in "AB" for s in (1, 2)}
+        self.patterns = {"A": "runs/A/seed-{seed}", "B": "runs/B/seed-{seed}", "AB": {"average": ["A", "B"]}}
+
+    def load(self, path):
+        a, s = Path(path).parent.name, int(Path(path).name.split("-")[1])
+        mode, device = ("full", "cpu") if a == "A" else ("tfm", "cuda")
+        return fake_run(self.preds[(a, s)], self.truth, self.species, device=device, mode=mode, seed=s)
+
+    def test_average_is_the_per_seed_log_space_mean(self):
+        runs = ca.arm_runs("AB", self.patterns, [1, 2], self.load)
+        self.assertEqual([r["seed"] for r in runs], [1, 2])
+        for r, s in zip(runs, (1, 2)):
+            expected = (self.preds[("A", s)] + self.preds[("B", s)]) / 2
+            np.testing.assert_allclose(r["log_pred"], expected, equal_nan=True)
+            self.assertEqual(r["mode"], "average")
+            self.assertAlmostEqual(r["logQ"], ca.logq(np.abs(expected - self.truth)), places=12)
+        # Averaged runs mix devices through a foundation model; the comparability check accepts them.
+        ca.check_comparable(runs + ca.arm_runs("A", self.patterns, [1, 2], self.load))
+
+    def test_invalid_average_entries_are_refused(self):
+        for spec in ({"average": ["A"]}, {"average": ["A", "A"]}, {"average": ["A", "AB"]},
+                     {"average": ["A", "missing"]}, {"mean": ["A", "B"]}):
+            patterns = dict(self.patterns, X=spec)
+            with self.assertRaises(ValueError):
+                ca.arm_runs("X", patterns, [1, 2], self.load)
+
+    def test_member_seed_mismatch_is_refused(self):
+        def wrong_seed(path):
+            r = self.load(path)
+            return dict(r, seed=r["seed"] + 1) if Path(path).parent.name == "B" else r
+        with self.assertRaisesRegex(ValueError, "member seeds"):
+            ca.arm_runs("AB", self.patterns, [1, 2], wrong_seed)
+
+
 class OutputGuardTests(unittest.TestCase):
     def test_test_split_needs_final_test_flag_and_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -101,9 +141,12 @@ class OutputGuardTests(unittest.TestCase):
         val = json.loads(ca.ARMS_CONFIG.read_text())
         final = json.loads((runner.ROOT / "configs/arms-final-test.json").read_text())
         self.assertEqual(val.keys(), final.keys())
-        self.assertTrue(all(final[a].startswith("results/TFM-final/") for a in final if a.startswith("TFM-")))
-        self.assertEqual({a: p for a, p in val.items() if not a.startswith("TFM-")},
-                         {a: p for a, p in final.items() if not a.startswith("TFM-")})
+        refit = {"TFM-": "results/TFM-final/", "BL-": "results/BL-final/"}  # arms refitted for the test export
+        for prefix, folder in refit.items():
+            self.assertTrue(all(final[a].startswith(folder) for a in final if a.startswith(prefix)))
+        self.assertTrue(all(isinstance(p, str) or set(p) == {"average"} for p in val.values()))
+        same = lambda cfg: {a: p for a, p in cfg.items() if not a.startswith(tuple(refit))}
+        self.assertEqual(same(val), same(final))
 
 
 class DataTests(unittest.TestCase):

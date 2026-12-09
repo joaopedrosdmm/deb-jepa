@@ -7,7 +7,12 @@
   "E1-z-rand": "results/E1-z-rand/seed-{seed}/downstream",
   "J1": "results/J1/seed-{seed}",
   "J1-rand": "results/J1-rand/seed-{seed}",
+  "J1-z": "results/J1-z/seed-{seed}",
+  "J1-z-rand": "results/J1-z-rand/seed-{seed}",
   "TFM-tabpfn": "results/TFM-final/tabpfn/seed-{seed}",
   "TFM-tabicl": "results/TFM-final/tabicl/seed-{seed}",
-  "TFM-mitra": "results/TFM-final/mitra/seed-{seed}"
+  "TFM-mitra": "results/TFM-final/mitra/seed-{seed}",
+  "BL-lightgbm": "results/BL-final/lightgbm/seed-{seed}",
+  "BL-realmlp": "results/BL-final/realmlp/seed-{seed}",
+  "E0+TabICL": {"average": ["E0", "TFM-tabicl"]}
 }

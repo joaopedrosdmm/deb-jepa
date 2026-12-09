@@ -12,6 +12,9 @@ feeds ``[x, z]`` to a DEBNetHC head with 34 + 64 inputs. It is E1 made different
   learning rate and weight decay.
 * The encoder always runs in eval mode (its dropout is 0 in the no-reg config), and z's
   standardization stays fixed, so unfreezing changes only the weights.
+
+With ``z_only=True`` (J1-z) the head sees z alone, with 64 inputs, as in E1-z: everything
+the head learns then passes through the encoder.
 """
 import copy
 
@@ -36,6 +39,19 @@ def augment_types(types, n_z):
     out["input"]["all"] += z_cols
     out["input"]["scale"] += z_cols
     return out
+
+
+def z_only_types(types, n_z):
+    """Column types of E1-z's derived dataset: the raw inputs replaced by z_0..z_{n-1} (scale only)."""
+    out = copy.deepcopy(types)
+    raw = set(out["input"]["all"])
+    for key, cols in out["input"].items():
+        out["input"][key] = [c for c in cols if c not in raw]
+    return augment_types(out, n_z)
+
+
+def head_types(types, n_z, z_only):
+    return z_only_types(types, n_z) if z_only else augment_types(types, n_z)
 
 
 def build_encoder(groups, cfg):
@@ -81,15 +97,16 @@ def z_stats(z_train):
 class JointDEBNet(nn.Module):
     def __init__(self, col_types, shared_hidden_layers, par_hidden_layers, dropout_prob, output_transformer,
                  input_transformer, use_skip_connection=True, clamp_function="logsigmoid", *, groups, encoder_cfg,
-                 encoder_state, z_mean, z_std):
+                 encoder_state, z_mean, z_std, z_only=False):
         super().__init__()
         n_z = encoder_cfg["hidden"]
         self.col_types = col_types
+        self.z_only = z_only
         self.input_transformer = input_transformer
         self.output_transformer = output_transformer
-        # Head first: it consumes the global RNG exactly as E1's 98-input DEBNetHC does.
-        self.head = DEBNetHC(augment_types(col_types, n_z), shared_hidden_layers, par_hidden_layers, dropout_prob,
-                             output_transformer, input_transformer, use_skip_connection, clamp_function)
+        # Head first: it consumes the global RNG exactly as E1's 98-input (E1-z's 64-input) DEBNetHC does.
+        self.head = DEBNetHC(head_types(col_types, n_z, z_only), shared_hidden_layers, par_hidden_layers,
+                             dropout_prob, output_transformer, input_transformer, use_skip_connection, clamp_function)
         with torch.random.fork_rng(devices=[]):
             self.encoder = build_encoder(groups, encoder_cfg)
         self.encoder.load_state_dict(encoder_state)
@@ -117,17 +134,18 @@ class JointDEBNet(nn.Module):
         return (z - self.z_mean) / self.z_std
 
     def forward(self, x):
-        return self.head(torch.cat([x, self.z(x)], dim=1))
+        z = self.z(x)
+        return self.head(z if self.z_only else torch.cat([x, z], dim=1))
 
     predict = DEBNet.predict
 
 
-def make_factory(training, groups, encoder_cfg, encoder_state, z_mean, z_std):
+def make_factory(training, groups, encoder_cfg, encoder_state, z_mean, z_std, z_only=False):
     """A model_class for train_neural_network; the trainer does not pass clamp_function to factories."""
     def factory(**kwargs):
         kwargs.setdefault("clamp_function", training["clamp_function"])
         return JointDEBNet(**kwargs, groups=groups, encoder_cfg=encoder_cfg, encoder_state=encoder_state,
-                           z_mean=z_mean, z_std=z_std)
+                           z_mean=z_mean, z_std=z_std, z_only=z_only)
     return factory
 
 
@@ -201,7 +219,8 @@ def restore_checkpoint(path, col_types=None):
     model = JointDEBNet(types, training["shared_hidden_layers"], training["par_hidden_layers"], training["dropout_prob"],
                         scalers["output"], scalers["input"], training["use_skip_connection"],
                         training["clamp_function"], groups=joint["groups"], encoder_cfg=joint["encoder_model"],
-                        encoder_state=encoder_state, z_mean=state["z_mean"], z_std=state["z_std"])
+                        encoder_state=encoder_state, z_mean=state["z_mean"], z_std=state["z_std"],
+                        z_only=joint.get("z_only", False))
     if saved["encoder_trainable"]:
         model.unfreeze_encoder()
     model.load_state_dict(state, strict=True)

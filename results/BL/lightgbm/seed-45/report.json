@@ -1,0 +1,223 @@
+{
+  "mode": "tfm",
+  "model": "lightgbm",
+  "seed": 45,
+  "device": "cpu",
+  "smoke": false,
+  "test_scored": false,
+  "splits_predicted": [
+    "val"
+  ],
+  "dataset_directory": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\data\\processed\\init_net",
+  "input_file": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\data\\trainval.npz",
+  "input_sha256": "16e30b150d8a190cce5c84018f95daaa7ff0d03cf70079815892135d41312607",
+  "data_files": {
+    "init_net.csv": {
+      "sha256": "c69f3cda546068412a64c160c3516c84061cb7d3c5af8756d3d174d231da3d2a",
+      "bytes": 1318886
+    },
+    "train.csv": {
+      "sha256": "557f143a0276cb3b7f702d1f13246ed06dca15e54d78e4756f58a5729b2eecdc",
+      "bytes": 914204
+    },
+    "val.csv": {
+      "sha256": "68f7b46aec099c8e611f7b9383439eca3f83e35c36346086e1512b3827d128c3",
+      "bytes": 196388
+    },
+    "test.csv": {
+      "sha256": "abcb807ce477762b65f907d5787f16a6b11c140cd2889b6e632f782bb446c31e",
+      "bytes": 196384
+    },
+    "types_of_col.json": {
+      "sha256": "025663ec92d917e9b47a7fcfb45d397976e7bea69aec224a86b2370dd0d6cf54",
+      "bytes": 8702
+    }
+  },
+  "export_code_commit": "a13084170dce6b0677747cc56a5af18325b5b95a",
+  "export_source_sha256": {
+    "project_code/train/run_full.py": "f4c03f9f80e18c31096370d7449a8619ec03651aeb16087354981aa4064d82c2",
+    "project_code/train/run_baseline.py": "a48b934056c7e01a7496d8a5de2e912794bcf671b80b626c9dc03518bbc073c8",
+    "project_code/train/train_pytorch_model.py": "94a054beeb2aeb048dedf1f57271fe44f0adf70c79ace099f3ae537cd9d5af0d",
+    "project_code/algorithms/neural_networks.py": "8999e5bd309d3e230cb732c34798c9cbc4e29393133d272f0063ce029536ce90",
+    "project_code/data/prepare_data_pytorch.py": "22e6775c6ba388df3f777f821244a6bbb959f095a714fdbd8af237453df67dde"
+  },
+  "training_rows_per_output": {
+    "0": 1605,
+    "1": 1592,
+    "2": 1484,
+    "3": 1647,
+    "4": 1102,
+    "5": 544,
+    "6": 544,
+    "7": 1643,
+    "8": 822,
+    "9": 544
+  },
+  "seconds_per_output": {
+    "0": 72.85899999999674,
+    "1": 72.53100000001723,
+    "2": 71.45299999997951,
+    "3": 72.21899999998277,
+    "4": 56.26600000000326,
+    "5": 31.07800000003772,
+    "6": 31.45299999997951,
+    "7": 72.59399999998277,
+    "8": 43.81200000003446,
+    "9": 31.375
+  },
+  "checkpoints": {},
+  "tuning_per_output": {
+    "0": {
+      "params": {
+        "colsample_bytree": 0.8398717003463577,
+        "learning_rate": 0.011253467109905647,
+        "min_child_samples": 26,
+        "n_estimators": 795,
+        "num_leaves": 18,
+        "objective": "regression_l1",
+        "reg_lambda": 0.06000699346172806,
+        "subsample": 0.9198862446297408
+      },
+      "cv_mae": 0.3837305270336978
+    },
+    "1": {
+      "params": {
+        "colsample_bytree": 0.9554819928608669,
+        "learning_rate": 0.028432963482464886,
+        "min_child_samples": 14,
+        "n_estimators": 345,
+        "num_leaves": 48,
+        "objective": "regression",
+        "reg_lambda": 2.3306612582731074,
+        "subsample": 0.6576383104572077
+      },
+      "cv_mae": 0.498580826321762
+    },
+    "2": {
+      "params": {
+        "colsample_bytree": 0.99340690808536,
+        "learning_rate": 0.051876918809428636,
+        "min_child_samples": 37,
+        "n_estimators": 707,
+        "num_leaves": 25,
+        "objective": "regression_l1",
+        "reg_lambda": 4.555774895267491,
+        "subsample": 0.740436982544221
+      },
+      "cv_mae": 0.5867531239257079
+    },
+    "3": {
+      "params": {
+        "colsample_bytree": 0.9533667864746593,
+        "learning_rate": 0.07360690078130774,
+        "min_child_samples": 28,
+        "n_estimators": 539,
+        "num_leaves": 24,
+        "objective": "regression_l1",
+        "reg_lambda": 8.63269227561094,
+        "subsample": 0.839397687166152
+      },
+      "cv_mae": 0.2516467134050692
+    },
+    "4": {
+      "params": {
+        "colsample_bytree": 0.9554819928608669,
+        "learning_rate": 0.028432963482464886,
+        "min_child_samples": 14,
+        "n_estimators": 345,
+        "num_leaves": 48,
+        "objective": "regression",
+        "reg_lambda": 2.3306612582731074,
+        "subsample": 0.6576383104572077
+      },
+      "cv_mae": 0.09917743697616146
+    },
+    "5": {
+      "params": {
+        "colsample_bytree": 0.5377385579205876,
+        "learning_rate": 0.05360438088970649,
+        "min_child_samples": 32,
+        "n_estimators": 388,
+        "num_leaves": 20,
+        "objective": "regression_l1",
+        "reg_lambda": 2.934613499920079,
+        "subsample": 0.6925843101376343
+      },
+      "cv_mae": 0.9145445454828615
+    },
+    "6": {
+      "params": {
+        "colsample_bytree": 0.6772264874055944,
+        "learning_rate": 0.09206267509105168,
+        "min_child_samples": 11,
+        "n_estimators": 1126,
+        "num_leaves": 43,
+        "objective": "regression_l1",
+        "reg_lambda": 6.362382938345548,
+        "subsample": 0.6004244070193289
+      },
+      "cv_mae": 0.4520769589725768
+    },
+    "7": {
+      "params": {
+        "colsample_bytree": 0.9554819928608669,
+        "learning_rate": 0.028432963482464886,
+        "min_child_samples": 14,
+        "n_estimators": 345,
+        "num_leaves": 48,
+        "objective": "regression",
+        "reg_lambda": 2.3306612582731074,
+        "subsample": 0.6576383104572077
+      },
+      "cv_mae": 0.2265860358379205
+    },
+    "8": {
+      "params": {
+        "colsample_bytree": 0.42275678179449555,
+        "learning_rate": 0.013668489710421198,
+        "min_child_samples": 24,
+        "n_estimators": 1387,
+        "num_leaves": 57,
+        "objective": "regression_l1",
+        "reg_lambda": 0.004180996215261281,
+        "subsample": 0.7177561324709882
+      },
+      "cv_mae": 0.41171168040402906
+    },
+    "9": {
+      "params": {
+        "colsample_bytree": 0.643248501467864,
+        "learning_rate": 0.030342221563288498,
+        "min_child_samples": 36,
+        "n_estimators": 779,
+        "num_leaves": 60,
+        "objective": "regression_l1",
+        "reg_lambda": 0.863094715565567,
+        "subsample": 0.9185541394969312
+      },
+      "cv_mae": 0.9129976724368009
+    }
+  },
+  "code_commit": "c1901f15da0fc7c5cb4a25a98e23565a6de4e0cd",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/tfm/run_tfm.py": "6c6b87d97c23a3fd901407c5ffbecec7a1fe33ee72c590cdc1b710febdb9e42e"
+  },
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "numpy": "2.3.5",
+      "scikit-learn": "1.7.2",
+      "tabpfn": "10.3.0",
+      "tabicl": "2.2.0",
+      "autogluon.tabular": "1.4.0",
+      "huggingface-hub": "2.5.0",
+      "lightgbm": "4.7.0",
+      "pytabkit": "1.8.0"
+    },
+    "hf_hub_offline": "1"
+  },
+  "duration_seconds": 555.8429999999935
+}

@@ -59,7 +59,7 @@ class TfmTests(unittest.TestCase):
     def test_each_output_fits_on_its_observed_rows(self):
         s = self.saved
         FakeRegressor.fitted_rows = []
-        preds, rows, _, _ = run_tfm.fit_predict(fake_factory, s["x_train"], s["y_train"], s["m_train"],
+        preds, rows, _, _, _ = run_tfm.fit_predict(fake_factory, s["x_train"], s["y_train"], s["m_train"],
                                                 {"val": s["x_val"]})
         expected = s["m_train"].sum(axis=0).tolist()
         self.assertEqual(FakeRegressor.fitted_rows, expected)
@@ -94,6 +94,37 @@ class TfmTests(unittest.TestCase):
         report = run_tfm.run("tabpfn", 42, self.data, out, device="cpu", smoke=True, factory=fake_factory)
         self.assertEqual(report["splits_predicted"], ["smoke"])
         self.assertEqual(FakeRegressor.fitted_rows, [200])
+        self.assertEqual(report["tuning_per_output"], {})
+
+    def test_tuned_search_records_cv_choice_per_output(self):
+        from sklearn.linear_model import Ridge
+        from scipy.stats import loguniform
+        s = self.saved
+        searches = []
+
+        def factory():
+            searches.append(run_tfm.tuned_search(Ridge(), {"alpha": loguniform(1e-3, 1e3)}, seed=7, draws=4))
+            return searches[-1], lambda r: None
+
+        preds, _, _, _, tuned = run_tfm.fit_predict(factory, s["x_train"], s["y_train"], s["m_train"],
+                                                    {"val": s["x_val"]}, targets=[0, 3])
+        self.assertEqual(sorted(tuned), [0, 3])
+        self.assertEqual(set(tuned[0]["params"]), {"alpha"})
+        self.assertGreater(tuned[0]["cv_mae"], 0)
+        self.assertEqual(searches[0].cv.n_splits, run_tfm.CV_FOLDS)
+        self.assertEqual(searches[0].scoring, "neg_mean_absolute_error")
+        self.assertTrue(np.isfinite(preds["val"][:, [0, 3]]).all())
+        _, _, _, _, again = run_tfm.fit_predict(factory, s["x_train"], s["y_train"], s["m_train"],
+                                                {"val": s["x_val"]}, targets=[0, 3])
+        self.assertEqual(again, tuned)
+
+    def test_baselines_are_runner_models_with_a_fixed_space(self):
+        self.assertIn("lightgbm", run_tfm.MODELS)
+        self.assertIn("realmlp", run_tfm.MODELS)
+        space = run_tfm.lightgbm_space()
+        self.assertEqual(set(space), {"objective", "num_leaves", "learning_rate", "n_estimators", "min_child_samples",
+                                      "subsample", "colsample_bytree", "reg_lambda"})
+        self.assertEqual(run_tfm.LGBM_SEARCH_DRAWS, 40)
 
 
 if __name__ == "__main__":

@@ -79,6 +79,58 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   readings, both with the rule above: E1-z against E0 (does z carry the
   parameters by itself?) and E1-z against E1-z-rand (reference E1-z-rand: does
   pretraining add to z when the raw traits are not there to lean on?).
+- **J1-z and J1-z-rand** (proposed by João, 5 December 2026, before any run):
+  J1's LP-FT recipe with the head on z alone, as in E1-z, from the pretrained
+  no-reg encoder (J1-z) or its initial weights (J1-z-rand), seeds 42–46, run
+  together with no gate. In J1 the head can lean on the raw traits; here every
+  prediction passes through the encoder, so the two arms differ only in the
+  encoder's starting weights. Two readings, both with the rule above: J1-z
+  against J1-z-rand (reference J1-z-rand: is pretraining a better
+  initialization?) and J1-z against E0.
+- **E0+TabICL** (proposed 5 December, written 6 December 2026, before the
+  scorer could compute it): no new training. For each seed s, the arm's
+  prediction is the equal-weight mean, in log-parameter space, of E0's seed-s
+  and TabICL's seed-s predictions; weights are fixed at 1/2 and are not tuned.
+  Two readings, both with the rule above: E0+TabICL against E0, and E0+TabICL
+  against TabICL (reference `TFM-tabicl`: does adding E0 improve on the best
+  single arm?). Caveats stated in advance: (1) the pair was not chosen blind,
+  since E0's and TabICL's per-species errors were already looked at in the
+  exploratory views of 4 December; (2) its seed-averaged prediction pools ten
+  predictions against five for a single arm, so part of any gain is ensemble
+  size, which the per-seed table (one E0 and one TabICL prediction per seed)
+  separates.
+- **Same-table baselines: LightGBM and RealMLP** (approved by João and written
+  9 December 2026, before any run). Both are fitted per output on that output's
+  observed training species, on the same export as the foundation models
+  (`results/TFM/data/trainval.npz`), seeds 42–46, through
+  `project_code.tfm.run_tfm` (`--model lightgbm` / `--model realmlp`). No
+  validation species is used for any choice.
+  - *LightGBM (`BL-lightgbm`)*, CPU: a 40-draw random search, seeded per
+    seed, over objective (L2 or L1), `num_leaves` 4–63, learning rate
+    0.01–0.2 (log), 100–1,500 trees, `min_child_samples` 5–60, row subsample
+    0.5–1 (every iteration), column subsample 0.4–1, L2 penalty 10⁻³–10 (log);
+    each draw is scored by mean absolute error in the standardized log scale
+    over 5 shuffled folds of the training rows (per output this ranks draws
+    exactly as logQ's term for that output does), and the best draw is refit
+    on all training rows.
+  - *RealMLP (`BL-realmlp`)*, GPU: pytabkit 1.8.0's `RealMLP_TD_Regressor`,
+    its meta-tuned defaults (Holzmüller et al. 2024), as a 5-fold
+    cross-validated ensemble (`n_cv=5`): each member trains on four folds of
+    the training rows and keeps its best epoch on the fifth. No search of our
+    own, which is the package's recommended use and keeps the cost to minutes.
+  - Readings, with the rule above: each against E0 (a tuned tree model and a
+    modern MLP on the same 34 traits), and each against TabICL (reference
+    `TFM-tabicl`). Interpretation stated in advance: if RealMLP ties with or
+    beats TabICL, TabICL's lead is not evidence of outside knowledge, only of a
+    stronger recipe than E0's; if RealMLP stays behind TabICL while beating or
+    tying E0, the outside-knowledge reading holds.
+- **Cross-fitted stacking, TabICL → MLP (`ST-tabicl`)** (approved by João on
+  9 December 2026; design written before any run, details in the run record):
+  E0's MLP recipe on the 34 traits plus TabICL's out-of-fold predictions for
+  the training species (5 folds, each fold's species left out of TabICL's
+  context) and TabICL's ordinary predictions for validation species. Reading:
+  against TabICL (reference `TFM-tabicl`), since TabICL is the bar to beat. It
+  runs after the two baselines.
 
 ## Devices
 
@@ -134,6 +186,12 @@ leaving them out moved logQ by at most 0.001.
 | 4 Dec 2026 | E1-z against E1-z-rand: −0.0186 [−0.0455, +0.0074] tie | `results/comparisons/2026-12-04-e1z-vs-rand/` |
 | 4 Dec 2026 | Pretraining effect: J1 against J1-rand −0.0184 [−0.0383, +0.0007] tie (5/5 seeds better, interval reaches zero), so "pretraining helps" is not shown | `results/comparisons/2026-12-04-j1-vs-rand/` |
 | 4 Dec 2026 | J1 against E0: +0.0002 [−0.0359, +0.0318] tie | `results/comparisons/2026-12-04-j1/` |
+| 5 Dec 2026 | Pretraining as initialization: J1-z against J1-z-rand −0.0220 [−0.0440, −0.0003] better (4/5 seeds; without overlap −0.0215 [−0.0434, −0.0000], better). The gap is below the ±0.025 resolution and the interval ends just below zero, so this is weak evidence (see the caveat on repeated use of validation above) | `results/comparisons/2026-12-05-j1z-vs-rand/` |
+| 5 Dec 2026 | J1-z +0.0018 [−0.0327, +0.0339] tie; J1-z-rand +0.0239 [−0.0060, +0.0523] tie; against E0 (no seed of either arm beats E0's seed) | `results/comparisons/2026-12-05-j1z/` |
+| 6 Dec 2026 | E0+TabICL against E0: −0.0380 [−0.0572, −0.0201] better (5/5 seeds). Its interval is narrower than TabICL's own because half of each prediction is E0's, which the paired bootstrap cancels | `results/comparisons/2026-12-06-e0-tabicl/` |
+| 6 Dec 2026 | E0+TabICL against TabICL: +0.0071 [−0.0100, +0.0249] tie (0/5 seeds better; worse on 8 of 9 parameters, better only on E_Hj). Adding E0 does not improve on TabICL alone | `results/comparisons/2026-12-06-e0-tabicl-vs-tabicl/` |
+| 9 Dec 2026 | RealMLP (BL-realmlp) against E0: +0.0226 [−0.0121, +0.0558] tie (0/5 seeds); against TabICL: +0.0677 [+0.0399, +0.0948] worse. Pre-registered reading: TabICL's lead is not explained by a stronger MLP recipe | `results/comparisons/2026-12-09-realmlp/`, `…-realmlp-vs-tabicl/` |
+| 9 Dec 2026 | LightGBM (BL-lightgbm) against E0: +0.0256 [−0.0164, +0.0657] tie (0/5 seeds); against TabICL: +0.0706 [+0.0408, +0.1010] worse | `results/comparisons/2026-12-09-lightgbm/`, `…-lightgbm-vs-tabicl/` |
 
 Gaps are seed-averaged logQ differences (all validation species) with the 95 %
 species-bootstrap interval; the tables without the overlap species are in each

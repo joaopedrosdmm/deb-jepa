@@ -1,4 +1,6 @@
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -276,6 +278,52 @@ class SpeciesFeatureTests(unittest.TestCase):
             self.assertEqual(f.loc["near", "class_input"], "own one-hot")
             with self.assertRaisesRegex(ValueError, "not in"):
                 bundle.species_features(tmp, ["near", "absent"])
+
+
+DASHBOARD = Path(__file__).resolve().parents[1] / "project_code" / "report" / "dashboard" / "index.html"
+WIRING_CHECK = r"""
+const fs = require("fs");
+const [html, bundleJs] = [fs.readFileSync(process.argv[2], "utf8"), fs.readFileSync(process.argv[3], "utf8")];
+const window = {}; eval(bundleJs);
+const t = window.DEB_BUNDLE.tables.arms, cols = Object.keys(t);
+const ARMS = t[cols[0]].map((_, i) => Object.fromEntries(cols.map(c => [c, t[c][i]])));
+function arm(a) { return ARMS.find(r => r.arm === a); }
+const src = html.slice(html.indexOf("function members(a)"), html.indexOf("var zOnly"));
+eval(src + html.slice(html.indexOf("var zOnly"), html.indexOf("return w2;") + 10) + "}");
+const ids = new Set([...html.matchAll(/id="a-([ne])-(\w+)"/g)].map(m => m[1] + m[2]));
+console.log(JSON.stringify(ARMS.map(a => {
+  const w = wiring(a);
+  return {arm: a.arm, group: a.group, mode: a.mode, n: w.n, e: w.e, fm: w.fm ? w.fm.label : null,
+          missing: w.n.map(x => "n" + x).concat(w.e.map(x => "e" + x)).filter(x => !ids.has(x))};
+})));
+"""
+
+
+@unittest.skipUnless(shutil.which("node"), "Node.js not installed")
+class DashboardWiringTests(unittest.TestCase):
+    """Runs the dashboard's own wiring() over every arm of the latest committed bundle."""
+
+    def test_every_arm_has_a_valid_path(self):
+        bundles = sorted(Path(__file__).resolve().parents[1].glob("results/figures/*/bundle/bundle.js"))
+        if not bundles:
+            self.skipTest("no committed figure bundle")
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "check.js"
+            script.write_text(WIRING_CHECK, encoding="utf-8")
+            out = subprocess.run(["node", str(script), str(DASHBOARD), str(bundles[-1])],
+                                 capture_output=True, text=True, check=True).stdout
+        for w in json.loads(out):
+            with self.subTest(arm=w["arm"]):
+                self.assertEqual(w["missing"], [], "wiring names a node or edge the diagram lacks")
+                self.assertIn("In", w["n"]); self.assertIn("O", w["n"])
+                into_out = {"MO", "IO", "AO"} & set(w["e"])
+                self.assertEqual(len(into_out), 1, "exactly one path into the output")
+                if w["group"] == "Stacking":
+                    self.assertTrue({"InI", "IM", "Raw", "MO"} <= set(w["e"]))
+                    self.assertNotIn("T", w["n"])
+                    self.assertIsNotNone(w["fm"])
+                if w["mode"] == "tfm":
+                    self.assertEqual(w["e"], ["InI", "IO"])
 
 
 if __name__ == "__main__":

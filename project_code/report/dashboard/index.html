@@ -108,6 +108,7 @@ code{font-size:12px}
 <g id="a-e-MO"><path d="M200 346 L200 466" marker-end="url(#arch-arrow)"/></g>
 <g id="a-e-MA"><path d="M330 346 L330 386" marker-end="url(#arch-arrow)"/></g>
 <g id="a-e-IA"><path d="M440 222 L440 386" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-IM"><path d="M430 200 L410 200 L410 300 L392 300" marker-end="url(#arch-arrow)"/></g>
 <g id="a-e-IO"><path d="M610 222 L610 492 L504 492" marker-end="url(#arch-arrow)"/></g>
 <g id="a-e-AO"><path d="M375 434 L375 466" marker-end="url(#arch-arrow)"/></g>
 <g id="a-n-In"><rect x="250" y="30" width="180" height="56" rx="8"/>
@@ -364,7 +365,7 @@ code{font-size:12px}
   }
 
   var curveArms = ARMS.map(function (a) { return a.arm; }).filter(function (a) { return CUR.some(function (r) { return r.arm === a; }); });
-  var chosen = new Set(["E0"].concat(curveArms.filter(function (a) { return a !== "E0"; }).slice(0, 2)));
+  var chosen = new Set(curveArms);
   var ca = document.getElementById("curve-arms");
   curveArms.forEach(function (a) {
     var l = document.createElement("label"), i = document.createElement("input"), sw = document.createElement("span");
@@ -381,8 +382,15 @@ code{font-size:12px}
       return {e: k, lo: a[0], hi: a[m - 1], med: m % 2 ? a[(m - 1) / 2] : (a[m / 2 - 1] + a[m / 2]) / 2};
     });
   }
+  // End-of-line labels, pushed at least 13 px apart and kept within [top, bottom].
+  function endLabels(s, ends, top, bottom) {
+    ends.sort(function (a, b) { return a.y - b.y; });
+    ends.forEach(function (p, i) { p.y = Math.max(p.y, top, i ? ends[i - 1].y + 13 : top); });
+    for (var i = ends.length - 1; i >= 0; i--) ends[i].y = Math.min(ends[i].y, i < ends.length - 1 ? ends[i + 1].y - 13 : bottom);
+    ends.forEach(function (p) { el("text", {x: p.x, y: p.y, style: "fill:" + v("--ink")}, s, p.t); });
+  }
   function lines(s, series, x, y, w, labelFor) {
-    var dashes = ["", "6 4", "2 3", "8 3 2 3"], perGroup = {};
+    var dashes = ["", "6 4", "2 3", "8 3 2 3"], perGroup = {}, ends = [];
     series.forEach(function (sr) {
       var cc = col(sr.arm), gi = arm(sr.arm).group, k = perGroup[gi] = (perGroup[gi] === undefined ? 0 : perGroup[gi] + 1);
       var area = "M" + sr.b.map(function (p) { return x(p.e) + " " + y(p.hi); }).join("L") + "L" +
@@ -391,8 +399,9 @@ code{font-size:12px}
       el("path", {d: "M" + sr.b.map(function (p) { return x(p.e) + " " + y(p.med); }).join("L"), fill: "none", stroke: cc,
         "stroke-width": 1.6, "stroke-dasharray": dashes[k % 4], "stroke-linejoin": "round"}, s);
       var last = sr.b[sr.b.length - 1];
-      el("text", {x: x(last.e) + 4, y: y(last.med) + 4, style: "fill:" + v("--ink")}, s, labelFor(sr.arm));
+      ends.push({x: x(last.e) + 4, y: y(last.med) + 4, t: labelFor(sr.arm)});
     });
+    endLabels(s, ends.filter(function (p) { return p.t; }), 14, 1e9);
   }
   function crosshair(s, x, y, x0, x1, y0, y1, series, f) {
     var hl = el("line", {y1: y0, y2: y1, stroke: v("--axis"), visibility: "hidden"}, s);
@@ -428,8 +437,8 @@ code{font-size:12px}
     var clip = el("clipPath", {id: "cclip"}, el("defs", {}, s)); el("rect", {x: 50, y: 8, width: c.w - 130, height: H - 34}, clip);
     var gg = el("g", {"clip-path": "url(#cclip)"}, s);
     lines(gg, series, x, y, c.w, function () { return ""; });
-    series.forEach(function (sr) { var last = sr.b[sr.b.length - 1];
-      el("text", {x: c.w - 76, y: Math.max(14, Math.min(H - 30, y(last.med) + 4)), style: "fill:" + v("--ink")}, s, lab(sr.arm)); });
+    endLabels(s, series.map(function (sr) { var last = sr.b[sr.b.length - 1];
+      return {x: c.w - 76, y: y(last.med) + 4, t: lab(sr.arm)}; }), 14, H - 30);
     crosshair(s, x, y, 50, c.w - 80, 8, H - 26, series, function (t) { return t.toFixed(3); });
   }
 
@@ -516,6 +525,12 @@ code{font-size:12px}
       });
       return w;
     }
+    if (a.group === "Stacking") {
+      // Foundation-model predictions (out-of-fold for training species) join the traits as MLP inputs.
+      var base = arm(a.arm.replace(/^ST-/, "TFM-")) || {label: "Foundation model", encoder: a.encoder, pretraining: a.pretraining};
+      var fm = {label: base.label, encoder: base.encoder, pretraining: base.pretraining, training: "5-fold out-of-fold predictions"};
+      return {n: ["In", "I", "M", "O"], e: ["InI", "IM", "Raw", "MO"], fm: fm, mlp: a};
+    }
     if (a.encoder === "none") return {n: ["In", "M", "O"], e: ["Raw", "MO"], mlp: a};
     var zOnly = /^64 z only/.test(a.inputs), w2 = {n: ["In", "T", "M", "O"], e: ["InT", "Z", "MO"], mlp: a, enc: a};
     if (!zOnly) w2.e.push("Raw");
@@ -539,7 +554,7 @@ code{font-size:12px}
     var a = arm(archArm), w = wiring(a);
     Array.prototype.forEach.call(archBtns.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.arm === archArm)); });
     ["In", "T", "I", "M", "A", "O"].forEach(function (n) { document.getElementById("a-n-" + n).classList.toggle("off", w.n.indexOf(n) < 0); });
-    ["InT", "Raw", "InI", "Z", "MO", "MA", "IA", "IO", "AO"].forEach(function (e) { document.getElementById("a-e-" + e).classList.toggle("off", w.e.indexOf(e) < 0); });
+    ["InT", "Raw", "InI", "Z", "MO", "MA", "IA", "IM", "IO", "AO"].forEach(function (e) { document.getElementById("a-e-" + e).classList.toggle("off", w.e.indexOf(e) < 0); });
     if (w.enc) {
       var ue = unfreezeEpoch(a.arm);
       setText("a-t-state", (a.pretraining === "none" ? "random weights" : "pretrained") + (a.mode === "joint" ? ", unfrozen at epoch " + (ue === null ? "?" : ue) : ", frozen"));

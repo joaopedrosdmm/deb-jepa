@@ -1,0 +1,80 @@
+{
+  "mode": "stack",
+  "seed": 46,
+  "test_scored": false,
+  "feature_source": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\ST\\tabicl-oof\\seed-46",
+  "feature_model": "tabicl",
+  "feature_columns": {
+    "st_0": "p_M",
+    "st_1": "1-kap",
+    "st_2": "v",
+    "st_3": "s_p_M",
+    "st_4": "s_Hb_p",
+    "st_5": "s_Hb_j",
+    "st_6": "s_Hj_p",
+    "st_7": "E_Hp",
+    "st_8": "k_J",
+    "st_9": "1/s_M"
+  },
+  "feature_report_sha256": "a5e4ad611352f234371703cb51c5a512d1fb510d31058dfce9fba42d3c9fa712",
+  "feature_file_sha256": "f4b64d747242e9bce963cff63fe4daf8f1cef2f2d522aafd76559494aa84e552",
+  "placeholder_splits": [
+    "test"
+  ],
+  "trainval_check": null,
+  "dataset_directory": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\data\\processed\\init_net",
+  "duration_seconds": 0.8600000000005821,
+  "code_commit": "df2fab17e74d0985e8cdd6e1426df7b8329dd4c1",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/train/run_full.py": "f4c03f9f80e18c31096370d7449a8619ec03651aeb16087354981aa4064d82c2",
+    "project_code/train/run_baseline.py": "a48b934056c7e01a7496d8a5de2e912794bcf671b80b626c9dc03518bbc073c8",
+    "project_code/train/train_pytorch_model.py": "6ce8b3b8b335b417f354aa91b40f3a3ff308431b5904370722969d36e3d4487f",
+    "project_code/algorithms/neural_networks.py": "8999e5bd309d3e230cb732c34798c9cbc4e29393133d272f0063ce029536ce90",
+    "project_code/data/prepare_data_pytorch.py": "22e6775c6ba388df3f777f821244a6bbb959f095a714fdbd8af237453df67dde",
+    "project_code/train/run_stack.py": "44796e36cd09e4917eaa341061cbf3250724e975ac8200149f61b08d48f7bfa5",
+    "project_code/train/run_e1.py": "dbec7cb445b3198feecb9ea29ce376a7db83fade4d3f6d2fcb949ed6cec0f71f",
+    "project_code/tfm/oof.py": "24527b8ac0265ca7ea59db55ac2f607667361a580a59145eaf9eaf0302d7ce4f"
+  },
+  "config": {
+    "baseline_commit": "be4494174931406f5b2a9beddd7da918df0f19dd",
+    "model_class": "DEBNetHC",
+    "dataset": "data/processed/init_net",
+    "seed": 42,
+    "device": "cpu",
+    "epochs": 2,
+    "timeout_seconds": 600,
+    "max_output_bytes": 100000000,
+    "training": {
+      "scaling_type": "log_standardize",
+      "batch_size": 1,
+      "max_epochs": 675,
+      "learning_rate": 0.00011,
+      "weight_decay": 0.0317,
+      "shared_hidden_layers": [
+        128,
+        128
+      ],
+      "par_hidden_layers": [],
+      "dropout_prob": 0.24,
+      "clamp_function": "logsigmoid",
+      "use_skip_connection": true,
+      "n_epochs_gradient_descent": 0,
+      "patience": 10,
+      "early_stopping_metric": null,
+      "loss_function": "mse"
+    }
+  },
+  "environment": {
+    "python": "3.10.22",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "torch_threads": 1,
+    "packages": {
+      "torch": "2.5.1+cu124",
+      "numpy": "1.26.4",
+      "pandas": "2.2.2",
+      "scikit-learn": "1.5.1",
+      "ray": "2.35.0"
+    }
+  }
+}

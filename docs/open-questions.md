@@ -49,9 +49,5 @@ errors (E0 and TabICL, `results/figures/2026-12-04/bundle`), not a protocol resu
 
 ## João's to-do
 
-- **TabPFN-3.5 licence.** Sign in to Prior Labs and accept the TabPFN-3.5 licence
-  (non-commercial; fine for the thesis), or create a `TABPFN_TOKEN`, so the
-  weights can download into `deb-tfm`. The package there (`tabpfn` 10.3.0) already
-  supports it; our runs used the v2 weights explicitly.
 - **Share the dashboard with Diogo** (private artifact, see
   [figures.md](figures.md)).

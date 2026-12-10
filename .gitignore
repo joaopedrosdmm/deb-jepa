@@ -192,5 +192,9 @@ results/E1-screen/*/encoder.pt
 results/E1-z/*/init_net/
 results/E1-z-rand/*/init_net/
 
+# Stacking derived datasets (reproducible from the committed oof.csv with run_stack)
+results/ST/*/*/init_net/
+results/ST-final/*/*/init_net/
+
 # Foundation-model data exports (reproducible with python -m project_code.tfm.export)
 results/TFM/data/

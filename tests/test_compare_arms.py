@@ -141,7 +141,7 @@ class OutputGuardTests(unittest.TestCase):
         val = json.loads(ca.ARMS_CONFIG.read_text())
         final = json.loads((runner.ROOT / "configs/arms-final-test.json").read_text())
         self.assertEqual(val.keys(), final.keys())
-        refit = {"TFM-": "results/TFM-final/", "BL-": "results/BL-final/"}  # arms refitted for the test export
+        refit = {"TFM-": "results/TFM-final/", "BL-": "results/BL-final/", "ST-": "results/ST-final/"}  # arms refitted for the test export
         for prefix, folder in refit.items():
             self.assertTrue(all(final[a].startswith(folder) for a in final if a.startswith(prefix)))
         self.assertTrue(all(isinstance(p, str) or set(p) == {"average"} for p in val.values()))

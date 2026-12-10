@@ -128,6 +128,9 @@ def run_predictions(run_dir, split="val", final_test=False):
     mode = report["mode"]
     if report.get("test_scored"):
         raise ValueError(f"{run_dir}: run reports test_scored=true")
+    placeholders = Path(report["dataset_directory"]) / "placeholder-splits.json"
+    if placeholders.exists() and split in json.loads(placeholders.read_text()):
+        raise ValueError(f"{run_dir}: the {split} split of its dataset holds placeholder inputs")
     types, tensors, _, scalers, manifest = readiness.prepare(Path(report["dataset_directory"]), 1)
     data = tensors[split]
     clipped = None

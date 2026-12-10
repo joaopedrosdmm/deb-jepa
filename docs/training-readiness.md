@@ -493,6 +493,71 @@ J1-z-rand (−0.0220 [−0.0440, −0.0003]), the first pretrained-vs-random pai
 clear the rule, but by less than the ±0.025 resolution; J1-z and J1-z-rand tie
 with E0 ([results log](evaluation-protocol.md#results-log)).
 
+### Stacking, TabICL → MLP (`ST-tabicl`) — 10 December 2026 (built)
+
+Design pre-registered in [evaluation-protocol.md](evaluation-protocol.md)
+(approved 9 December). Two steps, one per environment:
+
+1. `python -m project_code.tfm.oof` (deb-tfm, GPU) splits the 1,647 training
+   species into 5 folds by a seeded shuffle (seed = run seed). For each fold,
+   TabICL is fitted per output on the observed rows of the other four folds and
+   predicts this fold, so no training species' feature was made with its own
+   label. Validation species get the ordinary full fit (the `run_tfm` recipe).
+   Writes `oof.csv` (species, split, fold, `st_0..st_9` in E0's standardized
+   log scale; committed) and `report.json` to `results/ST/tabicl-oof/seed-<n>`.
+   `--reference` compares the validation features with the `TFM-tabicl` run of
+   the same seed.
+2. `python -m project_code.train.run_stack` (deb-jepa, CPU) checks `oof.csv`
+   against the dataset and its own report (same data-file hashes, same species,
+   same seed, same model, `oof.csv` hash recorded when it was written), adds
+   the ten columns as standardized inputs of a derived dataset (ignored
+   `init_net/`, reproducible from `oof.csv`) and trains DEBNetHC with the E0
+   configuration through `run_full`, into `results/ST/tabicl/seed-<n>`.
+
+```bash
+conda run -n deb-tfm python -m project_code.tfm.oof --seed 42 --output results/ST/tabicl-oof/seed-42 --reference results/TFM/tabicl/seed-42
+conda run -n deb-jepa python -m project_code.train.run_stack --oof results/ST/tabicl-oof/seed-42 --seed 42 --output results/ST/tabicl/seed-42 --timeout-hours 3
+```
+
+Test species: the train/val export holds no test inputs, so their columns hold
+a placeholder (0) and the derived dataset carries `placeholder-splits.json`;
+`compare_arms` refuses the test split of such a run, even with `--final-test`.
+For the one test scoring, run `oof` on the `--final-test` export into
+`results/ST-final/tabicl-oof/seed-<n>` (it then also predicts test; the folds and
+the train and validation features should be unchanged) and `run_stack` with
+`--trainval-oof results/ST/tabicl-oof/seed-<n>` into
+`results/ST-final/tabicl/seed-<n>`, which `configs/arms-final-test.json` reads.
+`run_stack` refuses final-test features without `--trainval-oof`, and refuses
+them unless their train and validation features equal the validated run's
+within 1e-5 (standardized units; TabICL on the GPU repeats itself only to about
+5e-7: seed 43's smoke differed from `TFM-tabicl` seed 43 by 4.8e-7) and records
+the difference; before scoring test, check that the ST-final validation logQ
+matches ST's.
+
+Known caveat, kept as designed: training features come from TabICL fitted on
+80 % of the training species, validation features from 100 %, so validation
+features are slightly more accurate than those the MLP learned from. This is
+standard for stacking and slightly favours the arm.
+
+Tests (`tests/test_stack.py`): folds cover every training species once; with a
+1-nearest-neighbour regressor that copies any label it saw, a species'
+out-of-fold feature does not move when its own label changes; each fold fits
+exactly the observed labels of the other folds; features are aligned by
+species ID (the file is shuffled first); seed, model, data-file and `oof.csv`
+hash mismatches are refused, and so are final-test features without the
+train/val equality check.
+
+A fresh read-only review (10 December 2026) found no blocking issue; its
+smaller findings (final-test equality check, `oof.csv` hash, model check,
+stricter fitted-rows test) are fixed above.
+
+Smoke, 10 December 2026 (ignored scratch output, uncommitted code on
+`246c8f63`): `oof` seed 42 took 48 s and its validation features equal
+`TFM-tabicl` seed 42's predictions (max absolute difference 0.0); the out-of-fold
+training features correlate 0.54–0.97 with the targets across the ten outputs;
+`run_stack --epochs 2` finished in 12 s, and `compare_arms` rebuilt its
+validation logQ exactly (1.0306819420402549) and refused its test split.
+
 ### Figures
 
 `python -m project_code.report --output results/figures/<date>` rebuilds a data

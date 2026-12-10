@@ -14,5 +14,6 @@
   "TFM-mitra": "results/TFM/mitra/seed-{seed}",
   "BL-lightgbm": "results/BL/lightgbm/seed-{seed}",
   "BL-realmlp": "results/BL/realmlp/seed-{seed}",
+  "ST-tabicl": "results/ST/tabicl/seed-{seed}/downstream",
   "E0+TabICL": {"average": ["E0", "TFM-tabicl"]}
 }

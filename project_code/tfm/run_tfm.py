@@ -126,6 +126,22 @@ def versions():
     return out
 
 
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+
+
+def git_head():
+    return git("rev-parse", "HEAD")
+
+
+def git_clean():
+    return not git("status", "--porcelain", "--untracked-files=no")
+
+
+def environment():
+    return {"python": platform.python_version(), "platform": platform.platform(), "packages": versions()}
+
+
 def run(model, seed, data, output, device="cuda", smoke=False, factory=None):
     start = time.monotonic()
     output = Path(output).resolve()
@@ -169,7 +185,6 @@ def _run(model, seed, data, output, device, smoke, factory, start):
             arrays[f"y_{s}"] = preds[s]
             arrays[f"species_{s}"] = saved[f"species_{s}"]
     np.savez(output / "predictions.npz", **arrays)
-    git = lambda *a: subprocess.check_output(["git", *a], cwd=ROOT, text=True).strip()
     report = {"mode": "tfm", "model": model, "seed": seed, "device": device, "smoke": smoke, "test_scored": False,
               "splits_predicted": sorted(k[2:] for k in arrays if k.startswith("y_")),
               "dataset_directory": meta["dataset_directory"], "input_file": str(data), "input_sha256": meta["npz_sha256"],
@@ -177,11 +192,9 @@ def _run(model, seed, data, output, device, smoke, factory, start):
               "export_source_sha256": meta["source_sha256"],
               "training_rows_per_output": rows, "seconds_per_output": timings,
               "checkpoints": {c: sha256(c) for c in checkpoints}, "tuning_per_output": tuned,
-              "code_commit": git("rev-parse", "HEAD"),
-              "working_tree_clean": not git("status", "--porcelain", "--untracked-files=no"),
+              "code_commit": git_head(), "working_tree_clean": git_clean(),
               "source_sha256": {"project_code/tfm/run_tfm.py": sha256(Path(__file__))},
-              "environment": {"python": platform.python_version(), "platform": platform.platform(),
-                              "packages": versions(), "hf_hub_offline": os.environ.get("HF_HUB_OFFLINE")},
+              "environment": {**environment(), "hf_hub_offline": os.environ.get("HF_HUB_OFFLINE")},
               "duration_seconds": time.monotonic() - start}
     (output / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", newline="\n")
     print(json.dumps({"mode": "tfm", "model": model, "seed": seed, "output": str(output), "smoke": smoke,

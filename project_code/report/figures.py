@@ -18,7 +18,7 @@ INK, INK2, GRID, AXIS = "#1a1a1a", "#666666", "#e7e7e7", "#c2c2c2"
 GROUP_COLOURS = {"Reference": "#5f5e5a", "Outside knowledge (foundation models)": "#257de0",
                  "Same-table T-JEPA": "#f47230", "Random-encoder controls": "#00b894",
                  "Averages of arms": "#f2a600",
-                 "Same-table baselines": "#ee7fac"}
+                 "Same-table baselines": "#ee7fac", "Stacking": "#6a4ce2"}
 DIVERGING = LinearSegmentedColormap.from_list("better_worse", ["#257de0", "#efefef", "#ec4647"])
 RESOLUTION = 0.025
 EXPLORATORY = "Exploratory, not a protocol result"

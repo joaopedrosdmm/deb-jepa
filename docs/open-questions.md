@@ -39,6 +39,15 @@ errors (E0 and TabICL, `results/figures/2026-12-04/bundle`), not a protocol resu
 7. **FYI on his code, no answer needed.** `get_parameter_mask` raises
    `IndexError` on a one-row DataFrame (reproduced at `3015b043` for a single
    species); on a full split the mask matches the flags.
+8. **Weighting in logQ.** logQ weighs the nine parameters equally, so E_Hj, which
+   exists only for the 117 abj validation species, carries 27 % of E0's score, and
+   every arm is near 1.9 on it. Is that the intended weighting, or should the
+   thesis also report a species-weighted variant? (Exploratory evidence:
+   [insights-2026-12-10.md](insights-2026-12-10.md).)
+9. **Inputs for v, kap and s_M.** From the 34 traits these three are barely
+   predictable (skill 0.14–0.36 against a constant; predictions pulled hard toward
+   the mean), while E_Hb and E_Hp reach 0.7–0.8. Which species data outside the 34
+   traits would carry them?
 
 ## Questions for later
 

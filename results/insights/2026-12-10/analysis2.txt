@@ -1,0 +1,24 @@
+total gap TabICL-E0 from contributions: -0.0451
+species where TabICL better (contribution<0): 0.55 of 353
+gain from best 10% species: -0.0696  from all improved: -0.1242  loss from worsened: 0.0792
+cell level: share of (species,param) cells where TabICL better: 0.549
+by model type: contribution to gap
+            sum  count
+model                 
+abj     -0.0277    117
+std     -0.0164    223
+stx     -0.0012     10
+unknown  0.0002      3
+by class (top)
+                   sum  count
+class                        
+Actinopterygii -0.0200    116
+Aves           -0.0098    138
+Monogenea      -0.0081      1
+Bivalvia       -0.0036      5
+Reptilia       -0.0021     23
+Malacostraca   -0.0017      7
+E0 median abs log error over cells 0.436  mean 0.728  share of cells off by >2x (|ln|>ln2) 0.343  >10x 0.062
+TFM-tabicl median abs log error over cells 0.398  mean 0.683  share of cells off by >2x (|ln|>ln2) 0.328  >10x 0.055
+fold factors exp(logQ): E0 2.228 TabICL 2.13
+

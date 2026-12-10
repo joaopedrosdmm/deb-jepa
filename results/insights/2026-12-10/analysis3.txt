@@ -1,0 +1,7 @@
+without the 0 species with the largest TabICL gain: gap -0.0451
+without the 1 species with the largest TabICL gain: gap -0.0371
+without the 3 species with the largest TabICL gain: gap -0.0276
+without the 5 species with the largest TabICL gain: gap -0.0223
+without the 10 species with the largest TabICL gain: gap -0.0108
+bootstrap check (2000): 95% CI [-0.0818 -0.0098]  P(gap<0) 0.9945
+

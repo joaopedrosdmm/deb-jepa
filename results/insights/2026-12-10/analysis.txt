@@ -1,0 +1,217 @@
+
+======== 1. Eligible species and share of logQ by parameter (E0, TabICL)
+           eligible     E0  TabICL  E0_share_of_logQ  TabICL_gain  share_of_TabICL_gain
+parameter                                                                              
+p_Am            353  0.698   0.663             0.097       -0.035                 0.086
+kap             346  0.091   0.087             0.013       -0.004                 0.009
+v               313  0.355   0.340             0.049       -0.016                 0.039
+p_M             343  0.865   0.826             0.120       -0.039                 0.096
+E_Hb            353  1.008   0.911             0.140       -0.096                 0.238
+E_Hj            117  1.921   1.883             0.266       -0.038                 0.094
+E_Hp            352  0.927   0.856             0.129       -0.072                 0.176
+k_J             169  0.826   0.770             0.115       -0.055                 0.137
+s_M             117  0.520   0.468             0.072       -0.051                 0.126
+
+======== 2. Skill against an oracle constant (median of the validation log targets; optimistic baseline)
+constant-predictor logQ: 1.8542
+              E0  TFM-tabicl  TFM-tabpfn  BL-lightgbm  BL-realmlp
+parameter                                                        
+p_Am       0.544       0.567       0.562        0.541       0.534
+kap        0.330       0.356       0.362        0.272       0.271
+v          0.150       0.188       0.186        0.149       0.143
+p_M        0.524       0.546       0.538        0.541       0.521
+E_Hb       0.796       0.816       0.808        0.774       0.778
+E_Hj       0.292       0.306       0.308        0.266       0.292
+E_Hp       0.692       0.716       0.709        0.659       0.668
+k_J        0.444       0.481       0.489        0.449       0.437
+s_M        0.172       0.253       0.235        0.206       0.180
+logQ       0.568       0.592       0.588        0.554       0.556
+
+======== 3. Concentration: share of E0 summed error carried by the hardest species
+top 5% species (18) carry 17.3%
+top 10% species (35) carry 27.7%
+top 25% species (88) carry 50.7%
+hardest 12 species (E0 mean error, class, model, nn_distance):
+                               E0  TabICL               class model  nn_distance
+species                                                                         
+Branchotenthes_octohamatus  3.782   2.062           Monogenea   abj        3.803
+Nyctiphanes_australis       3.185   3.113        Malacostraca   std        1.443
+Alosa_pseudoharengus        3.161   1.465      Actinopterygii   abj        3.170
+Ihlea_punctata              3.144   2.479           Thaliacea   std        9.072
+Syngnathoides_biaculeatus   2.944   3.061      Actinopterygii   abj        0.788
+Lepidorhombus_whiffiagonis  2.541   2.402      Actinopterygii   abj        0.714
+Siphateles_bicolor          2.537   2.290      Actinopterygii   abj        0.723
+Liolaemus_wiegmannii        2.398   2.187            Reptilia   std        0.405
+Ceriodaphnia_pulchella      2.283   2.404        Branchiopoda   std        1.833
+Engraulis_encrasicolus      2.226   1.835      Actinopterygii   abj        0.713
+Gallinago_gallinago         2.186   2.267                Aves   std        0.222
+Lethenteron_appendix        2.160   2.181  Cephalaspidomorphi   std        1.506
+
+======== 4. Do arms err on the same species? Pearson r of per-species mean error
+mean off-diagonal r: 0.908  min: 0.823 ('E0', 'BL-lightgbm')
+share of between-species variance on first component: 0.914
+                E0  TFM-tabicl  TFM-tabpfn  BL-lightgbm  BL-realmlp     E1     J1
+E0           1.000       0.885       0.882        0.823       0.873  0.945  0.894
+TFM-tabicl   0.885       1.000       0.967        0.865       0.861  0.913  0.917
+BL-lightgbm  0.823       0.865       0.872        1.000       0.884  0.849  0.829
+E1           0.945       0.913       0.904        0.849       0.913  1.000  0.943
+ST-tabicl    0.897       0.945       0.921        0.833       0.851  0.916  0.918
+cell-level (species x parameter) mean off-diagonal r: 0.898
+
+======== 5. Exploratory oracle bounds (selection on validation; NOT protocol results)
+best single arm logQ: 0.7561
+per-cell oracle over all single arms: 0.43
+oracle TabICL|E0: 0.6315
+oracle TabICL|TFM-tabpfn: 0.6779
+oracle TabICL|BL-lightgbm: 0.6357
+oracle TabICL|BL-realmlp: 0.6484
+oracle TabICL|TFM-mitra: 0.6714
+mean of log predictions TFM-tabicl+TFM-tabpfn 0.7546
+mean of log predictions TFM-tabicl+TFM-tabpfn+TFM-mitra 0.7593
+mean of log predictions TFM-tabicl+BL-realmlp 0.773
+mean of log predictions TFM-tabicl+BL-lightgbm 0.7696
+mean of log predictions TFM-tabicl+TFM-tabpfn+E0 0.7572
+
+======== 6. Shrinkage: slope of log prediction on log truth, and sd(pred)/sd(truth), per parameter
+arm        BL-lightgbm  BL-realmlp    E0  TFM-tabicl
+parameter                                           
+E_Hb              0.88        0.92  0.95        0.95
+E_Hj              0.57        0.60  0.69        0.64
+E_Hp              0.86        0.88  0.88        0.91
+k_J               0.64        0.72  0.68        0.73
+kap               0.31        0.32  0.39        0.41
+p_Am              0.70        0.69  0.73        0.73
+p_M               0.68        0.64  0.66        0.67
+s_M               0.34        0.30  0.36        0.40
+v                 0.23        0.24  0.37        0.37
+r:
+arm        BL-lightgbm  BL-realmlp    E0  TFM-tabicl
+parameter                                           
+E_Hb              0.97        0.97  0.97        0.98
+E_Hj              0.74        0.76  0.75        0.77
+E_Hp              0.94        0.94  0.95        0.96
+k_J               0.80        0.82  0.82        0.83
+kap               0.61        0.65  0.69        0.70
+p_Am              0.82        0.83  0.84        0.84
+p_M               0.79        0.79  0.80        0.80
+s_M               0.62        0.61  0.58        0.70
+v                 0.49        0.51  0.54        0.56
+mean signed bias (log units):
+arm        BL-lightgbm  BL-realmlp     E0  TFM-tabicl
+parameter                                            
+E_Hb             0.178       0.046  0.047      -0.001
+E_Hj             0.325       0.078 -0.172       0.070
+E_Hp             0.020      -0.032  0.060      -0.021
+k_J              0.269       0.061  0.122       0.054
+kap              0.051       0.049  0.035       0.039
+p_Am             0.020      -0.023  0.047       0.027
+p_M              0.049       0.041  0.063       0.081
+s_M             -0.064      -0.038 -0.104      -0.012
+v               -0.096      -0.049 -0.035      -0.047
+
+======== 7. Targets AmP estimated vs left at a default (estim_* flags in val.csv)
+  parameter  estimated  species     E0  TabICL  LightGBM  truth_sd  TabICL_gain
+0      p_Am       True      353  0.698   0.663     0.702     1.833       -0.035
+1       kap       True      346  0.091   0.087     0.099     0.224       -0.004
+2         v       True      313  0.355   0.340     0.356     0.628       -0.016
+3       p_M       True      343  0.865   0.826     0.834     2.028       -0.039
+4      E_Hb       True      353  1.008   0.911     1.120     6.054       -0.096
+5      E_Hj       True      117  1.921   1.883     1.990     3.668       -0.038
+6      E_Hp       True      352  0.927   0.856     1.026     4.128       -0.072
+7       k_J       True      169  0.826   0.770     0.818     1.966       -0.055
+8       s_M       True      117  0.520   0.468     0.498     0.826       -0.051
+
+======== 8. Seed averaging: per-seed mean logQ minus seed-averaged logQ (gain from averaging 5 seeds)
+        arm  seed_averaged_logQ  per_seed_mean  per_seed_sd  averaging_gain
+ TFM-tabicl              0.7561         0.7565       0.0012          0.0005
+  E0+TabICL              0.7632         0.7681       0.0035          0.0049
+ TFM-tabpfn              0.7640         0.7650       0.0016          0.0010
+  ST-tabicl              0.7850         0.8041       0.0082          0.0191
+  TFM-mitra              0.7859         0.8000       0.0063          0.0140
+   E1-noreg              0.8002         0.8242       0.0116          0.0240
+         E0              0.8012         0.8176       0.0048          0.0164
+         J1              0.8013         0.8369       0.0170          0.0356
+       J1-z              0.8030         0.8584       0.0080          0.0554
+         E1              0.8038         0.8261       0.0068          0.0223
+    E1-rand              0.8178         0.8415       0.0057          0.0237
+    J1-rand              0.8198         0.8531       0.0058          0.0333
+       E1-z              0.8232         0.8695       0.0204          0.0463
+ BL-realmlp              0.8238         0.8330       0.0071          0.0092
+  J1-z-rand              0.8250         0.8658       0.0113          0.0408
+BL-lightgbm              0.8267         0.8381       0.0040          0.0113
+  E1-z-rand              0.8418         0.8833       0.0107          0.0416
+
+======== 9. Precision: 95% CI half-widths
+vs E0 half-width median 0.0327 range 0.0186 - 0.041
+        arm ref     gap   half verdict
+ TFM-tabicl  E0 -0.0451 0.0356  better
+ TFM-tabpfn  E0 -0.0372 0.0360  better
+  TFM-mitra  E0 -0.0152 0.0353     tie
+BL-lightgbm  E0  0.0256 0.0410     tie
+ BL-realmlp  E0  0.0226 0.0339     tie
+  E0+TabICL  E0 -0.0380 0.0186  better
+  ST-tabicl  E0 -0.0161 0.0321     tie
+   E1-noreg  E0 -0.0009 0.0213     tie
+         E1  E0  0.0026 0.0265     tie
+         J1  E0  0.0002 0.0339     tie
+    J1-rand  E0  0.0186 0.0304     tie
+       E1-z  E0  0.0221 0.0341     tie
+       J1-z  E0  0.0018 0.0333     tie
+    E1-rand  E0  0.0166 0.0265     tie
+  E1-z-rand  E0  0.0406 0.0303   worse
+  J1-z-rand  E0  0.0239 0.0292     tie
+pairwise half-width median 0.0236 range 0.0175 - 0.0301
+        arm        ref     gap   half verdict
+BL-lightgbm TFM-tabicl  0.0706 0.0301   worse
+ BL-realmlp TFM-tabicl  0.0677 0.0275   worse
+  E0+TabICL TFM-tabicl  0.0071 0.0175     tie
+  ST-tabicl TFM-tabicl  0.0289 0.0236   worse
+         J1    J1-rand -0.0184 0.0195     tie
+       E1-z  E1-z-rand -0.0186 0.0265     tie
+       J1-z  J1-z-rand -0.0220 0.0219  better
+
+======== 10. Training curves (MLP arms): epoch of best validation logQ vs final epoch (diagnostic only)
+           best_epoch  last_epoch    best    last  train_loss  val_loss  cost_of_last_epoch
+arm                                                                                        
+E0              407.0         674  0.8071  0.8176      0.2399    0.4528              0.0104
+E1              333.0         674  0.8015  0.8261      0.2415    0.4670              0.0245
+E1-noreg        488.0         674  0.8037  0.8242      0.2487    0.4572              0.0206
+E1-rand         347.0         674  0.8214  0.8415      0.2057    0.4813              0.0201
+E1-z            572.0         674  0.8454  0.8695      0.3697    0.4858              0.0241
+E1-z-rand       348.0         674  0.8633  0.8833      0.2463    0.5167              0.0200
+J1              311.0         674  0.8044  0.8369      0.1533    0.4775              0.0325
+J1-rand         317.0         674  0.8170  0.8531      0.1624    0.4964              0.0360
+J1-z            458.0         674  0.8233  0.8584      0.1672    0.4791              0.0352
+J1-z-rand       599.0         674  0.8434  0.8658      0.1721    0.4995              0.0224
+ST-tabicl        57.0         674  0.7774  0.8041      0.1853    0.4441              0.0268
+
+======== 11. TabICL gain over E0 by facet (copied from the bundle breakdown)
+        facet                     level  species    gap  ci_low  ci_high
+        class                      Aves      138 -0.028  -0.074    0.016
+        class            Actinopterygii      116 -0.078  -0.140   -0.018
+        class                  Reptilia       23 -0.041  -0.103    0.017
+        class            Chondrichthyes       17  0.001  -0.089    0.061
+        class                  Amphibia       16 -0.047  -0.154    0.058
+        class other (< 15 species each)       43 -0.093  -0.228    0.012
+        model                       std      223 -0.032  -0.066    0.002
+        model                       abj      117 -0.092  -0.165   -0.025
+        model other (< 15 species each)       13 -0.039  -0.145    0.078
+  class_input               own one-hot      340 -0.038  -0.071   -0.006
+  class_input               class_other       13 -0.220  -0.570    0.063
+distance_band                Q1 nearest       89 -0.046  -0.081    0.021
+distance_band                        Q2       88 -0.034  -0.084    0.014
+distance_band                        Q3       88 -0.071  -0.122   -0.025
+distance_band               Q4 farthest       88 -0.081  -0.183    0.004
+
+E0 score by distance band:       level  score
+ Q1 nearest  0.472
+         Q2  0.714
+         Q3  0.757
+Q4 farthest  1.020
+r(nn_distance, E0 species error) = 0.447;  r(nn_distance, TabICL - E0) = -0.254
+C:\Users\joaop\OneDrive\Documentos\Tese\deb-jepa\results\insights\2026-12-10\analyse.py:58: RuntimeWarning: All-NaN slice encountered
+  print("per-cell oracle over all single arms:", round(pd.DataFrame(np.nanmin(stack, 0), columns=PARAMS).mean().mean(), 4))
+C:\Users\joaop\OneDrive\Documentos\Tese\deb-jepa\results\insights\2026-12-10\analyse.py:60: RuntimeWarning: All-NaN slice encountered
+  pair = np.nanmin(np.stack([E["TFM-tabicl"].to_numpy(), E[b].to_numpy()]), 0)
+
+

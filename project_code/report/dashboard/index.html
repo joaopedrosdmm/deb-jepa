@@ -62,6 +62,7 @@ code{font-size:12px}
 <li><b>T-JEPA follow-ups</b>: J1, E1-z and J1-z all tie E0. J1-z beats J1-z-rand (−0.022), the only pre-registered sign that pretraining helps, and only when the head sees z alone.</li>
 <li><b>Same-table baselines</b>: LightGBM and RealMLP tie E0 and are worse than TabICL (+0.071, +0.068), so TabICL's lead is not just a stronger recipe.</li>
 <li><b>E0 + TabICL</b> (average): better than E0, ties TabICL. <b>Stacking</b> TabICL → MLP: ties E0, worse than TabICL (+0.029).</li>
+<li><b>After the meeting, stacking without the traits</b> (TabICL's predictions alone → MLP): ties TabICL (+0.001), better than stacking with the traits (−0.028) and than E0 (−0.044). The traits input caused the stacking loss; without it the MLP keeps TabICL's answer but adds nothing.</li>
 </ul></div>
 <div><h3>Pending</h3><ul class="notes">
 <li>TabPFN-3.5: pre-registered (against E0 and TabICL); waits on downloading its 876 MB checkpoint.</li>

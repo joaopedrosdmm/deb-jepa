@@ -58,13 +58,16 @@ deb-jepa/
 │  └─ utils/
 ├─ results/
 ├─ tests/
+├─ environment.yml
 ├─ filepaths.csv
+├─ requirements-lock.txt
+├─ requirements-tfm-lock.txt
 └─ requirements.txt
 ```
 
 | Path | Contents |
 | --- | --- |
-| `configs/` | JSON settings for the training runs and the comparison arms |
+| `configs/` | JSON settings for runs, comparison arms and evaluation subsets |
 | `data/` | the raw data derived from AmP and processed datasets. See README file inside. |
 | `docs/` | fork documentation: training readiness, experiment designs and the evaluation protocol |
 | `notebooks/` | Jupyter notebooks to build datasets, train/evaluate models, and reproduce results from the paper |
@@ -77,12 +80,15 @@ deb-jepa/
 | `project_code/jepa/` | T-JEPA self-supervised encoder (experiment E1) and the encoder trained jointly with DEBNetHC (J1) |
 | `project_code/plotters/` | plotting utilities for results visualization |
 | `project_code/report/` | figures and dashboard built from committed validation results |
-| `project_code/tfm/` | tabular foundation-model baselines and stacking predictions, run in the separate `deb-tfm` environment |
+| `project_code/tfm/` | tabular foundation-model and tuned baselines (LightGBM, RealMLP), and stacking predictions, run in the separate `deb-tfm` environment |
 | `project_code/train/` | scripts to train and tune hyperparameters of the ML models |
 | `project_code/utils/` | general utility functions |
 | `results/` | saved models, metrics, and plots from experiment runs |
 | `tests/` | tests for the fork's runners, models, comparisons and figures |
+| `environment.yml` | conda environment for the fork (`deb-jepa`) |
 | `filepaths.csv` | central config of local paths (edit to reflect your setup) |
+| `requirements-lock.txt` | installed package versions of the `deb-jepa` environment |
+| `requirements-tfm-lock.txt` | installed package versions of the separate `deb-tfm` environment |
 | `requirements.txt` | Python dependency list |
 
 ---

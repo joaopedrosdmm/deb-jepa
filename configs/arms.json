@@ -11,6 +11,7 @@
   "J1-z-rand": "results/J1-z-rand/seed-{seed}",
   "TFM-tabpfn": "results/TFM/tabpfn/seed-{seed}",
   "TFM-tabicl": "results/TFM/tabicl/seed-{seed}",
+  "TFM-tabpfn35": "results/TFM/tabpfn35/seed-{seed}",
   "TFM-mitra": "results/TFM/mitra/seed-{seed}",
   "BL-lightgbm": "results/BL/lightgbm/seed-{seed}",
   "BL-realmlp": "results/BL/realmlp/seed-{seed}",

@@ -27,7 +27,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-MODELS = ("tabpfn", "tabicl", "mitra", "lightgbm", "realmlp")
+MODELS = ("tabpfn", "tabpfn35", "tabicl", "mitra", "lightgbm", "realmlp")
+# TabPFN checkpoints by runner model name (tabpfn.constants.ModelVersion member names).
+TABPFN_VERSIONS = {"tabpfn": "V2", "tabpfn35": "V3_5"}
 PACKAGES = ("torch", "numpy", "scikit-learn", "tabpfn", "tabicl", "autogluon.tabular", "huggingface-hub",
             "lightgbm", "pytabkit")
 LGBM_SEARCH_DRAWS = 40
@@ -52,10 +54,11 @@ def tuned_search(estimator, space, seed, draws=LGBM_SEARCH_DRAWS, folds=CV_FOLDS
 
 def make_regressor(model, seed, device):
     """A fresh scikit-learn style regressor with package defaults, plus its checkpoint path getter."""
-    if model == "tabpfn":
+    if model in TABPFN_VERSIONS:
         from tabpfn import TabPFNRegressor
         from tabpfn.constants import ModelVersion
-        reg = TabPFNRegressor.create_default_for_version(ModelVersion.V2, device=device, random_state=seed)
+        version = ModelVersion[TABPFN_VERSIONS[model]]
+        reg = TabPFNRegressor.create_default_for_version(version, device=device, random_state=seed)
         return reg, lambda r: r.model_path
     if model == "tabicl":
         from tabicl import TabICLRegressor

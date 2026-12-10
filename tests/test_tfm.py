@@ -118,6 +118,10 @@ class TfmTests(unittest.TestCase):
                                                 {"val": s["x_val"]}, targets=[0, 3])
         self.assertEqual(again, tuned)
 
+    def test_tabpfn_versions_are_pinned_per_model_name(self):
+        self.assertEqual(run_tfm.TABPFN_VERSIONS, {"tabpfn": "V2", "tabpfn35": "V3_5"})
+        self.assertTrue(set(run_tfm.TABPFN_VERSIONS) <= set(run_tfm.MODELS))
+
     def test_baselines_are_runner_models_with_a_fixed_space(self):
         self.assertIn("lightgbm", run_tfm.MODELS)
         self.assertIn("realmlp", run_tfm.MODELS)

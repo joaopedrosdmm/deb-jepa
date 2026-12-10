@@ -131,6 +131,19 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   context) and TabICL's ordinary predictions for validation species. Reading:
   against TabICL (reference `TFM-tabicl`), since TabICL is the bar to beat. It
   runs after the two baselines.
+- **TabPFN-3.5 (`TFM-tabpfn35`)** (approved by João; written 10 December 2026,
+  before any run): the same recipe as the other foundation models. tabpfn
+  10.3.0's `TabPFNRegressor.create_default_for_version(ModelVersion.V3_5)`,
+  package defaults, checkpoint `tabpfn-v3.5-20260909.safetensors` (its sha256
+  recorded in each run's report), fitted per output on that output's observed
+  training species of `results/TFM/data/trainval.npz`, GPU, seeds 42–46,
+  through `project_code.tfm.run_tfm --model tabpfn35`. Nothing is chosen on
+  validation species. Readings, with the rule above: against E0, and against
+  TabICL (reference `TFM-tabicl`, the best arm so far). Interpretation stated
+  in advance: "better" than TabICL means a newer foundation model adds to
+  TabICL's lead and becomes the reference for later arms; "tie" means the
+  outside-knowledge gain is not specific to TabICL but a newer model does not
+  extend it; "worse" means TabICL stays the bar.
 
 ## Devices
 

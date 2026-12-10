@@ -131,6 +131,21 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   context) and TabICL's ordinary predictions for validation species. Reading:
   against TabICL (reference `TFM-tabicl`), since TabICL is the bar to beat. It
   runs after the two baselines.
+- **Stacking without the traits, TabICL → MLP (`ST-tabicl-only`)** (approved
+  by João; written 10 December 2026, before any run): `ST-tabicl` with the 34
+  raw traits removed from the MLP's inputs, so DEBNetHC sees only TabICL's 10
+  predictions (the same out-of-fold features, `results/ST/tabicl-oof/seed-<n>`,
+  and ordinary predictions for validation species). E0's configuration
+  unchanged, nothing chosen on validation species, seeds 42–46, CPU, one
+  thread, through `run_stack --inputs predictions` into
+  `results/ST/tabicl-only/seed-<n>`. Readings, with the rule above: against
+  TabICL (reference `TFM-tabicl`, the main reading), against `ST-tabicl`, and
+  against E0. Interpretation stated in advance: if it ties with or beats
+  TabICL, the direct path from the traits caused `ST-tabicl`'s loss and the
+  MLP can at least keep TabICL's answer; if it is worse than TabICL, the loss
+  comes from the MLP recipe or the noisier out-of-fold training features, not
+  from the traits. Against `ST-tabicl`, "better" means removing the traits
+  helps the stacked MLP, "tie" that they make no measurable difference.
 - **TabPFN-3.5 (`TFM-tabpfn35`)** (approved by João; written 10 December 2026,
   before any run): the same recipe as the other foundation models. tabpfn
   10.3.0's `TabPFNRegressor.create_default_for_version(ModelVersion.V3_5)`,

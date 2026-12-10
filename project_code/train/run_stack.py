@@ -17,7 +17,8 @@ only to about 5e-7), so the arm scored on test is the arm validated.
 Test is never scored here.
 
 Layout of ``--output``: ``stack.json`` (feature source, provenance), ``init_net/`` (derived
-dataset, ignored by git, reproducible from the committed ``oof.csv``) and ``downstream/``
+dataset, ignored by git; rebuilt only by rerunning run_stack into a fresh output folder,
+which also retrains) and ``downstream/``
 (run_full). Refuses an existing output.
 """
 import argparse
@@ -78,7 +79,10 @@ def load_features(oof_dir, seed, manifest, model="tabicl"):
 
 def check_same_trainval(features, trainval_dir, seed, manifest, model):
     """A final-test feature run must reproduce the validated run's train and validation features."""
-    validated, _ = load_features(trainval_dir, seed, manifest, model)
+    validated, report = load_features(trainval_dir, seed, manifest, model)
+    if report["test_predicted"]:
+        raise ValueError(f"{trainval_dir}: --trainval-oof must be the validated train/val feature run, "
+                         "not one with test predictions")
     ids = manifest["species_ids"]["train"] + manifest["species_ids"]["val"]
     diff = (features.loc[ids] - validated.loc[ids]).abs().to_numpy().max()
     if not diff <= TRAINVAL_TOLERANCE:

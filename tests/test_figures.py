@@ -229,6 +229,26 @@ class BundleTests(unittest.TestCase):
         y = bd[bd["arm"] == "Y"]
         self.assertTrue((y["gap"] == 0).all() and (y["ci_low"] == 0).all() and (y["ci_high"] == 0).all())
 
+    def test_arm_map_columns_never_overlap(self):
+        long = "34 traits + 10 TabICL predictions = 44, a deliberately long entry"
+        arms = pd.DataFrame([
+            {"arm": "E0", "label": "E0", "group": "Reference", "inputs": "34 traits", "encoder": "none",
+             "pretraining": "none", "training": "MLP"},
+            {"arm": "ST-x", "label": "TabICL \u2192 MLP, long label", "group": "Stacking", "inputs": long,
+             "encoder": "TabICL v2 (out-of-fold for training species)", "pretraining": "synthetic tables",
+             "training": "MLP on traits plus cross-fitted predictions"}])
+        fig = figures.arm_map({"arms": arms})
+        renderer = fig.canvas.get_renderer()
+        rows = {}
+        for text in fig.axes[0].texts:
+            rows.setdefault(round(text.get_position()[1], 3), []).append(text.get_window_extent(renderer))
+        cells = [sorted(r, key=lambda b: b.x0) for r in rows.values() if len(r) == 5]
+        self.assertEqual(len(cells), 3)  # the column titles and the two arms
+        for row in cells:
+            for left, right in zip(row, row[1:]):
+                self.assertLess(left.x1, right.x0)
+        figures.plt.close(fig)
+
     def test_figures_render_every_file(self):
         self.fake.build(self.out)
         written = figures.render(self.out, Path(self.tmp.name) / "figures")

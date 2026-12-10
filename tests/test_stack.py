@@ -200,6 +200,10 @@ class StackRunTests(unittest.TestCase):
         self.assertTrue(report["test_predicted"])
         with self.assertRaisesRegex(ValueError, "need --trainval-oof"):
             self.run_stack("stack-final-unchecked", self.root / "oof-final-seed-7")
+        # The reference must be the validated train/val run, not the final-test run checked against itself.
+        with self.assertRaisesRegex(ValueError, "not one with test predictions"):
+            self.run_stack("stack-final-self", self.root / "oof-final-seed-7",
+                           trainval_oof=self.root / "oof-final-seed-7")
         output, _ = self.run_stack("stack-final-seed-7", self.root / "oof-final-seed-7",
                                    trainval_oof=self.root / "oof-seed-7")
         self.assertEqual(json.loads((output / "stack.json").read_text())["trainval_check"]["max_abs_difference"], 0.0)

@@ -192,7 +192,7 @@ results/E1-screen/*/encoder.pt
 results/E1-z/*/init_net/
 results/E1-z-rand/*/init_net/
 
-# Stacking derived datasets (reproducible from the committed oof.csv with run_stack)
+# Stacking derived datasets (rebuilt only by rerunning run_stack into a fresh output folder, which also retrains)
 results/ST/*/*/init_net/
 results/ST-final/*/*/init_net/
 

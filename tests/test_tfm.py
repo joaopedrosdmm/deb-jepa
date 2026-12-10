@@ -118,8 +118,34 @@ class TfmTests(unittest.TestCase):
                                                 {"val": s["x_val"]}, targets=[0, 3])
         self.assertEqual(again, tuned)
 
-    def test_tabpfn_versions_are_pinned_per_model_name(self):
-        self.assertEqual(run_tfm.TABPFN_VERSIONS, {"tabpfn": "V2", "tabpfn35": "V3_5"})
+    def test_tabpfn_model_names_load_their_checkpoint_version(self):
+        """Through a stand-in tabpfn package (the real one lives in deb-tfm), check the version each name loads."""
+        import enum
+        import types
+        from unittest import mock
+
+        class ModelVersion(str, enum.Enum):
+            V2 = "v2"
+            V3_5 = "v3.5"
+
+        class StandInRegressor:
+            @classmethod
+            def create_default_for_version(cls, version, **kwargs):
+                reg = cls()
+                reg.version, reg.kwargs, reg.model_path = version, kwargs, f"ckpt-{version.value}"
+                return reg
+
+        package = types.SimpleNamespace(TabPFNRegressor=StandInRegressor)
+        constants = types.SimpleNamespace(ModelVersion=ModelVersion)
+        with mock.patch.dict(sys.modules, {"tabpfn": package, "tabpfn.constants": constants}):
+            loaded = {m: run_tfm.make_regressor(m, 7, "cpu") for m in ("tabpfn", "tabpfn35")}
+        self.assertIs(loaded["tabpfn"][0].version, ModelVersion.V2)
+        self.assertIs(loaded["tabpfn35"][0].version, ModelVersion.V3_5)
+        for reg, path in loaded.values():
+            self.assertEqual(reg.kwargs, {"device": "cpu", "random_state": 7})
+            self.assertEqual(path(reg), f"ckpt-{reg.version.value}")
+        for name in ("tabpfn", "tabpfn.constants"):
+            self.assertNotIn(name, sys.modules)
         self.assertTrue(set(run_tfm.TABPFN_VERSIONS) <= set(run_tfm.MODELS))
 
     def test_baselines_are_runner_models_with_a_fixed_space(self):

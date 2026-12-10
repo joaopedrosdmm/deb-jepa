@@ -77,27 +77,52 @@ def _rows_with_headers(arms, include_reference=True):
     return rows
 
 
+ARM_MAP_MARKER_IN = 0.2  # room for the group square before the arm label, inches
+ARM_MAP_GAP_IN = 0.25    # space between columns, inches
+
+
 def arm_map(t, ax_fig=None):
+    """Table of what each arm feeds the MLP; columns are as wide as their longest entry (x axis in inches)."""
     arms = t["arms"]
-    cols = [("label", "Arm", 0.0), ("inputs", "MLP inputs", 0.09), ("encoder", "Encoder", 0.235),
-            ("pretraining", "Pretraining data", 0.515), ("training", "Training", 0.745)]
+    cols = [("label", "Arm"), ("inputs", "MLP inputs"), ("encoder", "Encoder"),
+            ("pretraining", "Pretraining data"), ("training", "Training")]
     rows = _rows_with_headers(arms)
+    by_arm = arms.set_index("arm")
     fig, ax = plt.subplots(figsize=(13.5, 0.32 * len(rows) + 0.8))
     ax.axis("off")
-    ax.set_xlim(0, 1)
     ax.set_ylim(len(rows) + 0.5, -1)
-    for _, title, x in cols:
-        ax.text(x, -0.5, title, color=INK2, fontsize=8.5, va="center")
+    renderer = fig.canvas.get_renderer()
+
+    def width_in(text):
+        probe = ax.text(0, 0, text, fontsize=8.5)
+        width = probe.get_window_extent(renderer).width / fig.dpi
+        probe.remove()
+        return width
+
+    starts, x = {}, 0.0
+    for key, title in cols:
+        x += ARM_MAP_MARKER_IN if key == "label" else 0.0
+        starts[key] = x
+        cells = [title] + [str(by_arm.loc[val, key]) for kind, val in rows if kind == "arm"]
+        x += max(width_in(c) for c in cells) + ARM_MAP_GAP_IN
+    total = x - ARM_MAP_GAP_IN
+    margin = 0.2
+    fig.set_figwidth(total + 2 * margin)
+    pos = ax.get_position()
+    ax.set_position([margin / (total + 2 * margin), pos.y0, total / (total + 2 * margin), pos.height])
+    ax.set_xlim(0, total)
+    for key, title in cols:
+        ax.text(starts[key], -0.5, title, color=INK2, fontsize=8.5, va="center")
     ax.axhline(-0.05, color=AXIS, linewidth=0.8)
     for i, (kind, val) in enumerate(rows, start=0):
         y = i + 0.4
         if kind == "head":
             ax.text(0, y, val, color=INK2, fontsize=8.5, fontweight="bold", va="center")
             continue
-        r = arms.set_index("arm").loc[val]
-        ax.scatter([0.005], [y], s=40, marker="s", color=GROUP_COLOURS[r["group"]])
-        for key, _, x in cols:
-            ax.text(x + (0.018 if key == "label" else 0), y, str(r[key]), color=INK, fontsize=8.5, va="center")
+        r = by_arm.loc[val]
+        ax.scatter([0.06], [y], s=40, marker="s", color=GROUP_COLOURS[r["group"]])
+        for key, _ in cols:
+            ax.text(starts[key], y, str(r[key]), color=INK, fontsize=8.5, va="center")
     ax.set_title("What each arm feeds the MLP", loc="left", color=INK, fontsize=11)
     return fig
 

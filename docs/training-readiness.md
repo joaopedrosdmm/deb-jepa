@@ -551,6 +551,22 @@ A fresh read-only review (10 December 2026) found no blocking issue; its
 smaller findings (final-test equality check, `oof.csv` hash, model check,
 stricter fitted-rows test) are fixed above.
 
+Runs, 10 December 2026 (01:05–02:02), code `df2fab17`, results commit
+`8c4f5a40`: `oof` seeds 42–46 one after another on cuda (43–51 s each;
+validation features within 7.2e-7 of `TFM-tabicl`, three seeds exactly equal),
+then the five `run_stack` runs in parallel on cpu, one thread each
+(3,116–3,134 s, 675 epochs). All ten exited 0; logs in ignored
+`results/readiness/st-logs`. Final validation logQ per seed (42–46): 0.8133,
+0.7937, 0.8098, 0.8060, 0.7980. Seed 42's final line:
+
+```text
+{"mode": "full", "output": "...\\results\\ST\\tabicl\\seed-42\\downstream", "device": "cpu", "seed": 42, "epochs_completed": 675, "optimizer_updates": 1111725, "duration_seconds": 3116.4529999999977, "bytes": 259776, "val_logQ": 0.8133078690468764}
+```
+
+Scored with `compare_arms` (validation only): against `TFM-tabicl` +0.0289
+[+0.0051, +0.0524], worse; against E0 −0.0161 [−0.0493, +0.0149], tie
+([results log](evaluation-protocol.md#results-log)).
+
 Smoke, 10 December 2026 (ignored scratch output, uncommitted code on
 `246c8f63`): `oof` seed 42 took 48 s and its validation features equal
 `TFM-tabicl` seed 42's predictions (max absolute difference 0.0); the out-of-fold

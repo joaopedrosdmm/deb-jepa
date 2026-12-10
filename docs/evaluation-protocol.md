@@ -192,6 +192,7 @@ leaving them out moved logQ by at most 0.001.
 | 6 Dec 2026 | E0+TabICL against TabICL: +0.0071 [−0.0100, +0.0249] tie (0/5 seeds better; worse on 8 of 9 parameters, better only on E_Hj). Adding E0 does not improve on TabICL alone | `results/comparisons/2026-12-06-e0-tabicl-vs-tabicl/` |
 | 9 Dec 2026 | RealMLP (BL-realmlp) against E0: +0.0226 [−0.0121, +0.0558] tie (0/5 seeds); against TabICL: +0.0677 [+0.0399, +0.0948] worse. Pre-registered reading: TabICL's lead is not explained by a stronger MLP recipe | `results/comparisons/2026-12-09-realmlp/`, `…-realmlp-vs-tabicl/` |
 | 9 Dec 2026 | LightGBM (BL-lightgbm) against E0: +0.0256 [−0.0164, +0.0657] tie (0/5 seeds); against TabICL: +0.0706 [+0.0408, +0.1010] worse | `results/comparisons/2026-12-09-lightgbm/`, `…-lightgbm-vs-tabicl/` |
+| 10 Dec 2026 | Stacking (ST-tabicl) against TabICL: +0.0289 [+0.0051, +0.0524] worse (0/5 seeds; without overlap +0.0292 [+0.0054, +0.0523]); worse on 8 of 9 parameters, equal on kap. Against E0: −0.0161 [−0.0493, +0.0149] tie (5/5 seeds better). Pre-registered reading: stacking hurts; feeding TabICL's predictions to E0's MLP loses part of TabICL's lead, so TabICL carries the gain on its own | `results/comparisons/2026-12-10-st-tabicl-vs-tabicl/`, `…-st-tabicl/` |
 
 Gaps are seed-averaged logQ differences (all validation species) with the 95 %
 species-bootstrap interval; the tables without the overlap species are in each

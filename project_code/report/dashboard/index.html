@@ -41,6 +41,12 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
 .armbtns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.armbtns button{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px}
 .armbtns button[aria-pressed=true]{background:var(--card);border-color:var(--ink2);color:var(--ink)}
 #arch-out{font-size:13px;color:var(--ink2);margin:6px 0 0;max-width:720px}#arch-out b{color:var(--ink);font-weight:500}
+.meet{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:10px 0 4px}
+.meet>div{background:var(--card);border-radius:8px;padding:12px 16px}
+h3{font-size:14px;font-weight:500;margin:0 0 6px;color:var(--ink)}
+.notes{margin:0;padding-left:20px;font-size:13px}.notes li{margin:4px 0}.notes b{font-weight:500}
+.insights{max-width:900px}.insights li{margin:8px 0}
+code{font-size:12px}
 </style>
 </head>
 <body>
@@ -48,6 +54,46 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
 <h1 id="title">deb-jepa: evidence so far</h1>
 <p class="sub" id="meta"></p>
 <div class="kpis" id="kpis"></div>
+
+<h2>Meeting, 10 December 2026</h2>
+<div class="meet">
+<div><h3>New since 3 December</h3><ul class="notes">
+<li><b>Foundation models</b>, no training of their own: TabICL −0.045 and TabPFN v2 −0.037, both better than E0; Mitra ties.</li>
+<li><b>T-JEPA follow-ups</b>: J1, E1-z and J1-z all tie E0. J1-z beats J1-z-rand (−0.022), the only pre-registered sign that pretraining helps, and only when the head sees z alone.</li>
+<li><b>Same-table baselines</b>: LightGBM and RealMLP tie E0 and are worse than TabICL (+0.071, +0.068), so TabICL's lead is not just a stronger recipe.</li>
+<li><b>E0 + TabICL</b> (average): better than E0, ties TabICL. <b>Stacking</b> TabICL → MLP: ties E0, worse than TabICL (+0.029).</li>
+</ul></div>
+<div><h3>Pending</h3><ul class="notes">
+<li>TabPFN-3.5: pre-registered (against E0 and TabICL); waits on downloading its 876 MB checkpoint.</li>
+<li>Freeze D0, then D1 on the larger AmP export (7,473 species).</li>
+<li>TabPFN 4 in January.</li>
+</ul></div>
+<div><h3>Questions for Diogo</h3><ol class="notes">
+<li>Data errors? <i>Alosa pseudoharengus</i> <code>ab</code> ≈ 5 min; <i>Ihlea punctata</i> <code>d_V</code> 17.8 SD low.</li>
+<li>Are E_Hb and E_Hj weakly identified in abj fits; report them separately?</li>
+<li>Encode phylum, full class or phylogeny instead of 9 class one-hots?</li>
+<li>Report rare classes as their own group; class-balanced weighting?</li>
+<li>Larger export: pretraining only, or rebuild the splits and rerun?</li>
+<li>Train maturity outputs whose levels AmP fixed rather than estimated?</li>
+<li>FYI: <code>get_parameter_mask</code> fails on a one-row frame.</li>
+<li>logQ weighs parameters equally, so E_Hj (117 abj species) is 27 % of E0's score: intended?</li>
+<li>Which data beyond the 34 traits could carry v, kap and s_M?</li>
+</ol></div>
+</div>
+<p class="note">Full list: <code>docs/open-questions.md</code>. Verdicts are the protocol's (seed-averaged validation logQ, 95 % species bootstrap).</p>
+
+<h2>What the results suggest <span class="tag">exploratory, not a protocol result</span></h2>
+<ol class="notes insights">
+<li><b>The species decides the error more than the method.</b> All 17 arms err on the same species: per-species errors correlate at r = 0.91 on average (lowest 0.82). Arms differ at the margin of a shared difficulty, so more gain likely needs new information about the hard species, not another model on the same table.</li>
+<li><b>Hard species are far from the training species, <code>abj</code>, or in <code>class_other</code>.</b> E0 scores 0.47 on the nearest quarter of validation species and 1.02 on the farthest (Spearman 0.28 with distance); a quarter of the species carry half of E0's summed error.</li>
+<li><b>TabICL's lead is a net.</b> Better on 194 of 353 species (gains 0.124), worse on 159 (gives back 0.079); one monogenean alone gives 18 % of the lead. <code>abj</code> species carry 55 % of E0's logQ and 61 % of TabICL's lead. The link with distance rests on a few far species (Spearman −0.06).</li>
+<li><b>E_Hj weighs a lot and nobody predicts it.</b> It exists for 117 <code>abj</code> species yet is 27 % of E0's logQ; every arm is near 1.9. v, s_M, E_Hj and kap have low skill from the 34 traits (0.14–0.36 against a constant), against about 0.8 for E_Hb: the traits carry size, not these.</li>
+<li><b>Seed averaging is part of every MLP score.</b> Averaging 5 seeds lowers logQ by 0.016 (E0) to 0.055 (J1-z), against ≤ 0.001 for TabICL and TabPFN (Mitra 0.014). Single model against single model, TabICL leads E0 by 0.061.</li>
+<li><b>Training length.</b> On smoothed curves E0's last epoch is at its best; E1, J1 and stacking end 0.009–0.019 above their best, stacking peaking by epoch ~57. Read off validation: diagnostic only.</li>
+<li><b>Precision.</b> The 95 % interval against E0 is about ±0.033 wide, so most "ties" are unresolved rather than equal.</li>
+<li><b>The foundation models are near-duplicates.</b> TabICL and TabPFN v2 correlate at 0.97 per species; a post-hoc average of the two gains nothing. Expectation for TabPFN-3.5: similar errors.</li>
+</ol>
+<p class="note">Seed-averaged validation errors of the committed runs; details, caveats and scripts in <code>docs/insights-2026-12-10.md</code> and <code>results/insights/2026-12-10/</code>.</p>
 
 <h2>How the arms are wired</h2>
 <p class="sub">Choose an arm to light up its path. Our arms all end in the same MLP head and differ in what it is fed and whether the T-JEPA encoder learns; the foundation models and the same-table baselines bypass our pipeline. Descriptions and gaps come from the bundle.</p>
@@ -98,10 +144,12 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
 <h2>Per parameter</h2>
 <p class="sub">Arm minus E0, mean |ln(predicted / true)| per DEB parameter, seed-averaged. Blue: lower error than E0; red: higher.</p>
 <div class="chart" id="heat"></div>
+<p class="note">Note: logQ weighs each parameter equally, so E_Hj (117 abj species) is 27 % of E0's score; every arm is near 1.9 on it (insight 4).</p>
 
 <h2>Seeds</h2>
 <p class="sub">Each seed's logQ (ring) and the seed-averaged prediction's logQ (diamond). Shaded: E0's seed range.</p>
 <div class="chart" id="seeds"></div>
+<p class="note">Note: the gap between rings and diamond is the gain from averaging 5 seeds: 0.016–0.055 for the MLP arms, ≤ 0.001 for TabICL and TabPFN (insight 5).</p>
 
 <h2>Training curves</h2>
 <p class="sub">Validation logQ by epoch, median of seeds with min–max band. Dashed: E0's mean final logQ. The endpoint is the final epoch.</p>
@@ -132,6 +180,7 @@ td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{t
 </div>
 <div class="chart" id="breakdown"></div>
 <table id="bd-table"></table>
+<p class="note">Note: TabICL's gain is largest for abj species (−0.092 against −0.032 for std); by distance it is driven by a few far species (insights 2–3).</p>
 
 <h2>Data and arms</h2>
 <p class="sub">What each arm feeds the MLP, and the data it is trained and scored on. The test split is only counted.</p>

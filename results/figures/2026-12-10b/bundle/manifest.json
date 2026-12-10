@@ -1,0 +1,109 @@
+{
+  "command": "python -m project_code.report --output results/figures/2026-12-10b",
+  "split": "val",
+  "reference": "E0",
+  "code_commit": "a81a8833c517dc42deeb7da6603ac4cf2b04d069",
+  "working_tree_clean": true,
+  "comparisons": [
+    "2026-12-03-e1",
+    "2026-12-04-e1z",
+    "2026-12-04-e1z-vs-rand",
+    "2026-12-04-j1",
+    "2026-12-04-j1-vs-rand",
+    "2026-12-04-j1rand-gate",
+    "2026-12-04-tfm",
+    "2026-12-05-j1z",
+    "2026-12-05-j1z-vs-rand",
+    "2026-12-06-e0-tabicl",
+    "2026-12-06-e0-tabicl-vs-tabicl",
+    "2026-12-09-lightgbm",
+    "2026-12-09-lightgbm-vs-tabicl",
+    "2026-12-09-realmlp",
+    "2026-12-09-realmlp-vs-tabicl",
+    "2026-12-10-st-tabicl",
+    "2026-12-10-st-tabicl-only",
+    "2026-12-10-st-tabicl-only-vs-st-tabicl",
+    "2026-12-10-st-tabicl-only-vs-tabicl",
+    "2026-12-10-st-tabicl-vs-tabicl"
+  ],
+  "arms": [
+    "E0",
+    "TFM-tabicl",
+    "TFM-tabpfn",
+    "TFM-mitra",
+    "BL-lightgbm",
+    "BL-realmlp",
+    "E0+TabICL",
+    "ST-tabicl",
+    "ST-tabicl-only",
+    "E1-noreg",
+    "E1",
+    "J1",
+    "J1-rand",
+    "E1-z",
+    "J1-z",
+    "E1-rand",
+    "E1-z-rand",
+    "J1-z-rand"
+  ],
+  "groups": [
+    "Reference",
+    "Outside knowledge (foundation models)",
+    "Same-table T-JEPA",
+    "Random-encoder controls",
+    "Averages of arms",
+    "Same-table baselines",
+    "Stacking"
+  ],
+  "parameters": [
+    "p_Am",
+    "kap",
+    "v",
+    "p_M",
+    "E_Hb",
+    "E_Hj",
+    "E_Hp",
+    "k_J",
+    "s_M"
+  ],
+  "excluded_overlap_species": [
+    "Alburnoides_eichwaldii_ZarrinGol",
+    "Heteronotia_binoei"
+  ],
+  "breakdown": {
+    "facets": {
+      "class": "Class",
+      "model": "DEB model type",
+      "class_input": "Class in the inputs",
+      "distance_band": "Distance to the training species"
+    },
+    "min_level": 15,
+    "distance_inputs": [
+      "ab",
+      "am",
+      "d_V",
+      "Wwb",
+      "Wwp",
+      "Wwi",
+      "Ri",
+      "T_typical"
+    ],
+    "neighbours": 5,
+    "exploratory": true
+  },
+  "max_logQ_difference_from_comparisons": 0.0,
+  "rows": {
+    "gaps": 36,
+    "pairwise": 18,
+    "per_seed": 90,
+    "per_parameter": 324,
+    "arms": 18,
+    "species_errors": 44334,
+    "species": 353,
+    "breakdown": 270,
+    "curves": 40500,
+    "encoder": 17310,
+    "split_counts": 30,
+    "input_missing": 34
+  }
+}

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deb-jepa evidence dashboard</title>
+<style>
+:root{--bg:#ffffff;--ink:#1a1a1a;--ink2:#666666;--muted:#878787;--grid:#e7e7e7;--axis:#c2c2c2;--card:#f6f5f2;--band:rgba(136,135,128,.14);--mid:#efefef;
+--g0:#5f5e5a;--g1:#257de0;--g2:#f47230;--g3:#00b894;--g4:#f2a600;--g5:#ee7fac;--g6:#6a4ce2;--better:#257de0;--worse:#ec4647;--tag:#faeeda;--tagink:#633806}
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--card:#222222;--band:rgba(180,178,169,.16);--mid:#383838;
+--g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--g5:#e24d8b;--g6:#9887ef;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--card:#222222;--band:rgba(180,178,169,.16);--mid:#383838;
+--g0:#b4b2a9;--g1:#338ced;--g2:#e76624;--g3:#00a888;--g4:#d28e05;--g5:#e24d8b;--g6:#9887ef;--better:#338ced;--worse:#eb6263;--tag:#412402;--tagink:#fac775}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+h2{font-size:18px;font-weight:500;margin:40px 0 4px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 8px}
+.kpi{background:var(--card);border-radius:8px;padding:14px 16px}
+.kpi .l{color:var(--ink2);font-size:13px}.kpi .v{font-size:24px;font-weight:500}.kpi .d{color:var(--ink2);font-size:12px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:8px 0 10px;font-size:13px;color:var(--ink2)}
+select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:6px;padding:4px 8px}
+label.chk{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.chart{position:relative;width:100%}
+svg text{fill:var(--ink2);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--axis);border-radius:6px;padding:6px 9px;font-size:12px;color:var(--ink);white-space:nowrap;display:none;z-index:5}
+.tag{display:inline-block;background:var(--tag);color:var(--tagink);font-size:12px;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:13px}th{color:var(--ink2);font-weight:500;text-align:left;border-bottom:1px solid var(--axis);padding:6px 8px}
+td{border-bottom:1px solid var(--grid);padding:6px 8px;vertical-align:top}.num{text-align:right}
+.note{color:var(--ink2);font-size:12px;margin-top:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.arch{max-width:720px}.arch rect{fill:var(--card);stroke:var(--axis);stroke-width:1}
+.arch .k-t rect,.arch .k-m rect{stroke:var(--g2)}.arch .k-i rect{stroke:var(--g1)}.arch .k-a rect{stroke:var(--g4)}
+.arch text.tt{fill:var(--ink);font-size:13px;font-weight:500}.arch text.st{fill:var(--ink2);font-size:11.5px}
+.arch path{fill:none;stroke:var(--ink2);stroke-width:1.5}.arch .off{opacity:.14}.arch g{transition:opacity .25s}
+.armbtns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.armbtns button{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.armbtns button[aria-pressed=true]{background:var(--card);border-color:var(--ink2);color:var(--ink)}
+#arch-out{font-size:13px;color:var(--ink2);margin:6px 0 0;max-width:720px}#arch-out b{color:var(--ink);font-weight:500}
+.meet{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:10px 0 4px}
+.meet>div{background:var(--card);border-radius:8px;padding:12px 16px}
+h3{font-size:14px;font-weight:500;margin:0 0 6px;color:var(--ink)}
+.notes{margin:0;padding-left:20px;font-size:13px}.notes li{margin:4px 0}.notes b{font-weight:500}
+.insights{max-width:900px}.insights li{margin:8px 0}
+code{font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="title">deb-jepa: evidence so far</h1>
+<p class="sub" id="meta"></p>
+<div class="kpis" id="kpis"></div>
+
+<h2>Meeting, 10 December 2026</h2>
+<div class="meet">
+<div><h3>New since 3 December</h3><ul class="notes">
+<li><b>Foundation models</b>, no training of their own: TabICL −0.045 and TabPFN v2 −0.037, both better than E0; Mitra ties.</li>
+<li><b>T-JEPA follow-ups</b>: J1, E1-z and J1-z all tie E0. J1-z beats J1-z-rand (−0.022), the only pre-registered sign that pretraining helps, and only when the head sees z alone.</li>
+<li><b>Same-table baselines</b>: LightGBM and RealMLP tie E0 and are worse than TabICL (+0.071, +0.068), so TabICL's lead is not just a stronger recipe.</li>
+<li><b>E0 + TabICL</b> (average): better than E0, ties TabICL. <b>Stacking</b> TabICL → MLP: ties E0, worse than TabICL (+0.029).</li>
+<li><b>After the meeting, stacking without the traits</b> (TabICL's predictions alone → MLP): ties TabICL (+0.001), better than stacking with the traits (−0.028) and than E0 (−0.044). The traits input caused the stacking loss; without it the MLP keeps TabICL's answer but adds nothing.</li>
+</ul></div>
+<div><h3>Pending</h3><ul class="notes">
+<li>TabPFN-3.5: pre-registered (against E0 and TabICL); waits on downloading its 876 MB checkpoint.</li>
+<li>Freeze D0, then D1 on the larger AmP export (7,473 species).</li>
+<li>TabPFN 4 in January.</li>
+</ul></div>
+<div><h3>Questions for Diogo</h3><ol class="notes">
+<li>Data errors? <i>Alosa pseudoharengus</i> <code>ab</code> ≈ 5 min; <i>Ihlea punctata</i> <code>d_V</code> 17.8 SD low.</li>
+<li>Are E_Hb and E_Hj weakly identified in abj fits; report them separately?</li>
+<li>Encode phylum, full class or phylogeny instead of 9 class one-hots?</li>
+<li>Report rare classes as their own group; class-balanced weighting?</li>
+<li>Larger export: pretraining only, or rebuild the splits and rerun?</li>
+<li>Train maturity outputs whose levels AmP fixed rather than estimated?</li>
+<li>FYI: <code>get_parameter_mask</code> fails on a one-row frame.</li>
+<li>logQ weighs parameters equally, so E_Hj (117 abj species) is 27 % of E0's score: intended?</li>
+<li>Which data beyond the 34 traits could carry v, kap and s_M?</li>
+</ol></div>
+</div>
+<p class="note">Full list: <code>docs/open-questions.md</code>. Verdicts are the protocol's (seed-averaged validation logQ, 95 % species bootstrap).</p>
+
+<h2>What the results suggest <span class="tag">exploratory, not a protocol result</span></h2>
+<ol class="notes insights">
+<li><b>The species decides the error more than the method.</b> All 17 arms err on the same species: per-species errors correlate at r = 0.91 on average (lowest 0.82). Arms differ at the margin of a shared difficulty, so more gain likely needs new information about the hard species, not another model on the same table.</li>
+<li><b>Hard species are far from the training species, <code>abj</code>, or in <code>class_other</code>.</b> E0 scores 0.47 on the nearest quarter of validation species and 1.02 on the farthest (Spearman 0.28 with distance); a quarter of the species carry half of E0's summed error.</li>
+<li><b>TabICL's lead is a net.</b> Better on 194 of 353 species (gains 0.124), worse on 159 (gives back 0.079); one monogenean alone gives 18 % of the lead. <code>abj</code> species carry 55 % of E0's logQ and 61 % of TabICL's lead. The link with distance rests on a few far species (Spearman −0.06).</li>
+<li><b>E_Hj weighs a lot and nobody predicts it.</b> It exists for 117 <code>abj</code> species yet is 27 % of E0's logQ; every arm is near 1.9. v, s_M, E_Hj and kap have low skill from the 34 traits (0.14–0.36 against a constant), against about 0.8 for E_Hb: the traits carry size, not these.</li>
+<li><b>Seed averaging is part of every MLP score.</b> Averaging 5 seeds lowers logQ by 0.016 (E0) to 0.055 (J1-z), against ≤ 0.001 for TabICL and TabPFN (Mitra 0.014). Single model against single model, TabICL leads E0 by 0.061.</li>
+<li><b>Training length.</b> On smoothed curves E0's last epoch is at its best; E1, J1 and stacking end 0.009–0.019 above their best, stacking peaking by epoch ~57. Read off validation: diagnostic only.</li>
+<li><b>Precision.</b> The 95 % interval against E0 is about ±0.033 wide, so most "ties" are unresolved rather than equal.</li>
+<li><b>The foundation models are near-duplicates.</b> TabICL and TabPFN v2 correlate at 0.97 per species; a post-hoc average of the two gains nothing. Expectation for TabPFN-3.5: similar errors.</li>
+</ol>
+<p class="note">Seed-averaged validation errors of the committed runs; details, caveats and scripts in <code>docs/insights-2026-12-10.md</code> and <code>results/insights/2026-12-10/</code>.</p>
+
+<h2>How the arms are wired</h2>
+<p class="sub">Choose an arm to light up its path. Our arms all end in the same MLP head and differ in what it is fed and whether the T-JEPA encoder learns; the foundation models and the same-table baselines bypass our pipeline. Descriptions and gaps come from the bundle.</p>
+<div class="armbtns" id="arch-btns"></div>
+<svg class="arch" viewBox="0 0 680 544" width="100%" role="img" aria-labelledby="arch-title">
+<title id="arch-title">Architecture of the arms: traits to MLP head, T-JEPA encoder, foundation model, log-space average, and the nine DEB parameters</title>
+<defs><marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" style="fill:none;stroke:var(--ink2);stroke-width:1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g id="a-e-InT"><path d="M300 86 L300 106 L140 106 L140 126" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-Raw"><path d="M340 86 L340 266" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-InI"><path d="M380 86 L380 106 L540 106 L540 126" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-Z"><path d="M140 222 L140 246 L220 246 L220 266" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-MO"><path d="M200 346 L200 466" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-MA"><path d="M330 346 L330 386" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-IA"><path d="M440 222 L440 386" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-IM"><path d="M430 200 L410 200 L410 300 L392 300" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-IO"><path d="M610 222 L610 492 L504 492" marker-end="url(#arch-arrow)"/></g>
+<g id="a-e-AO"><path d="M375 434 L375 466" marker-end="url(#arch-arrow)"/></g>
+<g id="a-n-In"><rect x="250" y="30" width="180" height="56" rx="8"/>
+<text class="tt" x="340" y="52" text-anchor="middle">34 traits per species</text>
+<text class="st" x="340" y="72" text-anchor="middle">8 measured, flags, class</text></g>
+<g id="a-n-T" class="k-t"><rect x="30" y="130" width="220" height="92" rx="8"/>
+<text class="tt" x="140" y="152" text-anchor="middle">T-JEPA encoder</text>
+<text class="st" x="140" y="172" text-anchor="middle">14 tokens, 2 layers, h 64</text>
+<text class="st" id="a-t-state" x="140" y="190" text-anchor="middle"></text>
+<text class="st" x="140" y="208" text-anchor="middle">z = mean of tokens (64)</text></g>
+<g id="a-n-I" class="k-i"><rect x="430" y="130" width="220" height="92" rx="8"/>
+<text class="tt" id="a-i-title" x="540" y="152" text-anchor="middle">Foundation model or baseline</text>
+<text class="st" id="a-i-enc" x="540" y="172" text-anchor="middle"></text>
+<text class="st" id="a-i-pre" x="540" y="190" text-anchor="middle"></text>
+<text class="st" id="a-i-train" x="540" y="208" text-anchor="middle"></text></g>
+<g id="a-n-M" class="k-m"><rect x="150" y="270" width="240" height="76" rx="8"/>
+<text class="tt" x="270" y="292" text-anchor="middle">MLP head (DEBNetHC)</text>
+<text class="st" id="a-m-in" x="270" y="312" text-anchor="middle"></text>
+<text class="st" x="270" y="330" text-anchor="middle">128, 128, 9 heads, 675 epochs</text></g>
+<g id="a-n-A" class="k-a"><rect x="290" y="390" width="170" height="44" rx="8"/>
+<text class="tt" x="375" y="416" text-anchor="middle">Mean in log space</text></g>
+<g id="a-n-O"><rect x="180" y="470" width="320" height="44" rx="8"/>
+<text class="tt" x="340" y="496" text-anchor="middle">9 DEB parameters</text></g>
+</svg>
+<p id="arch-out"></p>
+
+<h2>Gap to E0</h2>
+<p class="sub">Seed-averaged validation logQ minus E0's, with the protocol's 95 % species-bootstrap interval (dot and line). Ring: per-seed mean gap. Shaded: ±0.025 resolution. Copied from the committed comparisons.</p>
+<div class="controls"><label>Species <select id="block"><option value="all">all validation species</option><option value="without_overlap">without same-binomial overlap</option></select></label></div>
+<div class="legend" id="legend"></div>
+<div class="chart" id="forest"></div>
+<div id="pairwise" class="note"></div>
+
+<h2>Per parameter</h2>
+<p class="sub">Arm minus E0, mean |ln(predicted / true)| per DEB parameter, seed-averaged. Blue: lower error than E0; red: higher.</p>
+<div class="chart" id="heat"></div>
+<p class="note">Note: logQ weighs each parameter equally, so E_Hj (117 abj species) is 27 % of E0's score; every arm is near 1.9 on it (insight 4).</p>
+
+<h2>Seeds</h2>
+<p class="sub">Each seed's logQ (ring) and the seed-averaged prediction's logQ (diamond). Shaded: E0's seed range.</p>
+<div class="chart" id="seeds"></div>
+<p class="note">Note: the gap between rings and diamond is the gain from averaging 5 seeds: 0.016–0.055 for the MLP arms, ≤ 0.001 for TabICL and TabPFN (insight 5).</p>
+
+<h2>Training curves</h2>
+<p class="sub">Validation logQ by epoch, median of seeds with min–max band. Dashed: E0's mean final logQ. The endpoint is the final epoch.</p>
+<div class="controls" id="curve-arms"></div>
+<div class="chart" id="curves"></div>
+
+<h2>Encoder diagnostics</h2>
+<p class="sub">E1 pretraining traces and J1 joint-training traces, median of seeds with min–max band.</p>
+<div class="controls"><label>Metric <select id="enc-metric"></select></label></div>
+<div class="chart" id="encoder"></div>
+
+<h2>Species explorer <span class="tag">exploratory, not a protocol result</span></h2>
+<p class="sub">Per-species error of an arm against E0 (seed-averaged |ln ratio|). Points below the diagonal: the arm is closer to the truth.</p>
+<div class="controls">
+<label>Arm <select id="sp-arm"></select></label>
+<label>Parameter <select id="sp-param"></select></label>
+<label>Class <select id="sp-class"></select></label>
+<span id="sp-summary"></span>
+</div>
+<div class="chart" id="species"></div>
+<table id="sp-table"></table>
+
+<h2>Where models fail <span class="tag">exploratory, not a protocol result</span></h2>
+<p class="sub" id="bd-sub">Seed-averaged error of an arm within groups of validation species, minus E0's on the same species (dot), with a 95 % species-bootstrap interval (line). Score: mean over parameters of the mean |ln ratio|. Classes and model types with fewer than 15 species are pooled.</p>
+<div class="controls">
+<label>Grouping <select id="bd-facet"></select></label>
+<label>Arm <select id="bd-arm"></select></label>
+</div>
+<div class="chart" id="breakdown"></div>
+<table id="bd-table"></table>
+<p class="note">Note: TabICL's gain is largest for abj species (−0.092 against −0.032 for std); by distance it is driven by a few far species (insights 2–3).</p>
+
+<h2>Data and arms</h2>
+<p class="sub">What each arm feeds the MLP, and the data it is trained and scored on. The test split is only counted.</p>
+<table id="armtable"></table>
+<div class="chart" id="counts" style="margin-top:18px"></div>
+</div>
+<div class="tip" id="tip"></div>
+<script src="bundle.js"></script>
+<script>
+(function () {
+  "use strict";
+  var B = window.DEB_BUNDLE, M = B.meta, NS = "http://www.w3.org/2000/svg";
+  function rows(name) {
+    var t = B.tables[name] || {}, cols = Object.keys(t), n = cols.length ? t[cols[0]].length : 0, out = [];
+    for (var i = 0; i < n; i++) { var r = {}; cols.forEach(function (c) { r[c] = t[c][i]; }); out.push(r); }
+    return out;
+  }
+  var ARMS = rows("arms"), GAPS = rows("gaps"), PAIR = rows("pairwise"), SEEDS = rows("per_seed"),
+      PP = rows("per_parameter"), CUR = rows("curves"), ENC = rows("encoder"), ERR = rows("species_errors"),
+      SP = rows("species"), CNT = rows("split_counts"), PARAMS = M.parameters;
+  var css = getComputedStyle(document.documentElement);
+  function v(name) { return css.getPropertyValue(name).trim(); }
+  var GROUPS = M.groups, GVAR = ["--g0", "--g1", "--g2", "--g3", "--g4", "--g5", "--g6"];
+  function arm(a) { return ARMS.find(function (r) { return r.arm === a; }); }
+  function col(a) { return v(GVAR[GROUPS.indexOf(arm(a).group)]); }
+  function lab(a) { return arm(a).label; }
+  function fmt(x, d) { d = d === undefined ? 3 : d; return (x < 0 ? "−" : "+") + Math.abs(x).toFixed(d); }
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function svg(host, h, label) {
+    host.innerHTML = "";
+    var w = Math.max(320, host.clientWidth);
+    var s = el("svg", {viewBox: "0 0 " + w + " " + h, width: "100%", role: "img", "aria-label": label}, host);
+    return {s: s, w: w};
+  }
+  var tip = document.getElementById("tip");
+  function hover(node, html) {
+    node.style.cursor = "default";
+    node.addEventListener("mousemove", function (e) {
+      tip.textContent = ""; html.split("\n").forEach(function (line, i) {
+        if (i) tip.appendChild(document.createElement("br")); tip.appendChild(document.createTextNode(line)); });
+      tip.style.display = "block";
+      var x = e.pageX + 14, y = e.pageY + 12;
+      if (x + tip.offsetWidth > window.scrollX + window.innerWidth - 8) x = e.pageX - tip.offsetWidth - 14;
+      tip.style.left = x + "px"; tip.style.top = y + "px";
+    });
+    node.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+  }
+  function scale(d0, d1, r0, r1) { return function (x) { return r0 + (x - d0) / (d1 - d0) * (r1 - r0); }; }
+  function ticks(lo, hi, n) {
+    var step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n))), err = (hi - lo) / n / step;
+    step *= err >= 5 ? 10 : err >= 2 ? 5 : err >= 1.5 ? 2 : 1;
+    var out = []; for (var t = Math.ceil(lo / step) * step; t <= hi + 1e-12; t += step) out.push(+t.toFixed(10));
+    return out;
+  }
+  function xAxis(s, x, y0, y1, lo, hi, n, f) {
+    ticks(lo, hi, n).forEach(function (t) {
+      el("line", {x1: x(t), x2: x(t), y1: y0, y2: y1, stroke: t === 0 ? v("--axis") : v("--grid")}, s);
+      el("text", {x: x(t), y: y1 + 14, "text-anchor": "middle"}, s, f ? f(t) : t);
+    });
+  }
+  function yAxis(s, y, x0, x1, lo, hi, n, f) {
+    ticks(lo, hi, n).forEach(function (t) {
+      el("line", {x1: x0, x2: x1, y1: y(t), y2: y(t), stroke: v("--grid")}, s);
+      el("text", {x: x0 - 6, y: y(t) + 4, "text-anchor": "end"}, s, f ? f(t) : t);
+    });
+  }
+
+  var e0 = GAPS.find(function (r) { return r.arm === "E0" && r.block === "all"; });
+  var cands = GAPS.filter(function (r) { return r.block === "all" && r.gap !== null; });
+  var best = cands.slice().sort(function (a, b) { return a.gap - b.gap; })[0];
+  var nBetter = cands.filter(function (r) { return r.verdict === "better"; }).length;
+  document.getElementById("title").textContent = nBetter ? nBetter + " of " + cands.length + " arms beat E0; " + lab(best.arm) +
+    " leads by " + Math.abs(best.gap).toFixed(3) + " logQ" : "No arm beats E0 yet";
+  document.getElementById("meta").textContent = "Validation split only, seeds " +
+    Array.from(new Set(SEEDS.map(function (r) { return r.seed; }))).join(", ") + ". Code " + M.code_commit.slice(0, 8) +
+    ". Comparisons: " + M.comparisons.join(", ") + ".";
+  var kp = document.getElementById("kpis");
+  [["E0 seed-averaged logQ", e0.seed_averaged_logQ.toFixed(4), "the reference MLP on 34 traits"],
+   ["Best arm", lab(best.arm), "gap " + fmt(best.gap) + ", " + best.verdict],
+   ["Arms better than E0", String(cands.filter(function (r) { return r.verdict === "better"; }).length) + " of " + cands.length, "protocol verdicts"],
+   ["Validation species", String(e0.species), "test scored once, at the end"]].forEach(function (k) {
+    var d = document.createElement("div"); d.className = "kpi";
+    ["l", "v", "d"].forEach(function (c, i) { var p = document.createElement("div"); p.className = c; p.textContent = k[i]; d.appendChild(p); });
+    kp.appendChild(d);
+  });
+  var lg = document.getElementById("legend");
+  function legend() {
+    GROUPS.forEach(function (g, i) {
+      if (!ARMS.some(function (a) { return a.group === g; })) return;
+      var s = document.createElement("span"), sw = document.createElement("span");
+      sw.className = "sw"; sw.style.background = v(GVAR[i]); s.appendChild(sw); s.appendChild(document.createTextNode(g)); lg.appendChild(s);
+    });
+  }
+  legend();
+  var swatches = [];
+  function armTableColours() {
+    swatches.forEach(function (p) { p.sw.style.background = col(p.arm); });
+  }
+
+  function forest() {
+    var block = document.getElementById("block").value;
+    var g = GAPS.filter(function (r) { return r.block === block && r.arm !== "E0"; });
+    var list = [], prev = null;
+    ARMS.forEach(function (a) {
+      var r = g.find(function (x) { return x.arm === a.arm; }); if (!r) return;
+      if (a.group !== prev) { list.push({head: a.group}); prev = a.group; } list.push({r: r});
+    });
+    var H = 30 + list.length * 28 + 30, c = svg(document.getElementById("forest"), H, "Gap to E0 per arm"), s = c.s;
+    var lo = Math.min.apply(null, g.map(function (r) { return Math.min(r.ci_low, r.per_seed_gap_mean); })) - 0.01;
+    var hi = Math.max.apply(null, g.map(function (r) { return Math.max(r.ci_high, r.per_seed_gap_mean); })) + 0.01;
+    var L = Math.min(190, c.w * 0.28), R = c.w - 120, x = scale(lo, hi, L, R), y1 = H - 30;
+    el("rect", {x: x(-0.025), y: 10, width: x(0.025) - x(-0.025), height: y1 - 10, fill: v("--band")}, s);
+    xAxis(s, x, 10, y1, lo, hi, 6, function (t) { return t === 0 ? "0" : fmt(t, 2); });
+    el("text", {x: L, y: H - 2}, s, "← better than E0");
+    el("text", {x: R, y: H - 2, "text-anchor": "end"}, s, "worse than E0 →");
+    list.forEach(function (it, i) {
+      var yy = 24 + i * 28;
+      if (it.head) { el("text", {x: 4, y: yy + 4, style: "font-weight:500;font-size:12px"}, s, it.head); return; }
+      var r = it.r, cc = col(r.arm), gr = el("g", {}, s);
+      el("text", {x: 16, y: yy + 4, style: "fill:" + v("--ink") + ";font-size:13px"}, gr, lab(r.arm));
+      el("line", {x1: x(r.ci_low), x2: x(r.ci_high), y1: yy, y2: yy, stroke: cc, "stroke-width": 2, "stroke-linecap": "round"}, gr);
+      el("circle", {cx: x(r.per_seed_gap_mean), cy: yy, r: 4, fill: v("--bg"), stroke: cc, "stroke-width": 1.5}, gr);
+      el("circle", {cx: x(r.gap), cy: yy, r: 5.5, fill: cc, stroke: v("--bg"), "stroke-width": 2}, gr);
+      el("text", {x: R + 12, y: yy + 4, style: "fill:" + v("--ink") + ";font-size:12px"}, gr, fmt(r.gap));
+      el("text", {x: R + 66, y: yy + 4, style: "font-size:12px"}, gr, r.verdict);
+      el("rect", {x: 0, y: yy - 13, width: c.w, height: 26, fill: "transparent"}, gr);
+      hover(gr, lab(r.arm) + " (" + r.comparison + ")\nseed-averaged logQ " + r.seed_averaged_logQ.toFixed(4) +
+        "\ngap " + fmt(r.gap, 4) + " [" + fmt(r.ci_low, 4) + ", " + fmt(r.ci_high, 4) + "], " + r.verdict +
+        "\nper-seed mean gap " + fmt(r.per_seed_gap_mean, 4) + "; seeds better " + r.seeds_better + "/" + r.seeds);
+    });
+    var pw = PAIR.filter(function (r) { return r.block === block; });
+    document.getElementById("pairwise").textContent = pw.length ? "Other pre-registered comparisons: " + pw.map(function (r) {
+      return lab(r.arm) + " vs " + lab(r.reference) + " " + fmt(r.gap, 4) + " [" + fmt(r.ci_low, 4) + ", " + fmt(r.ci_high, 4) + "], " + r.verdict;
+    }).join("; ") + "." : "";
+  }
+
+  function heat() {
+    var pp = PP.filter(function (r) { return r.block === "all"; });
+    var ref = {}; pp.filter(function (r) { return r.arm === "E0"; }).forEach(function (r) { ref[r.parameter] = r.value; });
+    var order = ARMS.map(function (a) { return a.arm; }).filter(function (a) { return a !== "E0" && pp.some(function (r) { return r.arm === a; }); });
+    var H = 28 + order.length * 28, c = svg(document.getElementById("heat"), H, "Per-parameter error versus E0"), s = c.s;
+    var L = 90, cw = (c.w - L) / PARAMS.length;
+    PARAMS.forEach(function (p, j) { el("text", {x: L + j * cw + cw / 2, y: 14, "text-anchor": "middle"}, s, p); });
+    var blue = v("--better"), red = v("--worse");
+    order.forEach(function (a, i) {
+      el("text", {x: 4, y: 28 + i * 28 + 18, style: "fill:" + v("--ink") + ";font-size:13px"}, s, lab(a));
+      PARAMS.forEach(function (p, j) {
+        var r = pp.find(function (x) { return x.arm === a && x.parameter === p; }), d = r.value - ref[p];
+        var g = el("g", {}, s), op = Math.min(Math.abs(d) / 0.1, 1) * 0.75 + 0.05;
+        el("rect", {x: L + j * cw + 1, y: 28 + i * 28 + 1, width: cw - 2, height: 26, rx: 2, fill: d < 0 ? blue : red, "fill-opacity": op}, g);
+        el("text", {x: L + j * cw + cw / 2, y: 28 + i * 28 + 18, "text-anchor": "middle", style: "fill:" + v("--ink")}, g, fmt(d));
+        hover(g, lab(a) + ", " + p + "\n" + r.value.toFixed(3) + " vs E0 " + ref[p].toFixed(3) + " (" + fmt(d) + ")");
+      });
+    });
+  }
+
+  function seeds() {
+    var order = ARMS.map(function (a) { return a.arm; }).filter(function (a) { return SEEDS.some(function (r) { return r.arm === a; }); });
+    var vals = SEEDS.map(function (r) { return r.logQ; }).concat(GAPS.map(function (r) { return r.seed_averaged_logQ; }));
+    var lo = Math.min.apply(null, vals) - 0.005, hi = Math.max.apply(null, vals) + 0.005;
+    var H = 20 + order.length * 26 + 24, c = svg(document.getElementById("seeds"), H, "Per-seed logQ per arm"), s = c.s;
+    var L = 100, x = scale(lo, hi, L, c.w - 20), y1 = H - 24;
+    var e0s = SEEDS.filter(function (r) { return r.arm === "E0"; }).map(function (r) { return r.logQ; });
+    el("rect", {x: x(Math.min.apply(null, e0s)), y: 6, width: x(Math.max.apply(null, e0s)) - x(Math.min.apply(null, e0s)), height: y1 - 6, fill: v("--band")}, s);
+    xAxis(s, x, 6, y1, lo, hi, 6, function (t) { return t.toFixed(2); });
+    order.forEach(function (a, i) {
+      var yy = 20 + i * 26, cc = col(a), ga = GAPS.find(function (r) { return r.arm === a && r.block === "all"; });
+      el("text", {x: 4, y: yy + 4, style: "fill:" + v("--ink") + ";font-size:13px"}, s, lab(a));
+      SEEDS.filter(function (r) { return r.arm === a; }).forEach(function (r) {
+        hover(el("circle", {cx: x(r.logQ), cy: yy, r: 4.5, fill: v("--bg"), stroke: cc, "stroke-width": 1.5}, s), lab(a) + ", seed " + r.seed + ": logQ " + r.logQ.toFixed(4));
+      });
+      var dx = x(ga.seed_averaged_logQ);
+      hover(el("path", {d: "M" + dx + " " + (yy - 6) + "l6 6l-6 6l-6-6z", fill: cc}, s), lab(a) + ": seed-averaged logQ " + ga.seed_averaged_logQ.toFixed(4));
+    });
+  }
+
+  var curveArms = ARMS.map(function (a) { return a.arm; }).filter(function (a) { return CUR.some(function (r) { return r.arm === a; }); });
+  var chosen = new Set(curveArms);
+  var ca = document.getElementById("curve-arms");
+  curveArms.forEach(function (a) {
+    var l = document.createElement("label"), i = document.createElement("input"), sw = document.createElement("span");
+    l.className = "chk"; i.type = "checkbox"; i.checked = chosen.has(a); sw.className = "sw"; sw.style.background = col(a);
+    swatches.push({sw: sw, arm: a});
+    i.addEventListener("change", function () { if (i.checked) chosen.add(a); else chosen.delete(a); curves(); });
+    l.appendChild(i); l.appendChild(sw); l.appendChild(document.createTextNode(lab(a))); ca.appendChild(l);
+  });
+  function bandOf(rs, key) {
+    var by = new Map();
+    rs.forEach(function (r) { var k = r.epoch; if (r[key] === null || r[key] === undefined) return; if (!by.has(k)) by.set(k, []); by.get(k).push(r[key]); });
+    return Array.from(by.keys()).sort(function (a, b) { return a - b; }).map(function (k) {
+      var a = by.get(k).slice().sort(function (p, q) { return p - q; }), m = a.length;
+      return {e: k, lo: a[0], hi: a[m - 1], med: m % 2 ? a[(m - 1) / 2] : (a[m / 2 - 1] + a[m / 2]) / 2};
+    });
+  }
+  // End-of-line labels, pushed at least 13 px apart and kept within [top, bottom].
+  function endLabels(s, ends, top, bottom) {
+    ends.sort(function (a, b) { return a.y - b.y; });
+    ends.forEach(function (p, i) { p.y = Math.max(p.y, top, i ? ends[i - 1].y + 13 : top); });
+    for (var i = ends.length - 1; i >= 0; i--) ends[i].y = Math.min(ends[i].y, i < ends.length - 1 ? ends[i + 1].y - 13 : bottom);
+    ends.forEach(function (p) { el("text", {x: p.x, y: p.y, style: "fill:" + v("--ink")}, s, p.t); });
+  }
+  function lines(s, series, x, y, w, labelFor) {
+    var dashes = ["", "6 4", "2 3", "8 3 2 3"], perGroup = {}, ends = [];
+    series.forEach(function (sr) {
+      var cc = col(sr.arm), gi = arm(sr.arm).group, k = perGroup[gi] = (perGroup[gi] === undefined ? 0 : perGroup[gi] + 1);
+      var area = "M" + sr.b.map(function (p) { return x(p.e) + " " + y(p.hi); }).join("L") + "L" +
+        sr.b.slice().reverse().map(function (p) { return x(p.e) + " " + y(p.lo); }).join("L") + "Z";
+      el("path", {d: area, fill: cc, "fill-opacity": 0.13}, s);
+      el("path", {d: "M" + sr.b.map(function (p) { return x(p.e) + " " + y(p.med); }).join("L"), fill: "none", stroke: cc,
+        "stroke-width": 1.6, "stroke-dasharray": dashes[k % 4], "stroke-linejoin": "round"}, s);
+      var last = sr.b[sr.b.length - 1];
+      ends.push({x: x(last.e) + 4, y: y(last.med) + 4, t: labelFor(sr.arm)});
+    });
+    endLabels(s, ends.filter(function (p) { return p.t; }), 14, 1e9);
+  }
+  function crosshair(s, x, y, x0, x1, y0, y1, series, f) {
+    var hl = el("line", {y1: y0, y2: y1, stroke: v("--axis"), visibility: "hidden"}, s);
+    var hit = el("rect", {x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: "transparent"}, s);
+    hit.addEventListener("mousemove", function (ev) {
+      var pt = s.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      var p = pt.matrixTransform(s.getScreenCTM().inverse()), ex = x.inv(p.x);
+      hl.setAttribute("x1", p.x); hl.setAttribute("x2", p.x); hl.setAttribute("visibility", "visible");
+      var linesTxt = series.map(function (sr) {
+        var q = sr.b.reduce(function (a, b) { return Math.abs(b.e - ex) < Math.abs(a.e - ex) ? b : a; });
+        return lab(sr.arm) + ": " + f(q.med) + "  (" + f(q.lo) + "–" + f(q.hi) + ")";
+      });
+      var q0 = series[0].b.reduce(function (a, b) { return Math.abs(b.e - ex) < Math.abs(a.e - ex) ? b : a; });
+      tip.textContent = ""; ["epoch " + q0.e].concat(linesTxt).forEach(function (line, i) {
+        if (i) tip.appendChild(document.createElement("br")); tip.appendChild(document.createTextNode(line)); });
+      tip.style.display = "block"; tip.style.left = (ev.pageX + 14) + "px"; tip.style.top = (ev.pageY + 12) + "px";
+      if (ev.pageX + 14 + tip.offsetWidth > window.scrollX + window.innerWidth - 8) tip.style.left = (ev.pageX - tip.offsetWidth - 14) + "px";
+    });
+    hit.addEventListener("mouseleave", function () { tip.style.display = "none"; hl.setAttribute("visibility", "hidden"); });
+  }
+  function scaleInv(d0, d1, r0, r1) { var f = scale(d0, d1, r0, r1); f.inv = scale(r0, r1, d0, d1); return f; }
+  function curves() {
+    var series = curveArms.filter(function (a) { return chosen.has(a); }).map(function (a) {
+      return {arm: a, b: bandOf(CUR.filter(function (r) { return r.arm === a; }), "val_logQ")}; });
+    var H = 320, c = svg(document.getElementById("curves"), H, "Validation logQ by epoch"), s = c.s;
+    var maxE = Math.max.apply(null, CUR.map(function (r) { return r.epoch; }));
+    var x = scaleInv(0, maxE, 50, c.w - 80), y = scale(0.74, 1.1, H - 26, 8);
+    yAxis(s, y, 50, c.w - 80, 0.75, 1.1, 6, function (t) { return t.toFixed(2); });
+    ticks(0, maxE, 6).forEach(function (t) { el("text", {x: x(t), y: H - 8, "text-anchor": "middle"}, s, t); });
+    var e0f = SEEDS.filter(function (r) { return r.arm === "E0"; }), e0m = e0f.reduce(function (a, r) { return a + r.logQ; }, 0) / e0f.length;
+    el("line", {x1: 50, x2: c.w - 80, y1: y(e0m), y2: y(e0m), stroke: v("--ink2"), "stroke-dasharray": "4 3"}, s);
+    if (!series.length) return;
+    var clip = el("clipPath", {id: "cclip"}, el("defs", {}, s)); el("rect", {x: 50, y: 8, width: c.w - 130, height: H - 34}, clip);
+    var gg = el("g", {"clip-path": "url(#cclip)"}, s);
+    lines(gg, series, x, y, c.w, function () { return ""; });
+    endLabels(s, series.map(function (sr) { var last = sr.b[sr.b.length - 1];
+      return {x: c.w - 76, y: y(last.med) + 4, t: lab(sr.arm)}; }), 14, H - 30);
+    crosshair(s, x, y, 50, c.w - 80, 8, H - 26, series, function (t) { return t.toFixed(3); });
+  }
+
+  var metrics = Array.from(new Set(ENC.map(function (r) { return r.phase + "|" + r.metric; }))).filter(function (k) {
+    return k !== "joint|encoder_trainable" && k !== "joint|unfreeze_epoch" && k !== "pretraining|loss"; });
+  var ms = document.getElementById("enc-metric");
+  metrics.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k.replace("|", ": ").replace(/_/g, " "); ms.appendChild(o); });
+  function encoder() {
+    var k = ms.value.split("|"), sub = ENC.filter(function (r) { return r.phase === k[0] && r.metric === k[1] && r.value !== null; });
+    var armsIn = ARMS.map(function (a) { return a.arm; }).filter(function (a) { return sub.some(function (r) { return r.arm === a; }); });
+    var series = armsIn.map(function (a) { return {arm: a, b: bandOf(sub.filter(function (r) { return r.arm === a; }), "value")}; });
+    var H = 280, c = svg(document.getElementById("encoder"), H, "Encoder diagnostic " + ms.value), s = c.s;
+    if (!series.length) return;
+    var all = sub.map(function (r) { return r.value; }), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.06 || 0.01;
+    var maxE = Math.max.apply(null, sub.map(function (r) { return r.epoch; }));
+    var x = scaleInv(0, maxE, 56, c.w - 80), y = scale(lo - pad, hi + pad, H - 26, 8);
+    yAxis(s, y, 56, c.w - 80, lo - pad, hi + pad, 5, function (t) { return +t.toPrecision(3); });
+    ticks(0, maxE, 6).forEach(function (t) { el("text", {x: x(t), y: H - 8, "text-anchor": "middle"}, s, t); });
+    if (k[0] === "joint") {
+      var un = ENC.filter(function (r) { return r.metric === "unfreeze_epoch"; });
+      if (un.length) { var ue = Math.min.apply(null, un.map(function (r) { return r.value; }));
+        el("line", {x1: x(ue), x2: x(ue), y1: 8, y2: H - 26, stroke: v("--ink2"), "stroke-dasharray": "2 3"}, s);
+        el("text", {x: x(ue) + 4, y: 18}, s, "encoder unfrozen (epoch " + ue + ")"); }
+    }
+    lines(s, series, x, y, c.w, lab);
+    crosshair(s, x, y, 56, c.w - 80, 8, H - 26, series, function (t) { return (+t.toPrecision(4)).toString(); });
+  }
+
+  var spArm = document.getElementById("sp-arm"), spParam = document.getElementById("sp-param"), spClass = document.getElementById("sp-class");
+  ARMS.filter(function (a) { return a.arm !== "E0"; }).forEach(function (a) {
+    var o = document.createElement("option"); o.value = a.arm; o.textContent = a.label; if (a.arm === best.arm) o.selected = true; spArm.appendChild(o); });
+  [["mean", "mean of eligible parameters"]].concat(PARAMS.map(function (p) { return [p, p]; })).forEach(function (p) {
+    var o = document.createElement("option"); o.value = p[0]; o.textContent = p[1]; spParam.appendChild(o); });
+  var classes = {}; SP.forEach(function (r) { classes[r["class"]] = (classes[r["class"]] || 0) + 1; });
+  [["all", "all classes"]].concat(Object.keys(classes).sort(function (a, b) { return classes[b] - classes[a]; }).map(function (c) {
+    return [c, c + " (" + classes[c] + ")"]; })).forEach(function (c) {
+    var o = document.createElement("option"); o.value = c[0]; o.textContent = c[1]; spClass.appendChild(o); });
+  var spInfo = {}; SP.forEach(function (r) { spInfo[r.species] = r; });
+  function speciesErr(a, p) {
+    var m = new Map();
+    ERR.forEach(function (r) { if (r.arm !== a || (p !== "mean" && r.parameter !== p)) return;
+      if (!m.has(r.species)) m.set(r.species, []); m.get(r.species).push(r.abs_error); });
+    var out = new Map(); m.forEach(function (vals, k) { out.set(k, vals.reduce(function (s, x) { return s + x; }, 0) / vals.length); });
+    return out;
+  }
+  function species() {
+    var a = spArm.value, p = spParam.value, cl = spClass.value, ea = speciesErr(a, p), e0e = speciesErr("E0", p);
+    var pts = []; ea.forEach(function (val, k) { if (!e0e.has(k)) return; if (cl !== "all" && spInfo[k]["class"] !== cl) return;
+      pts.push({sp: k, a: val, e: e0e.get(k)}); });
+    var H = 380, c = svg(document.getElementById("species"), H, "Per-species error, " + lab(a) + " versus E0"), s = c.s;
+    var top = Math.max.apply(null, pts.map(function (q) { return Math.max(q.a, q.e); }).concat([0.1])) * 1.05;
+    var side = Math.min(c.w - 60, H - 40), x = scale(0, top, 50, 50 + side), y = scale(0, top, H - 26, H - 26 - side);
+    xAxis(s, x, H - 26 - side, H - 26, 0, top, 5, function (t) { return t.toFixed(1); });
+    yAxis(s, y, 50, 50 + side, 0, top, 5, function (t) { return t.toFixed(1); });
+    el("line", {x1: x(0), y1: y(0), x2: x(top), y2: y(top), stroke: v("--axis")}, s);
+    el("text", {x: 50 + side, y: H - 26 - side - 4 + 14, "text-anchor": "end"}, s, "diagonal: equal error");
+    var cc = col(a);
+    pts.forEach(function (q) {
+      var info = spInfo[q.sp];
+      hover(el("circle", {cx: x(q.e), cy: y(q.a), r: 3.5, fill: cc, "fill-opacity": 0.55}, s),
+        q.sp.replace(/_/g, " ") + " (" + info["class"] + ", " + info.phylum + ")\nE0 " + q.e.toFixed(3) + ", " + lab(a) + " " + q.a.toFixed(3) + " (" + fmt(q.a - q.e) + ")");
+    });
+    el("text", {x: x(top / 2), y: H - 2, "text-anchor": "middle"}, s, "E0 error");
+    el("text", {x: 12, y: y(top / 2), transform: "rotate(-90 12 " + y(top / 2) + ")", "text-anchor": "middle"}, s, lab(a) + " error");
+    var lower = pts.filter(function (q) { return q.a < q.e; }).length, md = pts.map(function (q) { return q.a - q.e; }).reduce(function (s2, d) { return s2 + d; }, 0) / (pts.length || 1);
+    document.getElementById("sp-summary").textContent = pts.length + " species; " + lab(a) + " lower on " + Math.round(100 * lower / (pts.length || 1)) + " %; mean difference " + fmt(md);
+    var t = document.getElementById("sp-table"); t.textContent = "";
+    var hr = t.insertRow(); ["Largest changes", "Class", "E0", lab(a), "Difference"].forEach(function (h, i) {
+      var th = document.createElement("th"); th.textContent = h; if (i > 1) th.className = "num"; hr.appendChild(th); });
+    pts.slice().sort(function (q, r) { return Math.abs(r.a - r.e) - Math.abs(q.a - q.e); }).slice(0, 8).forEach(function (q) {
+      var tr = t.insertRow(); [q.sp.replace(/_/g, " "), spInfo[q.sp]["class"], q.e.toFixed(3), q.a.toFixed(3), fmt(q.a - q.e)].forEach(function (val, i) {
+        var td = tr.insertCell(); td.textContent = val; if (i > 1) td.className = "num"; }); });
+  }
+
+  function members(a) { return a.mode === "average" ? a.run_pattern.replace(/^average of /, "").split(", ") : []; }
+  function wiring(a) {
+    if (a.mode === "tfm") return {n: ["In", "I", "O"], e: ["InI", "IO"], fm: a};
+    if (a.mode === "average") {
+      var ms = members(a).map(arm), w = {n: ["In", "A", "O"], e: ["AO"]};
+      ms.forEach(function (m) {
+        if (!m) return;
+        if (m.mode === "tfm") { w.n.push("I"); w.e.push("InI", "IA"); w.fm = m; }
+        else { w.n.push("M"); w.e.push("Raw", "MA"); w.mlp = m; }
+      });
+      return w;
+    }
+    if (a.group === "Stacking") {
+      // Foundation-model predictions (out-of-fold for training species) join the traits as MLP inputs.
+      var base = arm(a.arm.replace(/^ST-/, "TFM-")) || {label: "Foundation model", encoder: a.encoder, pretraining: a.pretraining};
+      var fm = {label: base.label, encoder: base.encoder, pretraining: base.pretraining, training: "5-fold out-of-fold predictions"};
+      var ws = {n: ["In", "I", "M", "O"], e: ["InI", "IM", "MO"], fm: fm, mlp: a};
+      if (/traits/.test(a.inputs)) ws.e.push("Raw");  // ST-tabicl-only: predictions alone, no traits -> MLP edge
+      return ws;
+    }
+    if (a.encoder === "none") return {n: ["In", "M", "O"], e: ["Raw", "MO"], mlp: a};
+    var zOnly = /^64 z only/.test(a.inputs), w2 = {n: ["In", "T", "M", "O"], e: ["InT", "Z", "MO"], mlp: a, enc: a};
+    if (!zOnly) w2.e.push("Raw");
+    return w2;
+  }
+  var archArm = (ARMS.find(function (a) { return a.mode === "joint" && /^64 z only/.test(a.inputs) && a.pretraining !== "none"; }) || ARMS[0]).arm;
+  var archBtns = document.getElementById("arch-btns");
+  ARMS.forEach(function (a) {
+    var b = document.createElement("button"), sw = document.createElement("span");
+    sw.className = "sw"; sw.style.background = col(a.arm); swatches.push({sw: sw, arm: a.arm});
+    b.appendChild(sw); b.appendChild(document.createTextNode(a.label)); b.dataset.arm = a.arm;
+    b.addEventListener("click", function () { archArm = a.arm; arch(); });
+    archBtns.appendChild(b);
+  });
+  function unfreezeEpoch(a) {
+    var r = ENC.find(function (x) { return x.arm === a && x.metric === "unfreeze_epoch"; });
+    return r ? r.value : null;
+  }
+  function setText(id, t) { document.getElementById(id).textContent = t; }
+  function arch() {
+    var a = arm(archArm), w = wiring(a);
+    Array.prototype.forEach.call(archBtns.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.arm === archArm)); });
+    ["In", "T", "I", "M", "A", "O"].forEach(function (n) { document.getElementById("a-n-" + n).classList.toggle("off", w.n.indexOf(n) < 0); });
+    ["InT", "Raw", "InI", "Z", "MO", "MA", "IA", "IM", "IO", "AO"].forEach(function (e) { document.getElementById("a-e-" + e).classList.toggle("off", w.e.indexOf(e) < 0); });
+    if (w.enc) {
+      var ue = unfreezeEpoch(a.arm);
+      setText("a-t-state", (a.pretraining === "none" ? "random weights" : "pretrained") + (a.mode === "joint" ? ", unfrozen at epoch " + (ue === null ? "?" : ue) : ", frozen"));
+    } else setText("a-t-state", "not used");
+    setText("a-m-in", w.mlp ? "inputs: " + w.mlp.inputs : "not used");
+    setText("a-i-title", w.fm ? w.fm.label : "Foundation model or baseline");
+    setText("a-i-pre", w.fm ? "pretraining: " + w.fm.pretraining.replace(/ \(package checkpoint\)$/, "") : "");
+    setText("a-i-enc", w.fm ? w.fm.encoder : "not used");
+    var tr = w.fm ? w.fm.training : "";
+    setText("a-i-train", tr.length > 36 ? tr.slice(0, 34).replace(/[ ,]+$/, "") + "…" : tr);
+    var g = GAPS.find(function (r) { return r.arm === a.arm && r.block === "all"; }), out = document.getElementById("arch-out");
+    out.textContent = "";
+    var b = document.createElement("b"); b.textContent = a.label + " (" + a.group + "). "; out.appendChild(b);
+    var score = a.arm === "E0" ? "Reference: seed-averaged logQ " + g.seed_averaged_logQ.toFixed(4) + "." :
+      g ? "Gap to E0 " + fmt(g.gap) + " [" + fmt(g.ci_low) + ", " + fmt(g.ci_high) + "], " + g.verdict + "." : "";
+    out.appendChild(document.createTextNode("Inputs: " + a.inputs + ". Encoder: " + a.encoder + ". Pretraining: " + a.pretraining +
+      ". Training: " + a.training + ". " + score));
+    var pw = PAIR.filter(function (r) { return r.arm === a.arm && r.block === "all"; });
+    if (pw.length) out.appendChild(document.createTextNode(" " + pw.map(function (r) {
+      return "Against " + lab(r.reference) + ": " + fmt(r.gap) + " [" + fmt(r.ci_low) + ", " + fmt(r.ci_high) + "], " + r.verdict + "."; }).join(" ")));
+  }
+  arch();
+
+  var BD = rows("breakdown"), bdFacet = document.getElementById("bd-facet"), bdArm = document.getElementById("bd-arm");
+  var single = cands.filter(function (r) { return arm(r.arm).mode !== "average"; }).sort(function (a, b) { return a.gap - b.gap; })[0] || best;
+  Object.keys(M.breakdown.facets).forEach(function (f) {
+    var o = document.createElement("option"); o.value = f; o.textContent = M.breakdown.facets[f]; bdFacet.appendChild(o); });
+  ARMS.filter(function (a) { return a.arm !== "E0" && BD.some(function (r) { return r.arm === a.arm; }); }).forEach(function (a) {
+    var o = document.createElement("option"); o.value = a.arm; o.textContent = a.label; if (a.arm === single.arm) o.selected = true; bdArm.appendChild(o); });
+  document.getElementById("bd-sub").textContent += " Distance: mean distance to the " + M.breakdown.neighbours +
+    " nearest training species over " + M.breakdown.distance_inputs.join(", ") + " (log, standardized), in quartiles.";
+  function breakdownChart() {
+    var f = bdFacet.value, a = bdArm.value, rs = BD.filter(function (r) { return r.facet === f && r.arm === a; });
+    var H = 24 + rs.length * 30 + 34, c = svg(document.getElementById("breakdown"), H, "Error by " + M.breakdown.facets[f] + ", " + lab(a) + " versus E0"), s = c.s;
+    if (!rs.length) return;
+    var lo = Math.min(0, Math.min.apply(null, rs.map(function (r) { return r.ci_low; }))) - 0.02;
+    var hi = Math.max(0, Math.max.apply(null, rs.map(function (r) { return r.ci_high; }))) + 0.02;
+    var L = Math.min(240, c.w * 0.34), R = c.w - 140, x = scale(lo, hi, L, R), y1 = H - 30, cc = col(a);
+    xAxis(s, x, 8, y1, lo, hi, 6, function (t) { return t === 0 ? "0" : fmt(t, 2); });
+    el("text", {x: L, y: H - 2}, s, "← " + lab(a) + " better");
+    el("text", {x: R, y: H - 2, "text-anchor": "end"}, s, "E0 better →");
+    el("text", {x: R + 12, y: 14, style: "font-size:11px"}, s, "E0 → " + lab(a));
+    rs.forEach(function (r, i) {
+      var yy = 30 + i * 30, gr = el("g", {}, s);
+      el("text", {x: 4, y: yy + 4, style: "fill:" + v("--ink") + ";font-size:13px"}, gr, r.level + " (n=" + r.species + ")");
+      el("line", {x1: x(r.ci_low), x2: x(r.ci_high), y1: yy, y2: yy, stroke: cc, "stroke-width": 2, "stroke-linecap": "round"}, gr);
+      el("circle", {cx: x(r.gap), cy: yy, r: 5.5, fill: cc, stroke: v("--bg"), "stroke-width": 2}, gr);
+      el("text", {x: R + 12, y: yy + 4, style: "fill:" + v("--ink") + ";font-size:12px"}, gr, r.reference_score.toFixed(2) + " → " + r.score.toFixed(2));
+      el("rect", {x: 0, y: yy - 14, width: c.w, height: 28, fill: "transparent"}, gr);
+      hover(gr, r.level + ", " + r.species + " species, " + r.parameters + " parameters\nE0 " + r.reference_score.toFixed(3) + ", " + lab(a) + " " +
+        r.score.toFixed(3) + "\ndifference " + fmt(r.gap) + " [" + fmt(r.ci_low) + ", " + fmt(r.ci_high) + "]");
+    });
+    var t = document.getElementById("bd-table"); t.textContent = "";
+    var hr = t.insertRow(); [M.breakdown.facets[f], "Species", "E0", lab(a), "Difference", "95 % interval"].forEach(function (h, i) {
+      var th = document.createElement("th"); th.textContent = h; if (i) th.className = "num"; hr.appendChild(th); });
+    rs.forEach(function (r) {
+      var tr = t.insertRow(); [r.level, r.species, r.reference_score.toFixed(3), r.score.toFixed(3), fmt(r.gap), "[" + fmt(r.ci_low) + ", " + fmt(r.ci_high) + "]"].forEach(function (val, i) {
+        var td = tr.insertCell(); td.textContent = val; if (i) td.className = "num"; }); });
+  }
+
+  function armTable() {
+    var t = document.getElementById("armtable"), hr = t.insertRow();
+    ["Arm", "Group", "MLP inputs", "Encoder", "Pretraining data", "Training", "Seeds"].forEach(function (h) {
+      var th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
+    ARMS.forEach(function (a) {
+      var tr = t.insertRow();
+      var c0 = tr.insertCell(), sw = document.createElement("span"); sw.className = "sw"; sw.style.background = col(a.arm); sw.style.marginRight = "6px";
+      swatches.push({sw: sw, arm: a.arm});
+      c0.appendChild(sw); c0.appendChild(document.createTextNode(a.label));
+      [a.group, a.inputs, a.encoder, a.pretraining, a.training, a.seeds].forEach(function (val) { tr.insertCell().textContent = val; });
+    });
+  }
+  function counts() {
+    var splits = ["train", "val", "test"], H = 40 + PARAMS.length * 24 + 26, c = svg(document.getElementById("counts"), H, "Species with an eligible parameter per split"), s = c.s;
+    var L = 70, x = scale(0, 1, L, c.w - 60);
+    var tot = {}; CNT.filter(function (r) { return r.parameter === "species"; }).forEach(function (r) { tot[r.split] = r.count; });
+    el("text", {x: 0, y: 14, style: "fill:" + v("--ink") + ";font-size:13px"}, s, "Species with an estimated parameter: train " + tot.train + ", validation " + tot.val + ", test " + tot.test);
+    xAxis(s, x, 26, H - 26, 0, 1, 5, function (t) { return Math.round(t * 100) + " %"; });
+    var shades = {train: v("--g0"), val: v("--axis"), test: v("--grid")};
+    PARAMS.forEach(function (p, i) {
+      var yy = 40 + i * 24;
+      el("text", {x: 4, y: yy + 4, style: "fill:" + v("--ink")}, s, p);
+      splits.forEach(function (sp, k) {
+        var r = CNT.find(function (q) { return q.split === sp && q.parameter === p; });
+        hover(el("circle", {cx: x(r.count / tot[sp]), cy: yy + (k - 1) * 5, r: 4, fill: shades[sp], stroke: v("--ink2"), "stroke-width": 0.5}, s),
+          p + ", " + sp + ": " + r.count + " of " + tot[sp] + " species");
+      });
+    });
+    el("text", {x: c.w - 4, y: 14, "text-anchor": "end"}, s, "dots: train (dark), validation, test (light)");
+  }
+
+  function all() { forest(); heat(); seeds(); curves(); encoder(); species(); breakdownChart(); }
+  document.getElementById("block").addEventListener("change", forest);
+  ms.addEventListener("change", encoder);
+  [spArm, spParam, spClass].forEach(function (e) { e.addEventListener("change", species); });
+  [bdFacet, bdArm].forEach(function (e) { e.addEventListener("change", breakdownChart); });
+  armTable(); counts(); all();
+  var lastW = window.innerWidth;
+  window.addEventListener("resize", function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; all(); counts(); } });
+  function retheme() { css = getComputedStyle(document.documentElement); lg.textContent = ""; legend(); armTableColours(); all(); counts(); }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", retheme);
+  new MutationObserver(retheme).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+})();
+</script>
+</body>
+</html>

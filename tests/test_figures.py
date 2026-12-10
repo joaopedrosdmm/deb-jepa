@@ -293,7 +293,7 @@ eval(src + html.slice(html.indexOf("var zOnly"), html.indexOf("return w2;") + 10
 const ids = new Set([...html.matchAll(/id="a-([ne])-(\w+)"/g)].map(m => m[1] + m[2]));
 console.log(JSON.stringify(ARMS.map(a => {
   const w = wiring(a);
-  return {arm: a.arm, group: a.group, mode: a.mode, n: w.n, e: w.e, fm: w.fm ? w.fm.label : null,
+  return {arm: a.arm, group: a.group, mode: a.mode, inputs: a.inputs, n: w.n, e: w.e, fm: w.fm ? w.fm.label : null,
           missing: w.n.map(x => "n" + x).concat(w.e.map(x => "e" + x)).filter(x => !ids.has(x))};
 })));
 """
@@ -319,7 +319,8 @@ class DashboardWiringTests(unittest.TestCase):
                 into_out = {"MO", "IO", "AO"} & set(w["e"])
                 self.assertEqual(len(into_out), 1, "exactly one path into the output")
                 if w["group"] == "Stacking":
-                    self.assertTrue({"InI", "IM", "Raw", "MO"} <= set(w["e"]))
+                    self.assertTrue({"InI", "IM", "MO"} <= set(w["e"]))
+                    self.assertEqual("Raw" in w["e"], "traits" in w["inputs"], "traits -> MLP edge iff traits are inputs")
                     self.assertNotIn("T", w["n"])
                     self.assertIsNotNone(w["fm"])
                 if w["mode"] == "tfm":

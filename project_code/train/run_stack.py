@@ -6,6 +6,8 @@ species, one column ``st_<j>`` per DEB output in the standardized log scale of E
 runner checks that file against the dataset (same data files, same species, same seed),
 adds the columns as standardized inputs of a derived dataset (``run_e1.write_derived_dataset``)
 and trains DEBNetHC on it with the E0 configuration on CPU through ``run_full``.
+With ``--inputs predictions`` (ST-tabicl-only) the raw input columns are removed, as in E1-z,
+and the MLP sees the foundation model's predictions alone.
 
 ``oof`` predicts test species only from a final-test export (runs under ``results/ST-final/``).
 Without them the test columns hold a placeholder (0, the mean of the standardized output
@@ -34,9 +36,12 @@ import torch
 from . import run_baseline as readiness
 from . import run_full
 from .run_e1 import write_derived_dataset
+from .run_e1z import write_z_only_dataset
 
 ROOT = readiness.ROOT
-SOURCES = ("project_code/train/run_stack.py", "project_code/train/run_e1.py", "project_code/tfm/oof.py")
+SOURCES = ("project_code/train/run_stack.py", "project_code/train/run_e1.py", "project_code/train/run_e1z.py",
+           "project_code/tfm/oof.py")
+INPUTS = ("traits+predictions", "predictions")
 PLACEHOLDER_FILE = "placeholder-splits.json"
 PREFIX = "st_"
 TRAINVAL_TOLERANCE = 1e-5  # standardized output units
@@ -91,7 +96,10 @@ def check_same_trainval(features, trainval_dir, seed, manifest, model):
     return float(diff)
 
 
-def run(config, oof_dir, seed, output, epochs=None, verbose=False, model="tabicl", trainval_oof=None):
+def run(config, oof_dir, seed, output, epochs=None, verbose=False, model="tabicl", trainval_oof=None,
+        inputs="traits+predictions"):
+    if inputs not in INPUTS:
+        raise ValueError(f"inputs must be one of {INPUTS}")
     if epochs is not None and epochs < 1:
         raise ValueError("epochs must be positive")
     try:
@@ -99,14 +107,14 @@ def run(config, oof_dir, seed, output, epochs=None, verbose=False, model="tabicl
     except FileExistsError:
         raise ValueError("output directory already exists; choose a fresh run directory") from None
     try:
-        return _run(config, Path(oof_dir).resolve(), seed, output, epochs, verbose, model, trainval_oof)
+        return _run(config, Path(oof_dir).resolve(), seed, output, epochs, verbose, model, trainval_oof, inputs)
     except BaseException:
         if not any(output.iterdir()):
             output.rmdir()
         raise
 
 
-def _run(config, oof_dir, seed, output, epochs, verbose, model, trainval_oof):
+def _run(config, oof_dir, seed, output, epochs, verbose, model, trainval_oof, inputs):
     start = time.monotonic()
     launched = provenance()
     downstream = copy.deepcopy(config)
@@ -126,7 +134,12 @@ def _run(config, oof_dir, seed, output, epochs, verbose, model, trainval_oof):
         test = pd.DataFrame(0.0, index=manifest["species_ids"]["test"], columns=features.columns)
         features = pd.concat([features, test])
     derived = output / "init_net"
-    write_derived_dataset(dataset, derived, features)
+    removed = []
+    if inputs == "predictions":
+        removed = list(types["input"]["all"])
+        write_z_only_dataset(dataset, derived, features, removed)
+    else:
+        write_derived_dataset(dataset, derived, features)
     if placeholders:
         run_full.write_json(derived / PLACEHOLDER_FILE,
                             {"test": "stacking features not computed (no final-test export); placeholder 0"})
@@ -134,13 +147,13 @@ def _run(config, oof_dir, seed, output, epochs, verbose, model, trainval_oof):
     stack = {"mode": "stack", "seed": seed, "test_scored": False, "feature_source": str(oof_dir),
              "feature_model": oof_report["model"], "feature_columns": oof_report["columns"],
              "feature_report_sha256": readiness.sha256(oof_dir / "report.json"),
-             "feature_file_sha256": readiness.sha256(oof_dir / "oof.csv"),
+             "feature_file_sha256": readiness.sha256(oof_dir / "oof.csv"), "inputs": inputs, "removed_inputs": removed,
              "placeholder_splits": placeholders, "trainval_check": trainval_check, "dataset_directory": str(dataset),
              "duration_seconds": time.monotonic() - start, **launched, "config": config,
              "environment": run_full.environment(torch.device("cpu"))}
     run_full.write_json(output / "stack.json", stack)
     print(json.dumps({"mode": "stack", "seed": seed, "feature_source": str(oof_dir),
-                      "feature_columns": len(features.columns)}), flush=True)
+                      "inputs": inputs, "feature_columns": len(features.columns)}), flush=True)
 
     downstream["dataset"] = str(derived)
     report = run_full.run(downstream, torch.device("cpu"), seed, output / "downstream", epochs, verbose)
@@ -154,6 +167,8 @@ def main():
     parser.add_argument("--model", default="tabicl", help="foundation model the features must come from")
     parser.add_argument("--trainval-oof", type=Path,
                         help="validated train/val feature run; required when --oof also predicts test")
+    parser.add_argument("--inputs", choices=INPUTS, default="traits+predictions",
+                        help="MLP inputs: the raw traits plus the predictions (ST-tabicl), or the predictions alone")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--epochs", type=int, help="override downstream max_epochs, e.g. for a smoke run")
@@ -168,7 +183,7 @@ def main():
     torch.set_num_threads(args.threads)
     config = json.loads(args.config.read_text())
     call = lambda: run(config, args.oof, args.seed, args.output.resolve(), args.epochs, args.verbose,
-                       args.model, args.trainval_oof)
+                       args.model, args.trainval_oof, args.inputs)
     if args.timeout_hours is None:
         call()
     else:

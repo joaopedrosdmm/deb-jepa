@@ -574,6 +574,21 @@ training features correlate 0.54–0.97 with the targets across the ten outputs;
 `run_stack --epochs 2` finished in 12 s, and `compare_arms` rebuilt its
 validation logQ exactly (1.0306819420402549) and refused its test split.
 
+`ST-tabicl-only` (pre-registered in
+[evaluation-protocol.md](evaluation-protocol.md)) reuses the same features with
+`--inputs predictions`: the derived dataset drops the 34 raw input columns, as
+E1-z does (`run_e1z.write_z_only_dataset`), so DEBNetHC has 10 inputs, and
+`stack.json` records `inputs` and `removed_inputs`. The default,
+`--inputs traits+predictions`, is `ST-tabicl` unchanged.
+
+```bash
+conda run -n deb-jepa python -m project_code.train.run_stack --oof results/ST/tabicl-oof/seed-42 --inputs predictions --seed 42 --output results/ST/tabicl-only/seed-42 --timeout-hours 3
+```
+
+Test: with `--inputs predictions` the derived dataset's inputs are exactly the
+ten `st_*` columns, aligned by species, with the outputs unchanged and test
+inputs at the placeholder; an unknown `--inputs` value is refused.
+
 ### Figures
 
 `python -m project_code.report --output results/figures/<date>` rebuilds a data

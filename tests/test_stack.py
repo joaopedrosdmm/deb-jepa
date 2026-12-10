@@ -163,6 +163,7 @@ class StackRunTests(unittest.TestCase):
         self.assertEqual(json.loads((derived / "placeholder-splits.json").read_text()).keys(), {"test"})
         stack = json.loads((output / "stack.json").read_text())
         self.assertEqual((stack["placeholder_splits"], stack["seed"], stack["test_scored"]), (["test"], 7, False))
+        self.assertEqual((stack["inputs"], stack["removed_inputs"]), ("traits+predictions", []))
 
         # The scorer refuses the placeholder test inputs, even in final-test mode.
         run_dir = self.root / "fake-run"
@@ -170,6 +171,33 @@ class StackRunTests(unittest.TestCase):
         (run_dir / "report.json").write_text(json.dumps({"mode": "full", "dataset_directory": str(derived)}))
         with self.assertRaisesRegex(ValueError, "placeholder"):
             compare_arms.run_predictions(run_dir, "test", final_test=True)
+
+    def test_predictions_only_removes_the_raw_inputs(self):
+        output, calls = self.run_stack("stack-only-seed-7", self.root / "oof-seed-7", inputs="predictions")
+        derived = output / "init_net"
+        self.assertEqual(Path(calls[0][0]["dataset"]), derived)
+        columns = [f"st_{j}" for j in range(10)]
+        types = readiness.load_col_types("init_net", datasets_folder=output)
+        self.assertEqual(types["input"]["all"], columns)
+        self.assertEqual(types["input"]["scale"], columns)
+        _, raw, _, _, _ = readiness.prepare(readiness.ROOT / CONFIG["dataset"], 1)
+        _, tensors, _, _, manifest = readiness.prepare(derived, 1)
+        frame = pd.read_csv(self.root / "oof-seed-7/oof.csv", index_col="species")
+        for split in ("train", "val"):
+            want = frame.loc[manifest["species_ids"][split], columns].to_numpy()
+            np.testing.assert_allclose(tensors[split]["input"].double().numpy(), want, rtol=1e-6, atol=1e-6)
+            torch.testing.assert_close(tensors[split]["output"], raw[split]["output"], equal_nan=True)
+        self.assertTrue(torch.all(tensors["test"]["input"] == 0))
+        stack = json.loads((output / "stack.json").read_text())
+        raw_types = readiness.load_col_types(Path(CONFIG["dataset"]).name,
+                                             datasets_folder=readiness.ROOT / Path(CONFIG["dataset"]).parent)
+        self.assertEqual((stack["inputs"], stack["removed_inputs"]), ("predictions", raw_types["input"]["all"]))
+        self.assertEqual(len(stack["removed_inputs"]), 34)
+
+    def test_refuses_unknown_inputs(self):
+        with self.assertRaisesRegex(ValueError, "inputs must be one of"):
+            self.run_stack("stack-bad-inputs", self.root / "oof-seed-7", inputs="traits")
+        self.assertFalse((self.root / "stack-bad-inputs").exists())
 
     def test_refuses_features_from_another_seed_or_dataset(self):
         with self.assertRaisesRegex(ValueError, "seed 7"):

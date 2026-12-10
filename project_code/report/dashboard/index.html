@@ -529,7 +529,9 @@ code{font-size:12px}
       // Foundation-model predictions (out-of-fold for training species) join the traits as MLP inputs.
       var base = arm(a.arm.replace(/^ST-/, "TFM-")) || {label: "Foundation model", encoder: a.encoder, pretraining: a.pretraining};
       var fm = {label: base.label, encoder: base.encoder, pretraining: base.pretraining, training: "5-fold out-of-fold predictions"};
-      return {n: ["In", "I", "M", "O"], e: ["InI", "IM", "Raw", "MO"], fm: fm, mlp: a};
+      var ws = {n: ["In", "I", "M", "O"], e: ["InI", "IM", "MO"], fm: fm, mlp: a};
+      if (/traits/.test(a.inputs)) ws.e.push("Raw");  // ST-tabicl-only: predictions alone, no traits -> MLP edge
+      return ws;
     }
     if (a.encoder === "none") return {n: ["In", "M", "O"], e: ["Raw", "MO"], mlp: a};
     var zOnly = /^64 z only/.test(a.inputs), w2 = {n: ["In", "T", "M", "O"], e: ["InT", "Z", "MO"], mlp: a, enc: a};

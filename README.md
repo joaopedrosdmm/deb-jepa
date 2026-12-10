@@ -39,8 +39,10 @@ The repository also includes the DEBtool implementation of the algorithms and co
 ## Repository Structure
 
 ```text
-DEB_ML_Init/
+deb-jepa/
+├─ configs/
 ├─ data/
+├─ docs/
 ├─ notebooks/
 ├─ project_code/
 │  ├─ algorithms/
@@ -48,18 +50,23 @@ DEB_ML_Init/
 │  ├─ debtool_port/
 │  ├─ evaluate/
 │  ├─ inference/
-│  ├─ calibration/
+│  ├─ jepa/
 │  ├─ plotters/
+│  ├─ report/
+│  ├─ tfm/
 │  ├─ train/
 │  └─ utils/
 ├─ results/
+├─ tests/
 ├─ filepaths.csv
 └─ requirements.txt
 ```
 
 | Path | Contents |
 | --- | --- |
+| `configs/` | JSON settings for the training runs and the comparison arms |
 | `data/` | the raw data derived from AmP and processed datasets. See README file inside. |
+| `docs/` | fork documentation: training readiness, experiment designs and the evaluation protocol |
 | `notebooks/` | Jupyter notebooks to build datasets, train/evaluate models, and reproduce results from the paper |
 | `project_code/` | Python and MATLAB code for data processing, model training and inference, feasibility checks, and calibration hand‑off |
 | `project_code/algorithms/` | Implements the neural network, the taxonomy 1‑NN, and the bijection method |
@@ -67,11 +74,14 @@ DEB_ML_Init/
 | `project_code/debtool_port/` | Implementation in MATLAB of the ML initialization methods for DEBtool integration |
 | `project_code/evaluate/` | metrics and model evaluation scripts for feasibility and initialization performance |
 | `project_code/inference/` | scripts to run inference on trained models |
-| `project_code/calibration/` | MATLAB/DEBtool glue + Python helpers to launch calibrations |
+| `project_code/jepa/` | T-JEPA self-supervised encoder (experiment E1) and the encoder trained jointly with DEBNetHC (J1) |
 | `project_code/plotters/` | plotting utilities for results visualization |
+| `project_code/report/` | figures and dashboard built from committed validation results |
+| `project_code/tfm/` | tabular foundation-model baselines and stacking predictions, run in the separate `deb-tfm` environment |
 | `project_code/train/` | scripts to train and tune hyperparameters of the ML models |
 | `project_code/utils/` | general utility functions |
 | `results/` | saved models, metrics, and plots from experiment runs |
+| `tests/` | tests for the fork's runners, models, comparisons and figures |
 | `filepaths.csv` | central config of local paths (edit to reflect your setup) |
 | `requirements.txt` | Python dependency list |
 

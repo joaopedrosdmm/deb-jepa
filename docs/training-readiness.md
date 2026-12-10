@@ -511,7 +511,7 @@ Design pre-registered in [evaluation-protocol.md](evaluation-protocol.md)
    against the dataset and its own report (same data-file hashes, same species,
    same seed, same model, `oof.csv` hash recorded when it was written), adds
    the ten columns as standardized inputs of a derived dataset (ignored
-   `init_net/`, reproducible from `oof.csv`) and trains DEBNetHC with the E0
+   `init_net/`, rebuilt only by rerunning `run_stack`, which retrains) and trains DEBNetHC with the E0
    configuration through `run_full`, into `results/ST/tabicl/seed-<n>`.
 
 ```bash

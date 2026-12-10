@@ -11,7 +11,8 @@ and trains DEBNetHC on it with the E0 configuration on CPU through ``run_full``.
 Without them the test columns hold a placeholder (0, the mean of the standardized output
 scale) so the dataset loads; ``placeholder-splits.json`` in the derived dataset marks this and
 the scorer refuses to score the test split of such a run. A final-test feature run must also
-name the validated train/val feature run (``--trainval-oof``): its training and validation
+name the validated train/val feature run (``--trainval-oof``, which must itself hold no test
+predictions): its training and validation
 features must equal those within ``TRAINVAL_TOLERANCE`` (TabICL on the GPU repeats itself
 only to about 5e-7), so the arm scored on test is the arm validated.
 Test is never scored here.

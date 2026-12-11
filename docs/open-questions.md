@@ -26,10 +26,9 @@ errors (E0 and TabICL, `results/figures/2026-12-04/bundle`), not a protocol resu
 4. **Rare classes.** Monogenea, Thaliacea, Insecta and Cephalaspidomorphi have 0–1
    training species. Should rare-class species be reported as their own group, and
    is class-balanced weighting acceptable?
-5. **Bigger dataset.** The 4 December export (7,473 species) has AmP's own
-   parameters, not the recalibrated ones of init_net. Use it only for
-   self-supervised pretraining (init_net unchanged, comparable with E0), or rebuild
-   the splits and rerun everything?
+5. **Bigger dataset.** *Answered* (his email of 4 December 2026): use the new
+   export with AmP's own parameters. Results are not comparable with his article,
+   whose ~2,300 species were recalibrated. Recorded in [d1-plan.md](d1-plan.md).
 6. **Fixed maturity levels.** In init_net, all maturity outputs of
    *Brachionus plicatilis* are marked not estimated, so its E_Hb and E_Hj are
    undefined. The 4 December export shows the levels exist but were fixed:
@@ -48,6 +47,31 @@ errors (E0 and TabICL, `results/figures/2026-12-04/bundle`), not a protocol resu
    predictable (skill 0.14–0.36 against a constant; predictions pulled hard toward
    the mean), while E_Hb and E_Hp reach 0.7–0.8. Which species data outside the 34
    traits would carry them?
+
+### About the D1 dataset (4 December export)
+
+Plan and evidence: [d1-plan.md](d1-plan.md). Counts are local, read-only checks.
+
+10. **Renamed and duplicate entries.** 15 rows of the export repeat an old
+    species under a newer name with identical inputs (e.g. `Hydrobates_castro` /
+    `Oceanodroma_castro`, `Ardea_ibis` / `Bubulcus_ibis`). Two pairs look like
+    synonyms but carry different data: `Prosomyleus_rhomboidalis` /
+    `Myloplus_rhomboidalis` and `Tachysurus_vachellii` / `Pseudobagrus_vachellii`.
+    Which entry is the current AmP one? The plan drops exact duplicates and keeps
+    each pair in one split.
+11. **Empty rows.** `Falcipennis_canadensis` and `Patagioenas_fasciata` (old
+    validation species) have no data in the export. Renamed, or removed from AmP?
+12. **Imputation for the new species.** Is the theory-based imputation of D0
+    valid for the new species? 641 of them miss 3 or more of the 8 numeric inputs,
+    and 21 classes (74 species) have no old training species at all.
+13. **Rare DEB models.** The plan keeps std, abj and stx only and drops 124 new
+    species with other models (stf 51, abp 19, ssj 15, hax 11, hex 10, hep 9,
+    sbp 5, asj 4). Is that right, or should some of these types be mapped to
+    the three kept types?
+14. **s_M for abj species.** D0 took s_M = L_j / L_b from
+    `metamorphosis_predictions.csv` (MATLAB, older parameters). 382 of the 2,900
+    abj species in the export have no prediction there. Can he rerun
+    `parallel_run_get_tj.m` on the export, or should s_M be masked for them?
 
 ## Questions for later
 

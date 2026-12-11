@@ -52,6 +52,13 @@ errors (E0 and TabICL, `results/figures/2026-12-04/bundle`), not a protocol resu
 
 Plan and evidence: [d1-plan.md](d1-plan.md). Counts are local, read-only checks.
 
+**On hold** (10 December 2026 meeting): more D0 experiments first, then a new
+conversation with Diogo and Gonçalo with new questions. A plain-language email
+with questions 1–3 and 8–14 (not 4, 6, 7) is saved, **not sent**, as a Gmail draft. It
+replies to Diogo's thread "Dataset Add-my-Pet atualizado" (To: Diogo, Cc:
+Gonçalo; written 11 December). Update it with what the D0 experiments show
+before sending.
+
 10. **Renamed and duplicate entries.** 15 rows of the export repeat an old
     species under a newer name with identical inputs (e.g. `Hydrobates_castro` /
     `Oceanodroma_castro`, `Ardea_ibis` / `Bubulcus_ibis`). Two pairs look like

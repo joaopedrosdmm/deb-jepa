@@ -7,6 +7,12 @@ knowledge. Each decision below carries its status. Questions for Diogo are in
 [pretraining-data-options.md](pretraining-data-options.md) (leakage rules,
 mask-aware design) and [next-steps.md](next-steps.md) (roadmap step 5).
 
+**On hold.** At the meeting of 10 December 2026, as João reported on 11 December,
+it was agreed to run some more experiments on D0 first, and only then test the
+new dataset. After those experiments João talks to Diogo and Gonçalo again,
+with new questions. This plan stays as written until then. Its counts and
+proposals are rechecked before any D1 work starts.
+
 Evidence labels: **[local]** counted on this PC from `data/` with read-only
 scripts kept outside the repo. Training and validation species only; test
 species were used by name, never their targets or predictions. **[Diogo]** from

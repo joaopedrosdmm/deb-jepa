@@ -585,6 +585,18 @@ E1-z does (`run_e1z.write_z_only_dataset`), so DEBNetHC has 10 inputs, and
 conda run -n deb-jepa python -m project_code.train.run_stack --oof results/ST/tabicl-oof/seed-42 --inputs predictions --seed 42 --output results/ST/tabicl-only/seed-42 --timeout-hours 3
 ```
 
+`ST-tabdpt-only` does the same with TabDPT. `tabdpt` 1.3.2 needs
+huggingface-hub < 2.0, which would break transformers (used by Mitra) in
+`deb-tfm`, so it lives in `deb-dpt`, a clone of `deb-tfm` with only `tabdpt`
+added (`conda create -n deb-dpt --clone deb-tfm`, then `pip install
+tabdpt==1.3.2`). The first run needs `--allow-download` to fetch
+`tabdpt1_3.safetensors` (252 MB, Hugging Face `Layer6/TabDPT`).
+
+```bash
+conda run -n deb-dpt python -m project_code.tfm.oof --model tabdpt --seed 42 --output results/ST/tabdpt-oof/seed-42
+conda run -n deb-jepa python -m project_code.train.run_stack --oof results/ST/tabdpt-oof/seed-42 --inputs predictions --seed 42 --output results/ST/tabdpt-only/seed-42 --timeout-hours 3
+```
+
 Test: with `--inputs predictions` the derived dataset's inputs are exactly the
 ten `st_*` columns, aligned by species, with the outputs unchanged and test
 inputs at the placeholder; an unknown `--inputs` value is refused.

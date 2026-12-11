@@ -11,6 +11,9 @@ with 5-fold cross-validation inside the training rows, refit on all of them) and
 members pick their best epoch on their own held-out training fold). Scoring happens in deb-jepa with
 ``python -m project_code.evaluate.compare_arms``; this runner never scores anything.
 
+``tabdpt`` runs in its own env, deb-dpt (a clone of deb-tfm): it needs huggingface-hub < 2.0,
+which would break transformers (Mitra) in deb-tfm.
+
 Only numpy and the standard library are imported at module level, so the module (and
 its tests) also load in deb-jepa, where the foundation-model packages are absent.
 """
@@ -27,11 +30,11 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-MODELS = ("tabpfn", "tabpfn35", "tabicl", "mitra", "lightgbm", "realmlp")
+MODELS = ("tabpfn", "tabpfn35", "tabicl", "mitra", "tabdpt", "lightgbm", "realmlp")
 # TabPFN checkpoints by runner model name (tabpfn.constants.ModelVersion member names).
 TABPFN_VERSIONS = {"tabpfn": "V2", "tabpfn35": "V3_5"}
 PACKAGES = ("torch", "numpy", "scikit-learn", "tabpfn", "tabicl", "autogluon.tabular", "huggingface-hub",
-            "lightgbm", "pytabkit")
+            "lightgbm", "pytabkit", "tabdpt", "faiss-cpu")
 LGBM_SEARCH_DRAWS = 40
 CV_FOLDS = 5
 
@@ -52,6 +55,20 @@ def tuned_search(estimator, space, seed, draws=LGBM_SEARCH_DRAWS, folds=CV_FOLDS
                               cv=KFold(folds, shuffle=True, random_state=seed), refit=True, random_state=seed)
 
 
+class SeededPredict:
+    """Wraps a regressor whose seed is a predict() argument (TabDPT) so fit/predict match the others."""
+
+    def __init__(self, estimator, seed):
+        self.estimator, self.seed = estimator, seed
+
+    def fit(self, x, y):
+        self.estimator.fit(x, y)
+        return self
+
+    def predict(self, x):
+        return self.estimator.predict(x, seed=self.seed)
+
+
 def make_regressor(model, seed, device):
     """A fresh scikit-learn style regressor with package defaults, plus its checkpoint path getter."""
     if model in TABPFN_VERSIONS:
@@ -69,6 +86,11 @@ def make_regressor(model, seed, device):
         from huggingface_hub import try_to_load_from_cache
         reg = MitraRegressor(device=device, seed=seed)
         return reg, lambda r: try_to_load_from_cache(r.hf_reg_model, "model.safetensors")
+    if model == "tabdpt":
+        # TabDPT takes its seed at predict time; torch.compile needs triton, which Windows lacks (speed only).
+        from tabdpt import TabDPTRegressor
+        reg = SeededPredict(TabDPTRegressor(device=device, compile=False, verbose=False), seed)
+        return reg, lambda r: r.estimator.path
     if model == "lightgbm":
         from lightgbm import LGBMRegressor
         threads = int(os.environ.get("OMP_NUM_THREADS", "1"))

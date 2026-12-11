@@ -148,6 +148,33 @@ class TfmTests(unittest.TestCase):
             self.assertNotIn(name, sys.modules)
         self.assertTrue(set(run_tfm.TABPFN_VERSIONS) <= set(run_tfm.MODELS))
 
+    def test_tabdpt_passes_its_seed_at_predict_time(self):
+        """Through a stand-in tabdpt package (the real one lives in deb-dpt), check defaults, seed and checkpoint."""
+        import types
+        from unittest import mock
+
+        class StandInRegressor:
+            def __init__(self, **kwargs):
+                self.kwargs, self.path, self.calls = kwargs, "tabdpt1_3.safetensors", []
+
+            def fit(self, x, y):
+                self.mean = float(np.mean(y))
+                return self
+
+            def predict(self, x, **kwargs):
+                self.calls.append(kwargs)
+                return np.full(len(x), self.mean)
+
+        with mock.patch.dict(sys.modules, {"tabdpt": types.SimpleNamespace(TabDPTRegressor=StandInRegressor)}):
+            reg, path = run_tfm.make_regressor("tabdpt", 7, "cpu")
+        self.assertIn("tabdpt", run_tfm.MODELS)
+        self.assertEqual(reg.estimator.kwargs, {"device": "cpu", "compile": False, "verbose": False})
+        self.assertIs(reg.fit(np.zeros((4, 2)), np.arange(4.0)), reg)
+        np.testing.assert_allclose(reg.predict(np.zeros((3, 2))), 1.5)
+        self.assertEqual(reg.estimator.calls, [{"seed": 7}])
+        self.assertEqual(path(reg), "tabdpt1_3.safetensors")
+        self.assertNotIn("tabdpt", sys.modules)
+
     def test_baselines_are_runner_models_with_a_fixed_space(self):
         self.assertIn("lightgbm", run_tfm.MODELS)
         self.assertIn("realmlp", run_tfm.MODELS)

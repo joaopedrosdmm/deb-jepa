@@ -17,5 +17,6 @@
   "BL-realmlp": "results/BL/realmlp/seed-{seed}",
   "ST-tabicl": "results/ST/tabicl/seed-{seed}/downstream",
   "ST-tabicl-only": "results/ST/tabicl-only/seed-{seed}/downstream",
+  "ST-tabdpt-only": "results/ST/tabdpt-only/seed-{seed}/downstream",
   "E0+TabICL": {"average": ["E0", "TFM-tabicl"]}
 }

@@ -54,8 +54,8 @@ Consequences:
 | --- | --- | --- |
 | Rows in the export | 7,473 | [local] |
 | Keep DEB models std, abj, stx (the only types in D0). Drop stf 51, abp 19, ssj 15, hax 11, hex 10, hep 9, sbp 5, asj 4, one without a type | −125 of the new species | Agreed 11 Dec; Diogo asked (Q13) |
-| Drop exact duplicates: new names whose inputs are identical to an old species' (list below) | −15 | **Proposed** 11 Dec |
-| Drop 2 old validation species whose rows are empty in the export (`Falcipennis_canadensis`, `Patagioenas_fasciata`) | −2 | **Proposed**; Diogo asked (Q11) |
+| Drop exact duplicates: new names whose inputs are identical to an old species' (list below) | −15 | Decided by João, 11 Dec |
+| Drop 2 old validation species whose rows are empty in the export (`Falcipennis_canadensis`, `Patagioenas_fasciata`) | −2 | Decided by João, 11 Dec; Diogo asked (Q11) |
 
 **Renamed and duplicate entries [local].** Some old species appear in the
 export under a newer scientific name, sometimes as well as under the old one.
@@ -104,7 +104,7 @@ exact counts come from the build].
      training;
    - **stratification** by class × DEB model. 33 of the 51 class × model strata
      have fewer than 7 new species (88 species in all), so strata under 7 are
-     pooled into one "rare classes" stratum per model type (**proposed**).
+     pooled into one "rare classes" stratum per model type (decided by João, 11 Dec).
      21 classes (74 new species) have no old training species at all.
 3. **The split is fixed once**, with a fixed seed. It is committed (species →
    split, plus the duplicate and synonym table) before any D1 run, and never
@@ -135,9 +135,9 @@ The most often missing inputs among new species are `Wwp` (3,305), `ab` (3,149),
     token. It is never in the context, never a target, and left out of z.
   - LightGBM, TabICL and TabPFN get NaN natively.
   - E0's MLP gets imputed values, plus a missingness indicator per input if
-    imputation leaves gaps (**proposed**).
+    imputation leaves gaps (decided by João, 11 Dec).
 - **Species missing 3 or more inputs** (641 new species): they are kept, and
-  every endpoint is also reported by number of missing inputs (**proposed**;
+  every endpoint is also reported by number of missing inputs (decided by João, 11 Dec;
   Diogo asked about imputation quality, Q12).
 
 ## Targets

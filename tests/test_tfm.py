@@ -168,7 +168,7 @@ class TfmTests(unittest.TestCase):
         with mock.patch.dict(sys.modules, {"tabdpt": types.SimpleNamespace(TabDPTRegressor=StandInRegressor)}):
             reg, path = run_tfm.make_regressor("tabdpt", 7, "cpu")
         self.assertIn("tabdpt", run_tfm.MODELS)
-        self.assertEqual(reg.estimator.kwargs, {"device": "cpu", "compile": False, "verbose": False})
+        self.assertEqual(reg.estimator.kwargs, {"device": "cpu", "compile": False, "use_flash": False, "verbose": False})
         self.assertIs(reg.fit(np.zeros((4, 2)), np.arange(4.0)), reg)
         np.testing.assert_allclose(reg.predict(np.zeros((3, 2))), 1.5)
         self.assertEqual(reg.estimator.calls, [{"seed": 7}])

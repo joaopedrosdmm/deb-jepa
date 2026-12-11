@@ -87,9 +87,10 @@ def make_regressor(model, seed, device):
         reg = MitraRegressor(device=device, seed=seed)
         return reg, lambda r: try_to_load_from_cache(r.hf_reg_model, "model.safetensors")
     if model == "tabdpt":
-        # TabDPT takes its seed at predict time; torch.compile needs triton, which Windows lacks (speed only).
+        # TabDPT takes its seed at predict time. Windows PyTorch has neither triton (torch.compile) nor FlashAttention,
+        # so compile and use_flash are off: float32 with the standard attention kernels.
         from tabdpt import TabDPTRegressor
-        reg = SeededPredict(TabDPTRegressor(device=device, compile=False, verbose=False), seed)
+        reg = SeededPredict(TabDPTRegressor(device=device, compile=False, use_flash=False, verbose=False), seed)
         return reg, lambda r: r.estimator.path
     if model == "lightgbm":
         from lightgbm import LGBMRegressor

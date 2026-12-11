@@ -153,7 +153,11 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   synthetic ones. Package defaults (8-member ensemble, all training species as
   context), except `compile=False`, because torch.compile needs triton, which
   Windows lacks (speed only), and `verbose=False`; the seed is passed to
-  `predict`. It runs in the `deb-dpt` env, a clone of `deb-tfm`, because
+  `predict`. Amended 11 December 2026 after the first smoke run, before any
+  validation prediction: also `use_flash=False`. The default forces the
+  FlashAttention kernel under bfloat16, which Windows PyTorch lacks ("No
+  available kernel"), so TabDPT runs in float32 with the standard attention
+  kernels (same weights; differs from a Linux run by rounding). It runs in the `deb-dpt` env, a clone of `deb-tfm`, because
   `tabdpt` needs huggingface-hub < 2.0. Out-of-fold features through
   `oof --model tabdpt` (5 folds, GPU) into `results/ST/tabdpt-oof/seed-<n>`,
   then E0's MLP on the 10 predictions only through `run_stack --inputs

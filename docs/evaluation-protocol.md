@@ -146,6 +146,29 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   comes from the MLP recipe or the noisier out-of-fold training features, not
   from the traits. Against `ST-tabicl`, "better" means removing the traits
   helps the stacked MLP, "tie" that they make no measurable difference.
+- **Stacking without the traits, TabDPT → MLP (`ST-tabdpt-only`)** (approved
+  by João; written 11 December 2026, before any run): `ST-tabicl-only` with
+  TabDPT in place of TabICL. TabDPT (Layer 6, `tabdpt` 1.3.2, weights
+  `tabdpt1_3.safetensors`) is pretrained on 123 real OpenML tables instead of
+  synthetic ones. Package defaults (8-member ensemble, all training species as
+  context), except `compile=False`, because torch.compile needs triton, which
+  Windows lacks (speed only), and `verbose=False`; the seed is passed to
+  `predict`. It runs in the `deb-dpt` env, a clone of `deb-tfm`, because
+  `tabdpt` needs huggingface-hub < 2.0. Out-of-fold features through
+  `oof --model tabdpt` (5 folds, GPU) into `results/ST/tabdpt-oof/seed-<n>`,
+  then E0's MLP on the 10 predictions only through `run_stack --inputs
+  predictions` into `results/ST/tabdpt-only/seed-<n>`; nothing chosen on
+  validation species, seeds 42–46, CPU, one thread. TabDPT alone is not run
+  as an arm (João chose the stacked arm only); its validation predictions stay
+  in `oof.csv` unscored. Readings, with the rule above: against TabICL
+  (reference `TFM-tabicl`, the main reading: does anything beat the best
+  arm?), against `ST-tabicl-only` (the same design on the other foundation
+  model), and against E0. Interpretation stated in advance: since
+  `ST-tabicl-only` kept its foundation model's answer, this arm mostly
+  measures TabDPT itself. Better than TabICL: pretraining on real tables
+  brings something TabICL's synthetic pretraining lacks for DEB. Tie: no
+  evidence either way. Worse: for DEB, real-table pretraining does not beat
+  TabICL's synthetic pretraining.
 - **TabPFN-3.5 (`TFM-tabpfn35`)** (approved by João; written 10 December 2026,
   before any run): the same recipe as the other foundation models. tabpfn
   10.3.0's `TabPFNRegressor.create_default_for_version(ModelVersion.V3_5)`,

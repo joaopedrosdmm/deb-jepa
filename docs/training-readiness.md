@@ -594,7 +594,7 @@ tabdpt==1.3.2`). The first run needs `--allow-download` to fetch
 
 ```bash
 conda run -n deb-dpt python -m project_code.tfm.oof --model tabdpt --seed 42 --output results/ST/tabdpt-oof/seed-42
-conda run -n deb-jepa python -m project_code.train.run_stack --oof results/ST/tabdpt-oof/seed-42 --inputs predictions --seed 42 --output results/ST/tabdpt-only/seed-42 --timeout-hours 3
+conda run -n deb-jepa python -m project_code.train.run_stack --oof results/ST/tabdpt-oof/seed-42 --model tabdpt --inputs predictions --seed 42 --output results/ST/tabdpt-only/seed-42 --timeout-hours 3
 ```
 
 Test: with `--inputs predictions` the derived dataset's inputs are exactly the

@@ -1,0 +1,158 @@
+{
+  "mode": "tfm-oof",
+  "model": "tabdpt",
+  "seed": 45,
+  "device": "cuda",
+  "folds": 5,
+  "test_scored": false,
+  "test_predicted": false,
+  "columns": {
+    "st_0": "p_M",
+    "st_1": "1-kap",
+    "st_2": "v",
+    "st_3": "s_p_M",
+    "st_4": "s_Hb_p",
+    "st_5": "s_Hb_j",
+    "st_6": "s_Hj_p",
+    "st_7": "E_Hp",
+    "st_8": "k_J",
+    "st_9": "1/s_M"
+  },
+  "fold_sizes": [
+    330,
+    330,
+    329,
+    329,
+    329
+  ],
+  "training_rows_per_fold_and_output": {
+    "0": {
+      "0": 1283,
+      "1": 1273,
+      "2": 1178,
+      "3": 1317,
+      "4": 879,
+      "5": 437,
+      "6": 437,
+      "7": 1315,
+      "8": 655,
+      "9": 437
+    },
+    "1": {
+      "0": 1282,
+      "1": 1274,
+      "2": 1185,
+      "3": 1317,
+      "4": 879,
+      "5": 438,
+      "6": 438,
+      "7": 1314,
+      "8": 655,
+      "9": 438
+    },
+    "2": {
+      "0": 1282,
+      "1": 1272,
+      "2": 1190,
+      "3": 1318,
+      "4": 873,
+      "5": 444,
+      "6": 444,
+      "7": 1314,
+      "8": 654,
+      "9": 444
+    },
+    "3": {
+      "0": 1283,
+      "1": 1271,
+      "2": 1196,
+      "3": 1318,
+      "4": 892,
+      "5": 425,
+      "6": 425,
+      "7": 1315,
+      "8": 668,
+      "9": 425
+    },
+    "4": {
+      "0": 1290,
+      "1": 1278,
+      "2": 1187,
+      "3": 1318,
+      "4": 885,
+      "5": 432,
+      "6": 432,
+      "7": 1314,
+      "8": 656,
+      "9": 432
+    },
+    "all": {
+      "0": 1605,
+      "1": 1592,
+      "2": 1484,
+      "3": 1647,
+      "4": 1102,
+      "5": 544,
+      "6": 544,
+      "7": 1643,
+      "8": 822,
+      "9": 544
+    }
+  },
+  "reference_agreement": null,
+  "dataset_directory": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\data\\processed\\init_net",
+  "input_file": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\data\\trainval.npz",
+  "input_sha256": "16e30b150d8a190cce5c84018f95daaa7ff0d03cf70079815892135d41312607",
+  "data_files": {
+    "init_net.csv": {
+      "sha256": "c69f3cda546068412a64c160c3516c84061cb7d3c5af8756d3d174d231da3d2a",
+      "bytes": 1318886
+    },
+    "train.csv": {
+      "sha256": "557f143a0276cb3b7f702d1f13246ed06dca15e54d78e4756f58a5729b2eecdc",
+      "bytes": 914204
+    },
+    "val.csv": {
+      "sha256": "68f7b46aec099c8e611f7b9383439eca3f83e35c36346086e1512b3827d128c3",
+      "bytes": 196388
+    },
+    "test.csv": {
+      "sha256": "abcb807ce477762b65f907d5787f16a6b11c140cd2889b6e632f782bb446c31e",
+      "bytes": 196384
+    },
+    "types_of_col.json": {
+      "sha256": "025663ec92d917e9b47a7fcfb45d397976e7bea69aec224a86b2370dd0d6cf54",
+      "bytes": 8702
+    }
+  },
+  "export_code_commit": "a13084170dce6b0677747cc56a5af18325b5b95a",
+  "oof_sha256": "a14c53980edb146199cc940098ccbbc601e4d8665ad68e1fc76d3b8969aefc31",
+  "checkpoints": {
+    "C:\\Users\\joaop\\.cache\\huggingface\\hub\\models--Layer6--TabDPT\\snapshots\\a5ca6e01c0fa09ec68c73e958e5199d1932abb3a\\tabdpt1_3.safetensors": "97dc3b60bfad6b42ec1a07b7e121d86b0fc7c9fd67c8d2eaac3d815da197eacb"
+  },
+  "code_commit": "25cdebd74da8dd54831e366a1103c596693b5b65",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/tfm/oof.py": "24527b8ac0265ca7ea59db55ac2f607667361a580a59145eaf9eaf0302d7ce4f",
+    "project_code/tfm/run_tfm.py": "9c1cc7f433a50b95c89d2e0c99729096b0969e81dd33e0140244eb73b891644d"
+  },
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.6.0+cu124",
+      "numpy": "2.3.5",
+      "scikit-learn": "1.7.2",
+      "tabpfn": "10.3.0",
+      "tabicl": "2.2.0",
+      "autogluon.tabular": "1.4.0",
+      "huggingface-hub": "1.33.0",
+      "lightgbm": "4.7.0",
+      "pytabkit": "1.8.0",
+      "tabdpt": "1.3.2",
+      "faiss-cpu": "1.12.0"
+    },
+    "hf_hub_offline": "1"
+  },
+  "duration_seconds": 63.030999999988126
+}

@@ -430,6 +430,10 @@ Ordered as in the session's final recommendations table. Status on 11 December:
 `TFM-tabpfn35` scored (ties TabICL, beats E0); `ST-tabdpt-only` scored (ties TabICL
 and `ST-tabicl-only`, beats E0). Step 1 is done. Step 2 done 12 Dec: the TabICL+TabPFN-3.5
 average ties TabICL (−0.0065 [−0.0147, +0.0016]), so the 20-input stack is not run.
+12 Dec: Diogo's taxonomic 1-NN scored as an arm (worse than E0, +0.5012); the
+next tree test is a relative-mean baseline (pooling over relatives). The full
+ideas ledger with why each might or might not work is in
+[12-session-synthesis.md §4](12-session-synthesis.md#4-ideas-ledger-c3).
 
 | # | What | Why | How |
 | --- | --- | --- | --- |

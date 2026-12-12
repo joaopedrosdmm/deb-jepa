@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="DejaVu Sans, Arial, sans-serif">
+  <title>Cross-fitted stacking: TabICL predictions into E0's MLP</title>
+  <desc>Training species get TabICL predictions from five fold models that never saw them; validation species get predictions from TabICL fitted on all training species. ST-tabicl feeds traits plus predictions to the MLP; ST-tabicl-only feeds predictions only.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker>
+  </defs>
+  <rect width="720" height="420" fill="#ffffff"/>
+  <text x="20" y="28" font-size="15" fill="#1a1a1a">Stacking: honest TabICL predictions as MLP inputs</text>
+
+  <text x="20" y="60" font-size="12" font-weight="bold" fill="#666666">Step 1: cross-fitting over the 1,647 training species (5 folds)</text>
+  <g font-size="10" text-anchor="middle">
+    <rect x="20" y="72" width="60" height="26" fill="#257de0" fill-opacity="0.15" stroke="#257de0"/><text x="50" y="89" fill="#1a1a1a">fold 1</text>
+    <rect x="80" y="72" width="60" height="26" fill="#fff" stroke="#c2c2c2"/><text x="110" y="89" fill="#666">fold 2</text>
+    <rect x="140" y="72" width="60" height="26" fill="#fff" stroke="#c2c2c2"/><text x="170" y="89" fill="#666">fold 3</text>
+    <rect x="200" y="72" width="60" height="26" fill="#fff" stroke="#c2c2c2"/><text x="230" y="89" fill="#666">fold 4</text>
+    <rect x="260" y="72" width="60" height="26" fill="#fff" stroke="#c2c2c2"/><text x="290" y="89" fill="#666">fold 5</text>
+  </g>
+  <text x="335" y="82" font-size="11" fill="#1a1a1a">TabICL sees folds 2–5 as context,</text>
+  <text x="335" y="97" font-size="11" fill="#1a1a1a">predicts fold 1; repeat for each fold</text>
+  <text x="20" y="120" font-size="11" fill="#666666">→ every training species gets 10 predictions from a model that never saw it (out-of-fold).</text>
+  <text x="20" y="138" font-size="11" fill="#666666">Validation species: TabICL with all 1,647 training species as context.</text>
+
+  <text x="20" y="178" font-size="12" font-weight="bold" fill="#666666">Step 2: E0's MLP on top</text>
+  <rect x="20" y="192" width="170" height="46" rx="6" fill="#fff" stroke="#5f5e5a" stroke-width="1.5"/>
+  <text x="105" y="220" font-size="12" text-anchor="middle" fill="#1a1a1a">34 traits</text>
+  <rect x="20" y="258" width="170" height="46" rx="6" fill="#fff" stroke="#257de0" stroke-width="1.5"/>
+  <text x="105" y="280" font-size="12" text-anchor="middle" fill="#1a1a1a">10 TabICL</text>
+  <text x="105" y="295" font-size="10" text-anchor="middle" fill="#666666">predictions</text>
+  <path d="M190,215 L300,248" stroke="#6a4ce2" stroke-width="1.5" stroke-dasharray="5 3" fill="none" marker-end="url(#a)"/>
+  <path d="M190,281 L300,262" stroke="#6a4ce2" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <rect x="305" y="230" width="130" height="50" rx="6" fill="#fff" stroke="#6a4ce2" stroke-width="1.5"/>
+  <text x="370" y="260" font-size="12" text-anchor="middle" fill="#1a1a1a">MLP (E0 recipe)</text>
+  <path d="M435,255 L480,255" stroke="#666" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="488" y="259" font-size="12" fill="#1a1a1a">10 outputs</text>
+
+  <line x1="20" y1="330" x2="60" y2="330" stroke="#6a4ce2" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="68" y="334" font-size="11" fill="#1a1a1a">ST-tabicl: traits + predictions. Worse than TabICL (+0.029): the traits path lets the MLP drift back to E0.</text>
+  <line x1="20" y1="355" x2="60" y2="355" stroke="#6a4ce2" stroke-width="1.5"/>
+  <text x="68" y="359" font-size="11" fill="#1a1a1a">ST-tabicl-only: predictions only. Ties TabICL (+0.001): keeps its answer, adds nothing.</text>
+  <text x="20" y="392" font-size="11" fill="#666666">Same design with TabDPT (ST-tabdpt-only): ties TabICL. A stack can only rescale what its inputs carry.</text>
+</svg>

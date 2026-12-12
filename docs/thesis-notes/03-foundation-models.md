@@ -328,7 +328,14 @@ correlate at r ≈ 0.97 and their plain average is only 0.002 better than TabICL
 (exploratory, 10 Dec). A stack of two TFMs can only gain where they disagree and
 one is right, so the agreed order is: TabPFN-3.5 alone (done) → free average of
 TabICL + TabPFN-3.5 (+ TabDPT), pre-registered → a 20-input stack only if the
-average wins.
+average wins. Done 12 Dec: the average ties TabICL, so the stack is not run.
+
+**A different source of errors: the tree (12 Dec).** Diogo's taxonomic 1-NN makes
+errors only weakly correlated with TabICL's (signed residuals r = 0.41, against
+0.97 between foundation models), but it is far noisier (1.302 against TabICL's
+0.756), so the equal average with TabICL is worse than TabICL (+0.1455
+[+0.0903, +0.2038]). Different errors only help if both sources are accurate
+enough; see [12](12-session-synthesis.md) F5 and F10.
 
 ---
 

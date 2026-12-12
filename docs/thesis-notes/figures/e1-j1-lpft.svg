@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" font-family="DejaVu Sans, Arial, sans-serif">
+  <title>E1 (frozen T-JEPA z) and J1 (LP-FT)</title>
+  <desc>Top: E1 pretrains T-JEPA on the training species, freezes it, and feeds traits plus z to the MLP. Bottom: J1 trains the head with the encoder frozen for epochs 0 to 336, then unfreezes the encoder from epoch 337 at a learning rate ten times lower.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#666666"/></marker>
+  </defs>
+  <rect width="720" height="430" fill="#ffffff"/>
+  <text x="20" y="28" font-size="15" fill="#1a1a1a">E1: frozen T-JEPA features   ·   J1: the same, then fine-tuned (LP-FT)</text>
+
+  <text x="20" y="62" font-size="12" font-weight="bold" fill="#666666">Step 1, both: self-supervised pretraining on the 1,647 training species</text>
+  <rect x="20" y="75" width="150" height="50" rx="6" fill="#fff" stroke="#5f5e5a" stroke-width="1.5"/>
+  <text x="95" y="97" font-size="12" text-anchor="middle" fill="#1a1a1a">14 trait tokens</text>
+  <text x="95" y="113" font-size="10" text-anchor="middle" fill="#666666">some hidden</text>
+  <path d="M170,100 L215,100" stroke="#666" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="220" y="75" width="150" height="50" rx="6" fill="#fff" stroke="#f47230" stroke-width="1.5"/>
+  <text x="295" y="97" font-size="12" text-anchor="middle" fill="#1a1a1a">T-JEPA encoder</text>
+  <text x="295" y="113" font-size="10" text-anchor="middle" fill="#666666">visible tokens</text>
+  <path d="M370,100 L415,100" stroke="#666" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="420" y="75" width="130" height="50" rx="6" fill="#fff" stroke="#f47230" stroke-width="1.5"/>
+  <text x="485" y="97" font-size="12" text-anchor="middle" fill="#1a1a1a">predictor</text>
+  <text x="485" y="113" font-size="10" text-anchor="middle" fill="#666666">hidden embeddings</text>
+  <text x="565" y="97" font-size="10" fill="#666666">loss in latent space,</text>
+  <text x="565" y="112" font-size="10" fill="#666666">vs a target encoder</text>
+
+  <text x="20" y="165" font-size="12" font-weight="bold" fill="#666666">Step 2: supervised training of E0's MLP</text>
+  <rect x="20" y="180" width="150" height="50" rx="6" fill="#fff" stroke="#5f5e5a" stroke-width="1.5"/>
+  <text x="95" y="210" font-size="12" text-anchor="middle" fill="#1a1a1a">34 traits</text>
+  <path d="M170,205 L215,205" stroke="#666" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="220" y="180" width="150" height="50" rx="6" fill="#f4f4f2" stroke="#f47230" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="295" y="202" font-size="12" text-anchor="middle" fill="#1a1a1a">encoder</text>
+  <text x="295" y="218" font-size="10" text-anchor="middle" fill="#666666">E1: frozen throughout</text>
+  <path d="M370,205 L415,205" stroke="#666" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="420" y="180" width="130" height="50" rx="6" fill="#fff" stroke="#5f5e5a" stroke-width="1.5"/>
+  <text x="485" y="202" font-size="12" text-anchor="middle" fill="#1a1a1a">MLP head</text>
+  <text x="485" y="218" font-size="10" text-anchor="middle" fill="#666666">traits + z (E1, J1)</text>
+  <path d="M550,205 L595,205" stroke="#666" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="600" y="202" font-size="12" fill="#1a1a1a">10 outputs</text>
+  <path d="M95,230 C95,262 485,262 485,232" stroke="#5f5e5a" stroke-width="1.2" fill="none" stroke-dasharray="3 3" marker-end="url(#a)"/>
+  <text x="290" y="272" font-size="10" text-anchor="middle" fill="#666666">skip path: raw traits also reach the head (E1-z and J1-z remove it)</text>
+
+  <text x="20" y="312" font-size="12" font-weight="bold" fill="#666666">J1 schedule (LP-FT), 675 epochs</text>
+  <rect x="20" y="325" width="340" height="34" fill="#f4f4f2" stroke="#c2c2c2"/>
+  <text x="190" y="347" font-size="11" text-anchor="middle" fill="#1a1a1a">epochs 0–336: encoder frozen, head lr 1.1e-4</text>
+  <rect x="360" y="325" width="340" height="34" fill="#fff" stroke="#f47230"/>
+  <text x="530" y="347" font-size="11" text-anchor="middle" fill="#1a1a1a">from 337: encoder unfrozen, lr 1.1e-5</text>
+  <text x="20" y="385" font-size="11" fill="#1a1a1a">Why two phases: a fresh head sends large, random gradients; unfreezing at once would damage the encoder.</text>
+  <text x="20" y="405" font-size="11" fill="#666666">Result: E1, E1-noreg, J1 and J1-z all tie E0. Same species and traits for pretraining and training: no new information.</text>
+</svg>

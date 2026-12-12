@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" font-family="DejaVu Sans, Arial, sans-serif">
+  <title>Combined T-JEPA with row, time and tree axes (idea)</title>
+  <desc>Each species is a set of trait tokens, optionally a sequence of growth-curve windows, and a node in the phylogenetic tree. Attention runs along each axis, and masking follows the axis: hide cells, hide the future, or hide a whole species and predict it from relatives.</desc>
+  <rect width="720" height="440" fill="#ffffff"/>
+  <text x="20" y="28" font-size="15" fill="#1a1a1a">Idea: one T-JEPA with three axes, each with its own masking</text>
+
+  <text x="20" y="62" font-size="12" font-weight="bold" fill="#f47230">Row axis: cells of one species</text>
+  <g font-size="9" text-anchor="middle">
+    <rect x="20" y="72" width="44" height="26" fill="#fff" stroke="#5f5e5a"/><text x="42" y="89">ab</text>
+    <rect x="64" y="72" width="44" height="26" fill="#c2c2c2" stroke="#5f5e5a"/><text x="86" y="89">?</text>
+    <rect x="108" y="72" width="44" height="26" fill="#fff" stroke="#5f5e5a"/><text x="130" y="89">Wwi</text>
+    <rect x="152" y="72" width="44" height="26" fill="#fff" stroke="#5f5e5a"/><text x="174" y="89">Ri</text>
+    <rect x="196" y="72" width="44" height="26" fill="#c2c2c2" stroke="#5f5e5a"/><text x="218" y="89">?</text>
+    <rect x="240" y="72" width="44" height="26" fill="#fff" stroke="#5f5e5a"/><text x="262" y="89">…</text>
+  </g>
+  <text x="300" y="82" font-size="11" fill="#1a1a1a">hide cells, predict their embeddings</text>
+  <text x="300" y="97" font-size="10" fill="#666666">= today's T-JEPA (E1); teaches how traits co-vary</text>
+
+  <text x="20" y="145" font-size="12" font-weight="bold" fill="#257de0">Time axis: growth-curve windows (if AmP can export them)</text>
+  <polyline points="20,215 60,200 100,188 140,178 180,171 220,166 260,163" fill="none" stroke="#257de0" stroke-width="2"/>
+  <line x1="20" y1="222" x2="260" y2="222" stroke="#c2c2c2"/>
+  <rect x="180" y="155" width="80" height="70" fill="#c2c2c2" fill-opacity="0.45" stroke="none"/>
+  <text x="220" y="240" font-size="9" text-anchor="middle" fill="#666666">hidden future</text>
+  <text x="300" y="180" font-size="11" fill="#1a1a1a">hide the future windows, predict their embeddings</text>
+  <text x="300" y="195" font-size="10" fill="#666666">the data DEB parameters are fitted from; teaches dynamics</text>
+
+  <text x="20" y="282" font-size="12" font-weight="bold" fill="#008a17">Tree axis: relatives on the phylogeny</text>
+  <g stroke="#008a17" stroke-width="1.5" fill="none">
+    <path d="M140,300 L80,330 M140,300 L200,330 M80,330 L50,360 M80,330 L110,360 M200,330 L170,360 M200,330 L230,360"/>
+  </g>
+  <g font-size="9" text-anchor="middle">
+    <circle cx="50" cy="368" r="10" fill="#fff" stroke="#008a17"/>
+    <circle cx="110" cy="368" r="10" fill="#c2c2c2" stroke="#008a17"/><text x="110" y="371">?</text>
+    <circle cx="170" cy="368" r="10" fill="#fff" stroke="#008a17"/>
+    <circle cx="230" cy="368" r="10" fill="#fff" stroke="#008a17"/>
+  </g>
+  <text x="300" y="320" font-size="11" fill="#1a1a1a">hide a whole species, predict it from its relatives</text>
+  <text x="300" y="335" font-size="10" fill="#666666">pooling over relatives matters: one neighbour copies its noise</text>
+  <text x="300" y="350" font-size="10" fill="#666666">(taxonomic 1-NN +0.50 worse than E0; congener means near E0)</text>
+
+  <text x="20" y="405" font-size="11" fill="#1a1a1a">The masking pattern defines what the model learns. An axis pays off only if its data reaches the model.</text>
+  <text x="20" y="425" font-size="11" fill="#666666">Test cheaply first: tree as columns or relative means for TabICL; ask Diogo about growth curves.</text>
+</svg>

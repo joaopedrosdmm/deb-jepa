@@ -1,0 +1,157 @@
+{
+  "mode": "tfm",
+  "model": "taxo1nn",
+  "seed": 43,
+  "device": "cpu",
+  "smoke": false,
+  "test_scored": false,
+  "splits_predicted": [
+    "val"
+  ],
+  "dataset_directory": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\data\\processed\\init_net",
+  "input_file": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\data\\trainval.npz",
+  "input_sha256": "16e30b150d8a190cce5c84018f95daaa7ff0d03cf70079815892135d41312607",
+  "data_files": {
+    "init_net.csv": {
+      "sha256": "c69f3cda546068412a64c160c3516c84061cb7d3c5af8756d3d174d231da3d2a",
+      "bytes": 1318886
+    },
+    "train.csv": {
+      "sha256": "557f143a0276cb3b7f702d1f13246ed06dca15e54d78e4756f58a5729b2eecdc",
+      "bytes": 914204
+    },
+    "val.csv": {
+      "sha256": "68f7b46aec099c8e611f7b9383439eca3f83e35c36346086e1512b3827d128c3",
+      "bytes": 196388
+    },
+    "test.csv": {
+      "sha256": "abcb807ce477762b65f907d5787f16a6b11c140cd2889b6e632f782bb446c31e",
+      "bytes": 196384
+    },
+    "types_of_col.json": {
+      "sha256": "025663ec92d917e9b47a7fcfb45d397976e7bea69aec224a86b2370dd0d6cf54",
+      "bytes": 8702
+    }
+  },
+  "export_code_commit": "a13084170dce6b0677747cc56a5af18325b5b95a",
+  "export_source_sha256": {
+    "project_code/train/run_full.py": "f4c03f9f80e18c31096370d7449a8619ec03651aeb16087354981aa4064d82c2",
+    "project_code/train/run_baseline.py": "a48b934056c7e01a7496d8a5de2e912794bcf671b80b626c9dc03518bbc073c8",
+    "project_code/train/train_pytorch_model.py": "94a054beeb2aeb048dedf1f57271fe44f0adf70c79ace099f3ae537cd9d5af0d",
+    "project_code/algorithms/neural_networks.py": "8999e5bd309d3e230cb732c34798c9cbc4e29393133d272f0063ce029536ce90",
+    "project_code/data/prepare_data_pytorch.py": "22e6775c6ba388df3f777f821244a6bbb959f095a714fdbd8af237453df67dde"
+  },
+  "taxonomy_files": {
+    "train.csv": "eee7cf096991e0f4c758dac42173607aa5072fb9fbedb4f9663e8a015a31b45a",
+    "val.csv": "0046a66b67e2f9497199115e6d5f9f002394dc5be91b879d1d1351b1fcdbbffb",
+    "types_of_col.json": "85180e74a890c06ab34ee5a478d6aa25f7e110b1e63014f798351a74b1b8388b"
+  },
+  "training_species": 1647,
+  "fixed_settings": {
+    "n_neighbors": 1,
+    "use_scaling_relationships": true,
+    "output_scaler_type": "none"
+  },
+  "cv_folds": 10,
+  "cv_random_state": 42,
+  "hyperparameter_search": [
+    {
+      "ultimate_weight_factor": 0.001,
+      "deb_model_factor": 0,
+      "cv_logQ": 1.3144966147695243
+    },
+    {
+      "ultimate_weight_factor": 0.001,
+      "deb_model_factor": 0.4,
+      "cv_logQ": 1.3269308973575544
+    },
+    {
+      "ultimate_weight_factor": 0.01,
+      "deb_model_factor": 0,
+      "cv_logQ": 1.3078721092829744
+    },
+    {
+      "ultimate_weight_factor": 0.01,
+      "deb_model_factor": 0.4,
+      "cv_logQ": 1.318961616949044
+    },
+    {
+      "ultimate_weight_factor": 0.1,
+      "deb_model_factor": 0,
+      "cv_logQ": 1.2797935271237546
+    },
+    {
+      "ultimate_weight_factor": 0.1,
+      "deb_model_factor": 0.4,
+      "cv_logQ": 1.2943511502049847
+    },
+    {
+      "ultimate_weight_factor": 0.688,
+      "deb_model_factor": 0,
+      "cv_logQ": 1.2260454197593729
+    },
+    {
+      "ultimate_weight_factor": 0.688,
+      "deb_model_factor": 0.4,
+      "cv_logQ": 1.248253856184857
+    },
+    {
+      "ultimate_weight_factor": 1,
+      "deb_model_factor": 0,
+      "cv_logQ": 1.2198878735176366
+    },
+    {
+      "ultimate_weight_factor": 1,
+      "deb_model_factor": 0.4,
+      "cv_logQ": 1.250604537235307
+    },
+    {
+      "ultimate_weight_factor": 10,
+      "deb_model_factor": 0,
+      "cv_logQ": 1.3338687848403101
+    },
+    {
+      "ultimate_weight_factor": 10,
+      "deb_model_factor": 0.4,
+      "cv_logQ": 1.3465839475084196
+    },
+    {
+      "ultimate_weight_factor": 100,
+      "deb_model_factor": 0,
+      "cv_logQ": 1.5424275515576131
+    },
+    {
+      "ultimate_weight_factor": 100,
+      "deb_model_factor": 0.4,
+      "cv_logQ": 1.572102709593817
+    }
+  ],
+  "chosen": {
+    "ultimate_weight_factor": 1,
+    "deb_model_factor": 0
+  },
+  "code_commit": "47e3f5ea57647b8b5a454e6204ff14b6909a915f",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/tfm/run_taxo1nn.py": "749357d8971d4cffa818b4fbc9e878d15b65c9ea0d38262fef89582f82d16e39",
+    "project_code/algorithms/taxonomic_1nn.py": "75ab63ebc856974f3ec20437d732a5f77062f683d9f58be678316a906af8cdd6"
+  },
+  "environment": {
+    "python": "3.10.22",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.5.1+cu124",
+      "numpy": "1.26.4",
+      "scikit-learn": "1.5.1",
+      "tabpfn": null,
+      "tabicl": null,
+      "autogluon.tabular": null,
+      "huggingface-hub": null,
+      "lightgbm": null,
+      "pytabkit": null,
+      "tabdpt": null,
+      "faiss-cpu": null
+    }
+  },
+  "duration_seconds": 58.59399999999914
+}

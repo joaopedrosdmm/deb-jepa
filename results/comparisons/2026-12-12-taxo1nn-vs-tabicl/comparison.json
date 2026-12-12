@@ -1,0 +1,378 @@
+{
+  "command": "python -m project_code.evaluate.compare_arms --reference TFM-tabicl --arms BL-taxo1nn TabICL+Taxo1NN --seeds 42 43 44 45 46 --overlap configs/same-binomial-overlap.json --output results/comparisons/2026-12-12-taxo1nn-vs-tabicl",
+  "code_commit": "6d71136efd28e4aba47875f5e82c151af7f11844",
+  "working_tree_clean": true,
+  "split": "val",
+  "reference": "TFM-tabicl",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "excluded_overlap_species": [
+    "Alburnoides_eichwaldii_ZarrinGol",
+    "Heteronotia_binoei"
+  ],
+  "averages": {
+    "TabICL+Taxo1NN": [
+      "TFM-tabicl",
+      "BL-taxo1nn"
+    ]
+  },
+  "runs": {
+    "TFM-tabicl": [
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-42",
+        "mode": "tfm",
+        "device": "cuda",
+        "seed": 42,
+        "logQ": 0.7552978487647882,
+        "recorded_logQ": null,
+        "clipped_outputs": 0,
+        "code_commit": "1117d05c485cf35d2c804378a0727bd6abb336e4"
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-43",
+        "mode": "tfm",
+        "device": "cuda",
+        "seed": 43,
+        "logQ": 0.7564792187754465,
+        "recorded_logQ": null,
+        "clipped_outputs": 0,
+        "code_commit": "1117d05c485cf35d2c804378a0727bd6abb336e4"
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-44",
+        "mode": "tfm",
+        "device": "cuda",
+        "seed": 44,
+        "logQ": 0.7585612580676552,
+        "recorded_logQ": null,
+        "clipped_outputs": 0,
+        "code_commit": "1117d05c485cf35d2c804378a0727bd6abb336e4"
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-45",
+        "mode": "tfm",
+        "device": "cuda",
+        "seed": 45,
+        "logQ": 0.756502438279981,
+        "recorded_logQ": null,
+        "clipped_outputs": 0,
+        "code_commit": "1117d05c485cf35d2c804378a0727bd6abb336e4"
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-46",
+        "mode": "tfm",
+        "device": "cuda",
+        "seed": 46,
+        "logQ": 0.7558979388653289,
+        "recorded_logQ": null,
+        "clipped_outputs": 0,
+        "code_commit": "1117d05c485cf35d2c804378a0727bd6abb336e4"
+      }
+    ],
+    "BL-taxo1nn": [
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-42",
+        "mode": "tfm",
+        "device": "cpu",
+        "seed": 42,
+        "logQ": 1.302327981818811,
+        "recorded_logQ": null,
+        "clipped_outputs": 38,
+        "code_commit": "47e3f5ea57647b8b5a454e6204ff14b6909a915f"
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-43",
+        "mode": "tfm",
+        "device": "cpu",
+        "seed": 43,
+        "logQ": 1.302327981818811,
+        "recorded_logQ": null,
+        "clipped_outputs": 38,
+        "code_commit": "47e3f5ea57647b8b5a454e6204ff14b6909a915f"
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-44",
+        "mode": "tfm",
+        "device": "cpu",
+        "seed": 44,
+        "logQ": 1.302327981818811,
+        "recorded_logQ": null,
+        "clipped_outputs": 38,
+        "code_commit": "47e3f5ea57647b8b5a454e6204ff14b6909a915f"
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-45",
+        "mode": "tfm",
+        "device": "cpu",
+        "seed": 45,
+        "logQ": 1.302327981818811,
+        "recorded_logQ": null,
+        "clipped_outputs": 38,
+        "code_commit": "47e3f5ea57647b8b5a454e6204ff14b6909a915f"
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-46",
+        "mode": "tfm",
+        "device": "cpu",
+        "seed": 46,
+        "logQ": 1.302327981818811,
+        "recorded_logQ": null,
+        "clipped_outputs": 38,
+        "code_commit": "47e3f5ea57647b8b5a454e6204ff14b6909a915f"
+      }
+    ],
+    "TabICL+Taxo1NN": [
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-42 + C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-42",
+        "mode": "average",
+        "device": null,
+        "seed": 42,
+        "logQ": 0.9016728189469264,
+        "recorded_logQ": null,
+        "clipped_outputs": null,
+        "code_commit": null
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-43 + C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-43",
+        "mode": "average",
+        "device": null,
+        "seed": 43,
+        "logQ": 0.9022239399232964,
+        "recorded_logQ": null,
+        "clipped_outputs": null,
+        "code_commit": null
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-44 + C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-44",
+        "mode": "average",
+        "device": null,
+        "seed": 44,
+        "logQ": 0.901565144926725,
+        "recorded_logQ": null,
+        "clipped_outputs": null,
+        "code_commit": null
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-45 + C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-45",
+        "mode": "average",
+        "device": null,
+        "seed": 45,
+        "logQ": 0.9018498543011079,
+        "recorded_logQ": null,
+        "clipped_outputs": null,
+        "code_commit": null
+      },
+      {
+        "run": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\tabicl\\seed-46 + C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\BL\\taxo1nn\\seed-46",
+        "mode": "average",
+        "device": null,
+        "seed": 46,
+        "logQ": 0.9010154036552654,
+        "recorded_logQ": null,
+        "clipped_outputs": null,
+        "code_commit": null
+      }
+    ]
+  },
+  "arms": {
+    "TFM-tabicl": {
+      "all": {
+        "per_seed_logQ": [
+          0.7552978487647882,
+          0.7564792187754465,
+          0.7585612580676552,
+          0.756502438279981,
+          0.7558979388653289
+        ],
+        "per_seed_mean": 0.75654774055064,
+        "per_seed_sd": 0.0012293770808119065,
+        "seed_averaged_logQ": 0.7560902913039688,
+        "seed_averaged_per_parameter": {
+          "p_Am": 0.6633001623245478,
+          "kap": 0.08716677326617552,
+          "v": 0.33959726623005687,
+          "p_M": 0.825900810101634,
+          "E_Hb": 0.91139352147,
+          "E_Hj": 1.8832125022732669,
+          "E_Hp": 0.855634318027364,
+          "k_J": 0.770182497240679,
+          "s_M": 0.46842477080199485
+        },
+        "species": 353
+      },
+      "without_overlap": {
+        "per_seed_logQ": [
+          0.7557328669295091,
+          0.7567694340280346,
+          0.7589241873589365,
+          0.7568276038838738,
+          0.7561086884925499
+        ],
+        "per_seed_mean": 0.7568725561385808,
+        "per_seed_sd": 0.0012353370808358608,
+        "seed_averaged_logQ": 0.7564123722118221,
+        "seed_averaged_per_parameter": {
+          "p_Am": 0.6635777249456574,
+          "kap": 0.08418793782116152,
+          "v": 0.3399305397677054,
+          "p_M": 0.8207613212960327,
+          "E_Hb": 0.9101862854407591,
+          "E_Hj": 1.888655837573045,
+          "E_Hp": 0.8600501753428408,
+          "k_J": 0.770182497240679,
+          "s_M": 0.47017903047851844
+        },
+        "species": 351
+      }
+    },
+    "BL-taxo1nn": {
+      "all": {
+        "per_seed_logQ": [
+          1.302327981818811,
+          1.302327981818811,
+          1.302327981818811,
+          1.302327981818811,
+          1.302327981818811
+        ],
+        "per_seed_mean": 1.302327981818811,
+        "per_seed_sd": 0.0,
+        "seed_averaged_logQ": 1.3023279818188107,
+        "seed_averaged_per_parameter": {
+          "p_Am": 1.1348311782939493,
+          "kap": 0.15301125218461464,
+          "v": 0.4695268090037529,
+          "p_M": 1.2713135026839717,
+          "E_Hb": 2.0279190194671846,
+          "E_Hj": 3.1989193172740333,
+          "E_Hp": 1.4939584159970694,
+          "k_J": 1.3207274063723438,
+          "s_M": 0.6507449350923786
+        },
+        "species": 353,
+        "seed_averaged_gap": 0.546237690514842,
+        "gap_ci95": {
+          "low": 0.4395876991431855,
+          "high": 0.6581858428313225,
+          "draws": 10000,
+          "dropped_draws": 0,
+          "seed": 0
+        },
+        "verdict": "worse",
+        "per_seed_gap_mean": 0.5457802412681709,
+        "seeds_better_than_reference": 0
+      },
+      "without_overlap": {
+        "per_seed_logQ": [
+          1.3036564827167025,
+          1.3036564827167025,
+          1.3036564827167025,
+          1.3036564827167025,
+          1.3036564827167025
+        ],
+        "per_seed_mean": 1.3036564827167025,
+        "per_seed_sd": 0.0,
+        "seed_averaged_logQ": 1.3036564827167028,
+        "seed_averaged_per_parameter": {
+          "p_Am": 1.1389014930213084,
+          "kap": 0.1490515139418234,
+          "v": 0.4692238612779792,
+          "p_M": 1.2696763026061446,
+          "E_Hb": 2.0295393952678356,
+          "E_Hj": 3.201432892815495,
+          "E_Hp": 1.498000819852286,
+          "k_J": 1.3207274063723438,
+          "s_M": 0.6563546592951074
+        },
+        "species": 351,
+        "seed_averaged_gap": 0.5472441105048806,
+        "gap_ci95": {
+          "low": 0.4404836575987062,
+          "high": 0.6573586771817957,
+          "draws": 10000,
+          "dropped_draws": 0,
+          "seed": 0
+        },
+        "verdict": "worse",
+        "per_seed_gap_mean": 0.5467839265781217,
+        "seeds_better_than_reference": 0
+      }
+    },
+    "TabICL+Taxo1NN": {
+      "all": {
+        "per_seed_logQ": [
+          0.9016728189469264,
+          0.9022239399232964,
+          0.901565144926725,
+          0.9018498543011079,
+          0.9010154036552654
+        ],
+        "per_seed_mean": 0.9016654323506643,
+        "per_seed_sd": 0.00044118918803033916,
+        "seed_averaged_logQ": 0.9015637984067459,
+        "seed_averaged_per_parameter": {
+          "p_Am": 0.7943639707125756,
+          "kap": 0.10736242895031696,
+          "v": 0.36638521657712075,
+          "p_M": 0.9398384227380268,
+          "E_Hb": 1.2468071718155698,
+          "E_Hj": 2.208650529138473,
+          "E_Hp": 1.0257498777335081,
+          "k_J": 0.9140379288218344,
+          "s_M": 0.5108786391732884
+        },
+        "species": 353,
+        "seed_averaged_gap": 0.14547350710277718,
+        "gap_ci95": {
+          "low": 0.09026836136531954,
+          "high": 0.20384202307760646,
+          "draws": 10000,
+          "dropped_draws": 0,
+          "seed": 0
+        },
+        "verdict": "worse",
+        "per_seed_gap_mean": 0.14511769180002432,
+        "seeds_better_than_reference": 0
+      },
+      "without_overlap": {
+        "per_seed_logQ": [
+          0.9017917859804376,
+          0.9022691673076149,
+          0.9016339867299368,
+          0.9019047717710941,
+          0.9010213383509755
+        ],
+        "per_seed_mean": 0.9017242100280118,
+        "per_seed_sd": 0.0004572516612596522,
+        "seed_averaged_logQ": 0.901622022920065,
+        "seed_averaged_per_parameter": {
+          "p_Am": 0.795941318505917,
+          "kap": 0.10381915034028016,
+          "v": 0.36615486937990843,
+          "p_M": 0.9358121385094811,
+          "E_Hb": 1.2457439462673545,
+          "E_Hj": 2.209763334726031,
+          "E_Hp": 1.0291847697700856,
+          "k_J": 0.9140379288218344,
+          "s_M": 0.5141407499596912
+        },
+        "species": 351,
+        "seed_averaged_gap": 0.14520965070824288,
+        "gap_ci95": {
+          "low": 0.09062869627996459,
+          "high": 0.20235295068982692,
+          "draws": 10000,
+          "dropped_draws": 0,
+          "seed": 0
+        },
+        "verdict": "worse",
+        "per_seed_gap_mean": 0.144851653889431,
+        "seeds_better_than_reference": 0
+      }
+    }
+  }
+}

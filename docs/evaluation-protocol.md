@@ -205,6 +205,53 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   on both models' 20 out-of-fold predictions); "tie" means no measurable
   complementarity, and that stack is not run; "worse" would mean averaging
   harms, against expectation, and is reported as found.
+- **Taxonomic 1-NN (`BL-taxo1nn`) and TabICL + taxonomic 1-NN
+  (`TabICL+Taxo1NN`)** (approved by João; written 12 December 2026, before any
+  taxonomic 1-NN prediction on validation species): Diogo's
+  `TaxonomicKNNRegressor` (`project_code/algorithms/taxonomic_1nn.py`, 1
+  neighbour, scaling relationships on). It predicts a species' parameters from
+  its taxonomically nearest training species: a distance of shared genus,
+  family, order, class and phylum, plus `ultimate_weight_factor` × |difference
+  of log ultimate weight|, plus a large penalty on differing values of
+  parameters that are fixed (not estimated) for the query, plus
+  `deb_model_factor` × the number of the two species that have metamorphosis.
+  The neighbour's parameters are rescaled to the query's body size (p_Am by
+  z, maturity levels by z³). It uses no traits other than ultimate weight and
+  model type, so it is an almost independent information source: taxonomy.
+  Data: `data/processed/taxo1nn/{train,val}.csv`, the same 1,647 / 353
+  species as D0; the test file is never read. Hyperparameters: the grid
+  `ultimate_weight_factor` ∈ {0.001, 0.01, 0.1, 0.688, 1, 10, 100} ×
+  `deb_model_factor` ∈ {0, 0.4}, chosen by the lowest mean logQ of Diogo's
+  evaluator (`evaluate_config`, 10-fold CV, `random_state=42`) on the
+  training species only. Diogo's values (0.688, 0.4) are in the grid, and
+  their CV score is reported; they are not taken as given, because his own
+  calibration pooled training and validation species. Before prediction, the
+  values of estimated parameters are removed from the validation inputs (the
+  model reads only fixed ones). Predictions are mapped to E0's ten outputs
+  and written like a foundation-model run through
+  `project_code.tfm.run_taxo1nn`, CPU, seeds 42–46. The model is
+  deterministic, so the five seeds are identical (seed sd = 0) and this arm
+  gains nothing from seed averaging, unlike E0 (−0.016). `TabICL+Taxo1NN`:
+  no new training; for each seed, the equal-weight mean in log-parameter
+  space of TabICL's and the 1-NN's predictions, weights 1/2 not tuned.
+  Readings, with the rule above: `BL-taxo1nn` against E0 (the main reading:
+  does taxonomy alone match 34 traits?), against TabICL and against
+  `ST-tabicl-only`; `TabICL+Taxo1NN` against TabICL (does the tree add what
+  TabICL lacks?) and against E0. Exploratory, not decisive: results by the
+  closest rank each validation species shares with a training species
+  (genus 174, family 120, order 41, farther 18), and the correlation of the
+  two models' residuals. Caveats stated in advance: (1) not blind: a
+  leave-one-out check within training species on 12 December found the mean
+  of the other congeners' parameters about as accurate as E0 (0.88 against
+  E0's 0.80 on validation; different sets), so the 1-NN alone is expected
+  near E0 and below TabICL; (2) the average is the cheaper of two possible
+  combinations; a stack is not pre-registered here. Interpretation stated in
+  advance: the average "better" than TabICL means the tree carries
+  information TabICL's inputs lack, and the 1-NN's predictions become an
+  input for the correction-only head and tree columns become a priority;
+  "tie" means no measurable gain from the tree in this form (a learned
+  combination might still help, but is not promised); "worse" means
+  averaging with a weaker model harms, which is reported as found.
 
 ## Devices
 

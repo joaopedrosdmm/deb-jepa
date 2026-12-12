@@ -9,7 +9,9 @@ future work); background for the cross-domain encoder in
 [06-future-work.md](06-future-work.md).
 **Sources.** The 12 December session; this repo's results
 ([01](01-principle-and-results.md)); the papers in [references.md](references.md).
-Models named below are cited from memory and marked so.
+Models named below are cited from memory and marked so. Follow-up:
+how time-series and graph foundation models are built, and lessons from BERT,
+in [11-sequence-graph-and-bert-lessons.md](11-sequence-graph-and-bert-lessons.md).
 
 ## 1. Same storage, different structure
 

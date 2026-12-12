@@ -251,7 +251,9 @@ not recorded; it is step 5 of §11. Open D1 questions for Diogo are 10–14 in
 
 See also [10-data-structure-and-jepa.md](10-data-structure-and-jepa.md) (12 Dec): species
 sit between a table and a graph; the tree as plain columns for TabICL is the cheapest test
-before a tree-aware T-JEPA.
+before a tree-aware T-JEPA. A pairing task ("sister or cousin?") with close-relative
+negatives is a cheap tree-based pretraining task
+([11 §5](11-sequence-graph-and-bert-lessons.md)).
 
 **Why.** The 34 traits say nothing about ancestry, and ancestry carries much of
 the signal: different species of one genus are almost as similar in their DEB
@@ -308,7 +310,10 @@ support for gains at this scale.
 
 Stocks and sensors are time series, not exchangeable tables: the encoder needs a time axis
 (or lag features) and forward-in-time splits. Design sketch with one attention axis per
-structure in [10-data-structure-and-jepa.md](10-data-structure-and-jepa.md).
+structure in [10-data-structure-and-jepa.md](10-data-structure-and-jepa.md). Existing
+time-series foundation models (Chronos, TimesFM, MOMENT, Moirai) and design lessons from
+BERT (separate value from column identity; dense per-cell signal) are in
+[11-sequence-graph-and-bert-lessons.md](11-sequence-graph-and-bert-lessons.md).
 
 **Why.** João's goal (11 December): a pretraining framework useful beyond
 species, for stock prices, machine sensors or genetic data. What can transfer

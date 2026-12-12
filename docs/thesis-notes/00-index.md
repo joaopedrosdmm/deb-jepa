@@ -27,6 +27,7 @@ and the results log in [evaluation-protocol.md](../evaluation-protocol.md).
 | [08-data.md](08-data.md) | DEB outputs and input traits; D0; overlap check; the 4 December AmP export; D1 design (on hold); pretraining-scale data sources | 2 DEB, 4 Data and protocol |
 | [09-engineering-and-reproducibility.md](09-engineering-and-reproducibility.md) | Training PC, conda envs, Windows fixes, reproducibility rules, scorer, figure pipeline, failures and fixes | 5 Models, appendix |
 | [10-data-structure-and-jepa.md](10-data-structure-and-jepa.md) | Tables vs time series vs graphs (same storage, different symmetry); one T-JEPA with an axis per structure; proposed tests (tree columns, growth curves) | 3 Tabular ML, 7 Conclusions |
+| [11-sequence-graph-and-bert-lessons.md](11-sequence-graph-and-bert-lessons.md) | How time-series and graph foundation models are built; Chronos, TimesFM, MOMENT and Moirai side by side; lessons from BERT, RoBERTa, ALBERT, SpanBERT, ELECTRA and DeBERTa; whether next-sentence prediction transfers to tables or time series | 3 Tabular ML, 7 Conclusions |
 | [references.md](references.md) | Papers, models, datasets and packages, with links, suggested BibTeX keys and how each was verified | Bibliography |
 
 ## The story of the session in one page
@@ -75,6 +76,11 @@ and the results log in [evaluation-protocol.md](../evaluation-protocol.md).
    - Discussion: tables, time series and graphs differ in symmetry, not
      storage; one T-JEPA could carry all three as attention axes
      ([10](10-data-structure-and-jepa.md)).
+   - How time-series and graph foundation models are built, and what BERT
+     and its variants teach: data beats objective; continue pretraining an
+     already-pretrained model rather than starting from scratch; choosing the
+     negatives of a pairing task chooses the lesson
+     ([11](11-sequence-graph-and-bert-lessons.md)).
 
 **The thread through all of it:** a model can only use information that
 reaches it, through its inputs, its training rows or its pretraining.
@@ -96,7 +102,7 @@ information. See [01](01-principle-and-results.md#1-the-information-principle).
 | 8–9 Dec | README and diagrams; dashboard architecture; LightGBM and RealMLP baselines; model research and D0/D1 naming | `e2a1a4e5` → `246c8f63` |
 | 10 Dec | `ST-tabicl`; TabPFN-3.5 pre-registration; review fixes; exploratory insights; meeting material and dashboard; meeting with Diogo; `ST-tabicl-only` | `df2fab17` → `c7671ec6` |
 | 11 Dec | D1 plan (side session), then on hold; TabDPT and the `deb-dpt` env; `TFM-tabpfn35`; `ST-tabdpt-only` features and MLP runs; JEPA, LeJEPA, compute and future-work discussion; these notes | `076eb34a` → `39b5e150` |
-| 12 Dec | `ST-tabdpt-only` scored; review and test (no bugs; 4 fixes); insights corrections recomputed; lock files; dashboard headline names ties; TabICL + TabPFN-3.5 average pre-registered and scored (tie); tables vs time series vs graphs | `282ee705` → `87f821f5` |
+| 12 Dec | `ST-tabdpt-only` scored; review and test (no bugs; 4 fixes); insights corrections recomputed; lock files; dashboard headline names ties; TabICL + TabPFN-3.5 average pre-registered and scored (tie); tables vs time series vs graphs; time-series and graph foundation models; lessons from BERT and its variants | `282ee705` → `87f821f5` |
 
 ## Corrections made during and after the session
 

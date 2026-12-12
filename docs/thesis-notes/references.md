@@ -181,6 +181,14 @@ uncertain.
 | TFMs: a gradient of openness, Probabl blog (18 Nov 2026) | https://www.probabl.ai/blog/tfms-gradient-of-openness/ | Licence overview | `probabl2026openness` | summary |
 | Hugging Face papers search, "tabular foundation models" | https://huggingface.co/papers?q=Tabular+foundation+models | Literature search | — | summary |
 
+## 9a. Sequence, graph and language-model pretraining (12 Dec)
+
+The 24 papers on time-series and graph foundation models, BERT and its
+variants, contrastive predictive coding and BERT fine-tuning are listed in
+[11-sequence-graph-and-bert-lessons.md, References](11-sequence-graph-and-bert-lessons.md#references).
+Verified? **title** (title and arXiv number checked against the arXiv API on
+12 December; content from memory).
+
 ## 10. Project repositories and documents
 
 | Item | URL / path | Use | Verified? |

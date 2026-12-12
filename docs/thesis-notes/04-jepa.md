@@ -496,5 +496,7 @@ efficiently** information is extracted, never **how much** exists. **What:**
 - Muennighoff et al. 2023 (data-constrained scaling) — https://arxiv.org/abs/2305.16264
 - Jing et al., dimensional collapse, ICLR 2022 — https://arxiv.org/abs/2110.09348
 - Jeon et al. 2026, JEPA recipe for tabular foundation models — https://arxiv.org/abs/2609.25541 (abstract)
+- Time-series and graph foundation models, BERT-family lessons and next-sentence-prediction
+  analogues: [11-sequence-graph-and-bert-lessons.md](11-sequence-graph-and-bert-lessons.md).
 - Further collapse literature (VICReg, RankMe, Drive vs. Decay, ResidualPred, Var-JEPA): see
   [e1-anticollapse-research.md, Sources](../e1-anticollapse-research.md#sources).

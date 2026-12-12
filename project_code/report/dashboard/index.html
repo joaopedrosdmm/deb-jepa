@@ -260,14 +260,18 @@ code{font-size:12px}
   var cands = GAPS.filter(function (r) { return r.block === "all" && r.gap !== null; });
   var best = cands.slice().sort(function (a, b) { return a.gap - b.gap; })[0];
   var nBetter = cands.filter(function (r) { return r.verdict === "better"; }).length;
-  document.getElementById("title").textContent = nBetter ? nBetter + " of " + cands.length + " arms beat E0; " + lab(best.arm) +
-    " leads by " + Math.abs(best.gap).toFixed(3) + " logQ" : "No arm beats E0 yet";
+  // The lowest point estimate is not a verdict against the other arms: name the pre-registered ties it has.
+  var bestTies = PAIR.filter(function (r) { return r.arm === best.arm && r.block === "all" && r.verdict === "tie"; })
+    .map(function (r) { return lab(r.reference); });
+  document.getElementById("title").textContent = nBetter ? nBetter + " of " + cands.length + " arms beat E0; lowest logQ: " +
+    lab(best.arm) + " (" + fmt(best.gap) + " vs E0" + (bestTies.length ? ", ties " + bestTies.join(", ") : "") + ")"
+    : "No arm beats E0 yet";
   document.getElementById("meta").textContent = "Validation split only, seeds " +
     Array.from(new Set(SEEDS.map(function (r) { return r.seed; }))).join(", ") + ". Code " + M.code_commit.slice(0, 8) +
     ". Comparisons: " + M.comparisons.join(", ") + ".";
   var kp = document.getElementById("kpis");
   [["E0 seed-averaged logQ", e0.seed_averaged_logQ.toFixed(4), "the reference MLP on 34 traits"],
-   ["Best arm", lab(best.arm), "gap " + fmt(best.gap) + ", " + best.verdict],
+   ["Lowest logQ", lab(best.arm), "gap " + fmt(best.gap) + " vs E0, " + best.verdict],
    ["Arms better than E0", String(cands.filter(function (r) { return r.verdict === "better"; }).length) + " of " + cands.length, "protocol verdicts"],
    ["Validation species", String(e0.species), "test scored once, at the end"]].forEach(function (k) {
     var d = document.createElement("div"); d.className = "kpi";

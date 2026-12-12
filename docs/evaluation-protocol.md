@@ -186,6 +186,25 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   TabICL's lead and becomes the reference for later arms; "tie" means the
   outside-knowledge gain is not specific to TabICL but a newer model does not
   extend it; "worse" means TabICL stays the bar.
+- **TabICL + TabPFN-3.5 (`TabICL+TabPFN-3.5`)** (approved by João; written 12
+  December 2026, before this average was computed): no new training. For each
+  seed s, the equal-weight mean, in log-parameter space, of TabICL's and
+  TabPFN-3.5's seed-s predictions (the committed `TFM-tabicl` and
+  `TFM-tabpfn35` runs); weights fixed at 1/2, not tuned, as for E0+TabICL.
+  Readings, with the rule above: against TabICL (reference `TFM-tabicl`, the
+  main reading), against TabPFN-3.5 (reference `TFM-tabpfn35`: does the average
+  beat its better-scoring member?) and against E0. Caveats stated in advance:
+  (1) not blind: both members' scores and per-parameter errors are known (they
+  tie, −0.0043), and the exploratory insights of 10 December found TabICL and
+  TabPFN v2 near-duplicates (per-species r = 0.97; their average 0.0015 below
+  TabICL, oracle), so the expected result is a tie; (2) pooling two models
+  doubles the predictions per seed, but seed averaging changes a foundation
+  model's logQ by ≤ 0.001, so ensemble size alone should add little.
+  Interpretation stated in advance: "better" than TabICL means the two models'
+  errors differ enough to cancel, which motivates a learned combination (an MLP
+  on both models' 20 out-of-fold predictions); "tie" means no measurable
+  complementarity, and that stack is not run; "worse" would mean averaging
+  harms, against expectation, and is reported as found.
 
 ## Devices
 

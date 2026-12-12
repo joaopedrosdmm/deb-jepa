@@ -14,10 +14,12 @@
   "TFM-tabpfn35": "results/TFM-final/tabpfn35/seed-{seed}",
   "TFM-mitra": "results/TFM-final/mitra/seed-{seed}",
   "BL-lightgbm": "results/BL-final/lightgbm/seed-{seed}",
+  "BL-taxo1nn": "results/BL-final/taxo1nn/seed-{seed}",
   "BL-realmlp": "results/BL-final/realmlp/seed-{seed}",
   "ST-tabicl": "results/ST-final/tabicl/seed-{seed}/downstream",
   "ST-tabicl-only": "results/ST-final/tabicl-only/seed-{seed}/downstream",
   "ST-tabdpt-only": "results/ST-final/tabdpt-only/seed-{seed}/downstream",
   "E0+TabICL": {"average": ["E0", "TFM-tabicl"]},
-  "TabICL+TabPFN-3.5": {"average": ["TFM-tabicl", "TFM-tabpfn35"]}
+  "TabICL+TabPFN-3.5": {"average": ["TFM-tabicl", "TFM-tabpfn35"]},
+  "TabICL+Taxo1NN": {"average": ["TFM-tabicl", "BL-taxo1nn"]}
 }

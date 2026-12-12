@@ -1,0 +1,22 @@
+arm,seeds,mode,run_pattern,label,group,inputs,encoder,pretraining,training
+E0,5,full,results/E0/seed-{seed},E0,Reference,34 traits,none,none,"MLP, Diogo's recipe (675 epochs)"
+TFM-tabicl,5,tfm,results/TFM/tabicl/seed-{seed},TabICL,Outside knowledge (foundation models),34 traits (in context),"TabICL v2, 28.5 M parameters",synthetic tables (package checkpoint),"in-context, no gradient steps"
+TFM-tabpfn,5,tfm,results/TFM/tabpfn/seed-{seed},TabPFN,Outside knowledge (foundation models),34 traits (in context),"TabPFN v2, 11.1 M parameters",synthetic tables (package checkpoint),"in-context, no gradient steps"
+TFM-tabpfn35,5,tfm,results/TFM/tabpfn35/seed-{seed},TabPFN-3.5,Outside knowledge (foundation models),34 traits (in context),"TabPFN-3.5 (tabpfn 10.3.0, checkpoint tabpfn-v3.5-20260909)",package checkpoint (Prior Labs),"in-context, no gradient steps"
+TFM-mitra,5,tfm,results/TFM/mitra/seed-{seed},Mitra,Outside knowledge (foundation models),34 traits (in context),"Mitra, 75.7 M parameters",synthetic tables (package checkpoint),fine-tuned on our training split
+BL-lightgbm,5,tfm,results/BL/lightgbm/seed-{seed},LightGBM,Same-table baselines,34 traits,LightGBM gradient-boosted trees,none,"per output, 40-draw random search with 5-fold CV inside the training split"
+BL-realmlp,5,tfm,results/BL/realmlp/seed-{seed},RealMLP,Same-table baselines,34 traits,RealMLP-TD (pytabkit 1.8.0),none,"per output, tuned defaults, 5-fold cross-validated ensemble inside the training split"
+E0+TabICL,5,average,"average of E0, TFM-tabicl",E0 + TabICL,Averages of arms,34 traits,none (E0) and TabICL v2,TabICL: synthetic tables,"none: per-seed mean of E0 and TabICL log predictions, weights 1/2"
+TabICL+TabPFN-3.5,5,average,"average of TFM-tabicl, TFM-tabpfn35",TabICL + TabPFN-3.5,Averages of arms,34 traits,TabICL v2 and TabPFN-3.5,both: synthetic tables,"none: per-seed mean of TabICL and TabPFN-3.5 log predictions, weights 1/2"
+ST-tabicl,5,full,results/ST/tabicl/seed-{seed}/downstream,TabICL → MLP,Stacking,34 traits + 10 TabICL predictions = 44,TabICL v2 (out-of-fold for training species),TabICL: synthetic tables,"MLP, Diogo's recipe, on traits plus cross-fitted TabICL predictions (5 folds)"
+ST-tabicl-only,5,full,results/ST/tabicl-only/seed-{seed}/downstream,"TabICL → MLP, predictions only",Stacking,10 TabICL predictions only = 10,TabICL v2 (out-of-fold for training species),TabICL: synthetic tables,"MLP, Diogo's recipe, on cross-fitted TabICL predictions only (5 folds)"
+ST-tabdpt-only,5,full,results/ST/tabdpt-only/seed-{seed}/downstream,"TabDPT → MLP, predictions only",Stacking,10 TabDPT predictions only = 10,TabDPT v1.3 (out-of-fold for training species),TabDPT: 123 real OpenML tables,"MLP, Diogo's recipe, on cross-fitted TabDPT predictions only (5 folds)"
+E1-noreg,5,full,results/E1/noreg-seed-{seed}/downstream,E1-noreg,Same-table T-JEPA,34 traits + 64 z = 98,"T-JEPA without regulariser, frozen","training split, same 34 traits",MLP
+E1,5,full,results/E1/tjepa-seed-{seed}/downstream,E1,Same-table T-JEPA,34 traits + 64 z = 98,"T-JEPA, frozen","training split, same 34 traits",MLP
+J1,5,joint,results/J1/seed-{seed},J1,Same-table T-JEPA,34 traits + 64 z = 98,"E1-noreg encoder, frozen then trained jointly","training split, same 34 traits",MLP and encoder jointly (LP-FT)
+J1-rand,5,joint,results/J1-rand/seed-{seed},J1-rand,Same-table T-JEPA,34 traits + 64 z = 98,"random encoder, frozen then trained jointly",none,MLP and encoder jointly (LP-FT)
+E1-z,5,full,results/E1-z/seed-{seed}/downstream,E1-z,Same-table T-JEPA,64 z only,"E1-noreg encoder, frozen","training split, same 34 traits",MLP
+J1-z,5,joint,results/J1-z/seed-{seed},J1-z,Same-table T-JEPA,64 z only,"E1-noreg encoder, frozen then trained jointly","training split, same 34 traits",MLP and encoder jointly (LP-FT)
+E1-rand,5,full,results/E1/rand-seed-{seed}/downstream,E1-rand,Random-encoder controls,34 traits + 64 z = 98,"random encoder, frozen",none,MLP
+E1-z-rand,5,full,results/E1-z-rand/seed-{seed}/downstream,E1-z-rand,Random-encoder controls,64 z only,"random encoder, frozen",none,MLP
+J1-z-rand,5,joint,results/J1-z-rand/seed-{seed},J1-z-rand,Random-encoder controls,64 z only,"random encoder, frozen then trained jointly",none,MLP and encoder jointly (LP-FT)

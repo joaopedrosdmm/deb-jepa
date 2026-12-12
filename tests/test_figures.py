@@ -80,6 +80,11 @@ class FakeResults:
                              "class_input": ["class_other" if i % 4 == 0 else "own one-hot" for i in range(len(species))],
                              "nn_distance": np.linspace(0.5, 3.0, len(species))})
 
+    @staticmethod
+    def ranks(species):
+        levels = ["genus"] * 20 + ["family"] * 12 + ["class or farther"] * (len(species) - 32)
+        return pd.DataFrame({"species": species, "taxon_level": levels})
+
     def add_average(self):
         """An averaged arm 'AV' of E0 and X, scored against E0 like the real scorer does."""
         patterns = json.loads(self.arms_config.read_text())
@@ -109,7 +114,7 @@ class FakeResults:
         return bundle.build(output, comparisons_dir=self.comparisons, arms_config=self.arms_config,
                             descriptions_path=self.descriptions, overlap_path=self.overlap,
                             taxonomy_csv=self.taxonomy, predict=self.predict, overview=self.overview,
-                            features=self.features)
+                            features=self.features, ranks=self.ranks)
 
 
 class BundleTests(unittest.TestCase):
@@ -221,12 +226,16 @@ class BundleTests(unittest.TestCase):
         self.assertAlmostEqual(float(bundle._group_scores(err)), ca.logq(err), places=12)
         self.assertEqual(len(whole), 4)
         self.assertIn("nn_distance", sp.columns)
+        # The closest-relative facet keeps the rank order and drops ranks with no species (here: order).
+        tl = bd[(bd["facet"] == "taxon_level") & (bd["arm"] == "X")]
+        self.assertEqual(tl["level"].tolist(), ["genus", "family", "class or farther"])
+        self.assertEqual(tl["species"].tolist(), [20, 12, len(SPECIES) - 32])
 
     def test_identical_arm_has_zero_breakdown_gap(self):
         errors = pd.DataFrame({"arm": ["E0", "Y"] * 4, "species": ["a", "a", "b", "b", "c", "c", "d", "d"],
                                "parameter": PARAMETER_COLS[0], "abs_error": [0.1, 0.1, 0.4, 0.4, 0.2, 0.2, 0.3, 0.3]})
         sp = pd.DataFrame({"species": list("abcd"), "class": "Aves", "model": "std", "class_input": "own one-hot",
-                           "nn_distance": [1.0, 2.0, 3.0, 4.0]})
+                           "nn_distance": [1.0, 2.0, 3.0, 4.0], "taxon_level": "genus"})
         bd = bundle.breakdown(errors, sp, ["E0", "Y"], min_level=1, draws=200)
         y = bd[bd["arm"] == "Y"]
         self.assertTrue((y["gap"] == 0).all() and (y["ci_low"] == 0).all() and (y["ci_high"] == 0).all())
@@ -260,6 +269,18 @@ class BundleTests(unittest.TestCase):
 
 
 class SpeciesFeatureTests(unittest.TestCase):
+    def test_closest_rank_is_the_lowest_shared_rank(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pd.DataFrame({"species": ["t1", "t2"], "genus": ["G1", "G2"], "family": ["F1", "F2"],
+                          "order": ["O1", "O1"]}).to_csv(Path(tmp) / "train.csv", index=False)
+            pd.DataFrame({"species": ["g", "f", "o", "c"], "genus": ["G1", "Gx", "Gy", "Gz"],
+                          "family": ["F1", "F2", "Fy", "Fz"], "order": ["O1", "O1", "O1", "Oz"]}
+                         ).to_csv(Path(tmp) / "val.csv", index=False)
+            r = bundle.closest_rank(["c", "g", "o", "f"], tmp).set_index("species")["taxon_level"]
+            self.assertEqual(r.to_dict(), {"c": "class or farther", "g": "genus", "o": "order", "f": "family"})
+            with self.assertRaisesRegex(ValueError, "not in"):
+                bundle.closest_rank(["g", "absent"], tmp)
+
     def test_distance_and_class_input(self):
         rng = np.random.default_rng(0)
         cols = bundle.DISTANCE_INPUTS

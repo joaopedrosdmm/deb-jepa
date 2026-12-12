@@ -33,6 +33,7 @@ DEFAULTS = {
     "descriptions": ROOT / "configs/arm-descriptions.json",
     "overlap": ROOT / "configs/same-binomial-overlap.json",
     "taxonomy": ROOT / "data/raw/raw_amp_dataset_20261204.csv",
+    "ranks": ROOT / "data/processed/taxo1nn",
 }
 
 
@@ -243,9 +244,33 @@ def species_features(dataset_dir, species):
                          "nn_distance": np.sort(dist, axis=1)[:, :NEIGHBOURS].mean(axis=1)})
 
 
+RANKS = ["genus", "family", "order"]
+RANK_LEVELS = ["genus", "family", "order", "class or farther"]
+
+
+def closest_rank(species, taxo_dir=None):
+    """Lowest taxonomic rank each validation species shares with any training species.
+
+    Read from the taxonomic 1-NN's data (``data/processed/taxo1nn``, same species as D0);
+    ranks above order are pooled into "class or farther".
+    """
+    d = Path(taxo_dir or DEFAULTS["ranks"])
+    train = pd.read_csv(d / "train.csv", index_col=0, usecols=["species", *RANKS])
+    val = pd.read_csv(d / "val.csv", index_col=0, usecols=["species", *RANKS])
+    missing = sorted(set(species) - set(val.index))
+    if missing:
+        raise ValueError(f"{len(missing)} species are not in {d / 'val.csv'}, e.g. {missing[:3]}")
+    val = val.loc[species]
+    level = pd.Series(RANK_LEVELS[-1], index=val.index)
+    for rank in reversed(RANKS):
+        level[val[rank].isin(set(train[rank]))] = rank
+    return pd.DataFrame({"species": species, "taxon_level": level.to_numpy()})
+
+
 MIN_LEVEL = 15
 FACETS = {"class": "Class", "model": "DEB model type", "class_input": "Class in the inputs",
-          "distance_band": "Distance to the training species"}
+          "distance_band": "Distance to the training species",
+          "taxon_level": "Closest relative in training"}
 DISTANCE_BANDS = ["Q1 nearest", "Q2", "Q3", "Q4 farthest"]
 POOLED = ("class", "model")
 
@@ -261,6 +286,9 @@ def facet_levels(sp, min_level=MIN_LEVEL):
         if facet == "distance_band":
             labels = pd.qcut(sp["nn_distance"], 4, labels=DISTANCE_BANDS).astype(str)
             out[facet] = (labels.to_numpy(), DISTANCE_BANDS)
+            continue
+        if facet == "taxon_level":
+            out[facet] = (sp[facet].astype(str).to_numpy(), [lv for lv in RANK_LEVELS if (sp[facet] == lv).any()])
             continue
         labels = sp[facet].astype(str)
         counts = labels.value_counts()
@@ -324,7 +352,7 @@ def data_overview(dataset_dir):
 
 def build(output, comparisons_dir=None, arms_config=None, descriptions_path=None, overlap_path=None,
           taxonomy_csv=None, predict=ca.run_predictions, dataset_dir=None, overview=data_overview,
-          features=species_features, command=""):
+          features=species_features, ranks=closest_rank, command=""):
     """Write the bundle CSVs and bundle.js into ``output`` (a fresh folder); return the tables."""
     output = Path(output)
     if output.exists():
@@ -360,7 +388,8 @@ def build(output, comparisons_dir=None, arms_config=None, descriptions_path=None
         report = json.loads((ROOT / patterns[REFERENCE].format(seed=seeds_of[REFERENCE][0]) / "report.json").read_text())
         dataset_dir = report["dataset_directory"]
     sp = species_table(species, overlap, taxonomy_csv or DEFAULTS["taxonomy"])
-    tables["species"] = sp.merge(features(dataset_dir, species), on="species", how="left", validate="one_to_one")
+    sp = sp.merge(features(dataset_dir, species), on="species", how="left", validate="one_to_one")
+    tables["species"] = sp.merge(ranks(species), on="species", how="left", validate="one_to_one")
     tables["breakdown"] = breakdown(errors, tables["species"], order)
     tables["curves"] = curves(order, seeds_of, patterns, modes)
     tables["encoder"] = encoder_traces(order, seeds_of, patterns, modes, desc["arms"])

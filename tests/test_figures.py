@@ -316,6 +316,8 @@ class DashboardWiringTests(unittest.TestCase):
             with self.subTest(arm=w["arm"]):
                 self.assertEqual(w["missing"], [], "wiring names a node or edge the diagram lacks")
                 self.assertIn("In", w["n"]); self.assertIn("O", w["n"])
+                self.assertEqual(len(w["n"]), len(set(w["n"])), "a node is listed twice")
+                self.assertEqual(len(w["e"]), len(set(w["e"])), "an edge is listed twice")
                 into_out = {"MO", "IO", "AO"} & set(w["e"])
                 self.assertEqual(len(into_out), 1, "exactly one path into the output")
                 if w["group"] == "Stacking":

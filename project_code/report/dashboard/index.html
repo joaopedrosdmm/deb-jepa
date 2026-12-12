@@ -525,7 +525,12 @@ code{font-size:12px}
       var ms = members(a).map(arm), w = {n: ["In", "A", "O"], e: ["AO"]};
       ms.forEach(function (m) {
         if (!m) return;
-        if (m.mode === "tfm") { w.n.push("I"); w.e.push("InI", "IA"); w.fm = m; }
+        // Two foundation models share the diagram's one model box: name both.
+        if (m.mode === "tfm") {
+          w.fm = w.fm ? {label: w.fm.label + " + " + m.label, encoder: w.fm.encoder + "; " + m.encoder,
+                         pretraining: w.fm.pretraining + "; " + m.pretraining, training: w.fm.training} : m;
+          if (w.n.indexOf("I") < 0) { w.n.push("I"); w.e.push("InI", "IA"); }
+        }
         else { w.n.push("M"); w.e.push("Raw", "MA"); w.mlp = m; }
       });
       return w;

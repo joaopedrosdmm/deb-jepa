@@ -10,7 +10,7 @@ import pandas as pd
 
 from project_code.evaluate import compare_arms as ca
 from project_code.inference.parameters import PARAMETER_COLS
-from project_code.report import bundle, figures
+from project_code.report import bundle, figures, synthesis_figures
 
 SEEDS = [1, 2]
 SPECIES = [f"Genus_s{i}" for i in range(40)]
@@ -265,6 +265,13 @@ class BundleTests(unittest.TestCase):
         written = figures.render(self.out, Path(self.tmp.name) / "figures")
         names = sorted(p.name for p in written)
         self.assertEqual(names, sorted(f"{n}.{e}" for n in figures.FIGURES for e in ("png", "svg")))
+        self.assertTrue(all(p.stat().st_size > 0 for p in written))
+
+    def test_synthesis_figures_render_from_a_bundle(self):
+        # Arms of the fake bundle that are not in the synthesis channels are skipped, not an error.
+        self.fake.build(self.out)
+        written = synthesis_figures.render(self.out, Path(self.tmp.name) / "synthesis")
+        self.assertEqual(sorted(p.name for p in written), sorted(f"{n}.svg" for n in synthesis_figures.SVG))
         self.assertTrue(all(p.stat().st_size > 0 for p in written))
 
 

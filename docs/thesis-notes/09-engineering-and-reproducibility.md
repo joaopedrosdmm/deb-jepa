@@ -67,10 +67,11 @@ rows, no training of our own); they are compared with E0 as finished
 predictors, never mixed into a checkpoint comparison
 ([`../evaluation-protocol.md#devices`](../evaluation-protocol.md#devices)).
 
-**[gap]** `requirements-tfm-lock.txt` was last written at `3d962fc1` (3 Dec) and
-does not list pytabkit; there is no lock for `deb-dpt` (only the install
-command in [`../training-readiness.md`](../training-readiness.md)). Each run's
-`report.json` does record package versions, so the runs themselves are traceable.
+**Lock files (fixed 12 Dec).** `requirements-tfm-lock.txt` was last written at
+`3d962fc1` (3 Dec) and lacked pytabkit; it was refreshed from the live env on
+12 Dec, and `requirements-dpt-lock.txt` now records `deb-dpt`. Each run's
+`report.json` also records its package versions, so the runs themselves were
+traceable throughout.
 
 ---
 
@@ -205,7 +206,7 @@ Every feature commit was preceded by the full unit suite
 | 4 Dec | Independent agent review of the batch-1 plan | 5 issues (separate gate calls, PowerShell null ExitCode, commit protocol first, dirty-tree risk, `$args` clash) → fixed before launch |
 | 10 Dec | Independent review of stacking | P2 final-test features must equal validated ones; P3 hash/model checks, stricter leak test → `df2fab17` |
 | 10 Dec | Remediation loop, 3 cycles, fresh reviewer + tester in detached worktrees | P2 `--trainval-oof` reference could be a test run; P3 figure overlap, tautological test, wording → `cb99e659`, `83f6ce23` |
-| 10 Dec | Reviews of insights doc and dashboard | Four over-claims and wording findings; dashboard corrected, doc **not yet** |
+| 10 Dec | Reviews of insights doc and dashboard | Four over-claims and wording findings; dashboard corrected; doc corrected on 12 Dec |
 
 | Tests | Milestone | Commit |
 | --- | --- | --- |
@@ -279,13 +280,13 @@ command records with final JSON lines: [`../training-readiness.md`](../training-
 
 ## 11. Open points
 
-- **[gap]** Lock files: pytabkit missing from `requirements-tfm-lock.txt`; no
-  `deb-dpt` lock.
+- Lock files: fixed on 12 Dec (`requirements-tfm-lock.txt` refreshed with
+  pytabkit; `requirements-dpt-lock.txt` added).
 - `ST-tabdpt-only` MLP runs were still running at the end of the session; no
   result recorded here.
 - Final test scoring (once, arms named by João) is built but not run; the
   foundation-model and stacking arms need their `--final-test` refits first.
-- The insights doc still has four over-claims; dashboard wording findings
+- The insights doc has a corrections section (12 Dec); dashboard wording findings
   partly open.
 - Throughput figures for TabICL-scale pretraining on the 3090 (120–370 days)
   are estimates; a 10-minute benchmark would replace them.

@@ -232,17 +232,17 @@ Skill = 1 − error / error of predicting the validation median (an optimistic c
 
 Two kinds of difficulty: (a) **wide range** — E_Hb is well explained (R² ≈ 0.93) yet has large absolute log errors; (b) **little signal in the traits** — v, κ and s_M are barely predictable (skill 0.14–0.36 across arms) and predictions are pulled to the mean (slope ~0.37–0.41), the best fallback when inputs say little; they score well only because they vary little. Reading: the 34 traits mostly carry body size and timing; parameters not set by size need other inputs (open question for Diogo: which traits could carry v, κ, s_M?). The review asked to drop the doc's phrase "the traits carry size, not these" as too strong.
 
-### 4.7 Corrections to the insights doc (from the 10 Dec review; doc not yet updated)
+### 4.7 Corrections to the insights doc (from the 10 Dec review; added to the doc on 12 Dec)
 
 | Claim in the doc | Correction |
 | --- | --- |
-| TabICL's gain grows with distance (r = −0.25) | Spearman −0.06 (−0.055); driven by a few far species |
+| TabICL's gain grows with distance (r = −0.25) | Rank correlation about zero (Spearman 0.03 recomputed on 12 Dec; −0.06 in the review, with the gain's sign flipped); Pearson driven by a few far species |
 | `abj` give 61 % of the lead | `abj` already carry 54.5 % of E0's logQ; 61 % is only slightly above expectation |
-| Every MLP arm overfits before epoch 675 (E0 cost 0.010) | On smoothed curves E0's last epoch is at its best; only E1, J1, ST-tabicl end 0.0085 / 0.0186 / 0.0187 above their best |
+| Every MLP arm overfits before epoch 675 (E0 cost 0.010) | Mostly epoch-to-epoch noise. Smoothed over 25 epochs (12 Dec): E0 ends 0.004 above its best, E1 0.010, J1 0.022, ST-tabicl 0.020 (the review's smoothing gave ≈0, 0.0085, 0.0186, 0.0187) |
 | LightGBM's bias explains much of its deficit | Removing the bias leaves its error almost unchanged |
-| TabICL + TabPFN v2 average: no gain (0.7546 vs 0.7561) | 0.002 better (oracle; not a verdict) |
+| TabICL + TabPFN v2 average: no gain (0.7546 vs 0.7561) | 0.0015 better (oracle; not a verdict) |
 
-Also unverified in the repo: the doc gives r = 0.45 between distance and E0 error, the 5 Dec analysis Spearman 0.28 — likely Pearson vs rank, to reconcile before citing.
+Resolved on 12 Dec: the doc's r = 0.45 between distance and E0 error is Pearson (0.447) and the 5 Dec analysis's 0.28 is Spearman (0.282), on the same data.
 
 ### 4.8 Other exploratory findings worth a sentence in ch. 6
 
@@ -257,4 +257,4 @@ Also unverified in the repo: the doc gives r = 0.45 between distance and E0 erro
 
 - notes-2 (10:51, pre-scorer script) gave E1-noreg CI −0.027 to +0.018, E1-rand −0.011 to +0.040 and E1-noreg gap −0.0010; the committed scorer gives [−0.0246, +0.0181], [−0.0120, +0.0409], −0.0009. Repo values used.
 - notes-6 left the `--model tabdpt` docs-fix commit hash blank; it is `39b5e150`.
-- Insights doc still carries the four over-claims of §4.7.
+- Insights doc: corrections section added on 12 Dec (see §4.7).

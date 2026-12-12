@@ -93,7 +93,7 @@ These matter for honest writing. Each is recorded in the note named.
 | TabICL's target enters only in its last (in-context) block | In `tabicl` 2.2.0 the column embedder also sees the target (`col_target_aware: True`) | [03](03-foundation-models.md) |
 | TabDPT has 78 M parameters (paper) | Its weights file holds 63,040,624 parameters; unresolved | [03](03-foundation-models.md) |
 | The dip at epochs 300–400 is "J1's" | It is J1-z's score; J1's encoder changed almost as much, but its score stayed flat | [04](04-jepa.md) |
-| Insights doc (10 Dec): gain vs distance r = −0.25; "every MLP arm overfits"; 61 % of the lead from abj; LightGBM's bias | Rank correlation −0.06; E0 costs ~0 on smoothed curves; abj already carry 54.5 % of E0's logQ; bias doesn't explain the deficit. The doc itself is not yet corrected | [01](01-principle-and-results.md) |
+| Insights doc (10 Dec): gain vs distance r = −0.25; "every MLP arm overfits"; 61 % of the lead from abj; LightGBM's bias | Rank correlation about zero; smoothed, E0 ends 0.004 above its best; abj already carry 54.5 % of E0's logQ; bias doesn't explain the deficit. The doc now has a corrections section (12 Dec) | [01](01-principle-and-results.md) |
 | Early scratch CIs for E1-noreg and E1-rand (3 Dec, before the scorer) | The committed scorer's intervals are the ones to cite | [01](01-principle-and-results.md) |
 | "10 DEB parameters" | The network has 10 outputs, converted into 9 scored DEB parameters | [08](08-data.md) |
 | LeJEPA saves "about a third" per step | Dropping the teacher pass removes 2 of 8 FLOPs per token: 25 % | [05](05-compute.md) |
@@ -113,6 +113,6 @@ These matter for honest writing. Each is recorded in the note named.
   differ from D0's recalibrated targets (logQ 0.374 / 0.383). Any idea that uses
   their parameters on D0 (for example the masked-parameter prior) mixes two
   calibrations. See [06](06-future-work.md).
-- **Reproducibility gap:** `requirements-tfm-lock.txt` lacks `pytabkit` 1.8.0,
-  and there is no lock file for `deb-dpt`. Each run's `report.json` still
+- **Reproducibility (fixed 12 Dec):** `requirements-tfm-lock.txt` now lists
+  `pytabkit` 1.8.0, and `requirements-dpt-lock.txt` records `deb-dpt`. Each run's `report.json` also
   records its package versions. See [09](09-engineering-and-reproducibility.md).

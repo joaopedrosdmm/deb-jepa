@@ -60,6 +60,7 @@ deb-jepa/
 ├─ tests/
 ├─ environment.yml
 ├─ filepaths.csv
+├─ requirements-dpt-lock.txt
 ├─ requirements-lock.txt
 ├─ requirements-tfm-lock.txt
 └─ requirements.txt
@@ -87,6 +88,7 @@ deb-jepa/
 | `tests/` | tests for the fork's runners, models, comparisons and figures |
 | `environment.yml` | conda environment for the fork (`deb-jepa`) |
 | `filepaths.csv` | central config of local paths (edit to reflect your setup) |
+| `requirements-dpt-lock.txt` | installed package versions of the `deb-dpt` environment (TabDPT only) |
 | `requirements-lock.txt` | installed package versions of the `deb-jepa` environment |
 | `requirements-tfm-lock.txt` | installed package versions of the separate `deb-tfm` environment |
 | `requirements.txt` | Python dependency list |

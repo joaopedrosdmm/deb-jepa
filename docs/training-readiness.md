@@ -589,7 +589,7 @@ conda run -n deb-jepa python -m project_code.train.run_stack --oof results/ST/ta
 huggingface-hub < 2.0, which would break transformers (used by Mitra) in
 `deb-tfm`, so it lives in `deb-dpt`, a clone of `deb-tfm` with only `tabdpt`
 added (`conda create -n deb-dpt --clone deb-tfm`, then `pip install
-tabdpt==1.3.2`). The first run needs `--allow-download` to fetch
+tabdpt==1.3.2`; versions in `requirements-dpt-lock.txt`). The first run needs `--allow-download` to fetch
 `tabdpt1_3.safetensors` (252 MB, Hugging Face `Layer6/TabDPT`).
 
 ```bash

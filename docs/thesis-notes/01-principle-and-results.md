@@ -76,6 +76,7 @@ Seed-averaged logQ = the five seeds' predictions averaged in log space, then sco
 | ST-tabicl | E0 MLP on 34 traits + 10 out-of-fold TabICL predictions (44 inputs) | 0.8041 ± 0.0082 | 0.7850 | −0.0161 [−0.0493, +0.0149] tie | **+0.0289 [+0.0051, +0.0524] worse**, 0/5 | 5/5 | [2026-12-10-st-tabicl](../../results/comparisons/2026-12-10-st-tabicl/summary.md), [-vs-tabicl](../../results/comparisons/2026-12-10-st-tabicl-vs-tabicl/summary.md) | 10 Dec |
 | ST-tabicl-only | E0 MLP on the 10 out-of-fold TabICL predictions only | 0.7723 ± 0.0071 | 0.7569 | −0.0443 [−0.0822, −0.0082] **better** | **+0.0008 [−0.0205, +0.0221] tie**, 0/5 | 5/5 | [2026-12-10-st-tabicl-only](../../results/comparisons/2026-12-10-st-tabicl-only/summary.md), [-vs-tabicl](../../results/comparisons/2026-12-10-st-tabicl-only-vs-tabicl/summary.md) | 10 Dec |
 | ST-tabdpt-only | E0 MLP on the 10 out-of-fold TabDPT predictions only | 0.7806 ± 0.0093 | 0.7685 | −0.0326 [−0.0665, −0.0003] better | **+0.0124 [−0.0134, +0.0414] tie** (0/5 seeds) | 5/5 | [2026-12-11-st-tabdpt-only](../../results/comparisons/2026-12-11-st-tabdpt-only/summary.md), `…-vs-tabicl`, `…-vs-st-tabicl-only` | 11 Dec |
+| TabICL+TabPFN-3.5 | Equal-weight log-space average of TabICL and TabPFN-3.5, per seed | 0.7498 ± 0.0010 | 0.7495 | −0.0516 [−0.0856, −0.0193] **better** | **−0.0065 [−0.0147, +0.0016] tie**, 5/5 lower | 5/5 | [2026-12-12-tabicl-tabpfn35](../../results/comparisons/2026-12-12-tabicl-tabpfn35/summary.md), [-vs-tabicl](../../results/comparisons/2026-12-12-tabicl-tabpfn35-vs-tabicl/summary.md), [-vs-tabpfn35](../../results/comparisons/2026-12-12-tabicl-tabpfn35-vs-tabpfn35/summary.md) | 12 Dec |
 
 Other pre-registered pairwise readings (not vs E0):
 
@@ -86,7 +87,7 @@ Other pre-registered pairwise readings (not vs E0):
 | J1-z vs J1-z-rand | −0.0220 [−0.0440, −0.0003] | **better** (weak; without overlap −0.0215 [−0.0434, −0.0000]) | 4/5 | [2026-12-05-j1z-vs-rand](../../results/comparisons/2026-12-05-j1z-vs-rand/summary.md) |
 | ST-tabicl-only vs ST-tabicl | −0.0281 [−0.0531, −0.0037] | **better** | 5/5 | [2026-12-10-st-tabicl-only-vs-st-tabicl](../../results/comparisons/2026-12-10-st-tabicl-only-vs-st-tabicl/summary.md) |
 
-Scoreboard: 6 of 19 scored arms beat E0 (TabICL, TabPFN v2, TabPFN-3.5, E0+TabICL, ST-tabicl-only, ST-tabdpt-only); none beats TabICL. Without the two same-binomial validation species every verdict above is unchanged (each folder's second table).
+Scoreboard: 7 of 20 scored arms beat E0 (TabICL, TabPFN v2, TabPFN-3.5, E0+TabICL, ST-tabicl-only, ST-tabdpt-only, TabICL+TabPFN-3.5); none beats TabICL. The TabICL+TabPFN-3.5 average has the lowest logQ (0.7495) and the narrowest interval against TabICL ([−0.0147, +0.0016], inside ±0.025). Without the two same-binomial validation species every verdict above is unchanged (each folder's second table).
 
 Not arms: the 2 Dec pretraining-only anti-collapse screen (7 variants × seeds 42–44, scored inside the training split by a 5-fold ridge probe; `results/E1-screen/`, commit `a77694a5`) only selected the no-reg variant for E1-noreg.
 

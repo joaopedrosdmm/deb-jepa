@@ -260,6 +260,7 @@ Under the information principle, 1, 2 and 4 bring new information; 3 and 5 are r
 | ST-tabicl-only | 10 OOF TabICL preds | +0.0008 tie | −0.0443 better | MLP copies TabICL, adds nothing; useful test bench |
 | TFM-tabpfn35 (not a combination; context) | — | −0.0043 tie | −0.0493 better | newer FM ≈ TabICL |
 | ST-tabdpt-only | 10 OOF TabDPT preds | +0.0124 tie | −0.0326 better | real-table prior ≈ TabICL; no gain |
+| TabICL+TabPFN-3.5 | none (fixed ½–½ average) | −0.0065 tie | −0.0516 better | lower on all 9 parameters but within resolution; no measurable complementarity, so the 20-input stack is not run |
 | correction-only head | TabICL + Δ(·) | not run | not run | proposed next |
 
 No combination of the models we have beats TabICL. That is what the information principle predicts: combining reroutes information the members already hold.

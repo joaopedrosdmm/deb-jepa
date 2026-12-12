@@ -61,6 +61,10 @@ information is tested with. Two further constraints shape every item:
 
 ## 1. Free average of TabICL and TabPFN-3.5 (and possibly TabDPT)
 
+**Done 12 Dec:** pre-registered (`9fbc7162`) and scored (`e37d3e4e`). The average ties TabICL
+(−0.0065 [−0.0147, +0.0016], lower on all 9 parameters, 5/5 seeds), so the 20-input stack
+is not run. The reasoning below is kept as written before the result.
+
 **Why.** An average of two models can only gain where their errors point in
 opposite directions. Because logQ is a mean of |log error|, the triangle
 inequality gives |(a + b)/2| ≤ (|a| + |b|)/2 for every species and parameter:
@@ -245,6 +249,10 @@ not recorded; it is step 5 of §11. Open D1 questions for Diogo are 10–14 in
 
 ## 6. Phylogeny as input
 
+See also [10-data-structure-and-jepa.md](10-data-structure-and-jepa.md) (12 Dec): species
+sit between a table and a graph; the tree as plain columns for TabICL is the cheapest test
+before a tree-aware T-JEPA.
+
 **Why.** The 34 traits say nothing about ancestry, and ancestry carries much of
 the signal: different species of one genus are almost as similar in their DEB
 parameters (median |ln ratio| 0.43) as strains of one species, against 1.47 for
@@ -297,6 +305,10 @@ support for gains at this scale.
 ---
 
 ## 8. Cross-domain, column-agnostic encoder with LeJEPA
+
+Stocks and sensors are time series, not exchangeable tables: the encoder needs a time axis
+(or lag features) and forward-in-time splits. Design sketch with one attention axis per
+structure in [10-data-structure-and-jepa.md](10-data-structure-and-jepa.md).
 
 **Why.** João's goal (11 December): a pretraining framework useful beyond
 species, for stock prices, machine sensors or genetic data. What can transfer

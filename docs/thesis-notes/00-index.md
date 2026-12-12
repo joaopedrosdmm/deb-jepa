@@ -1,7 +1,7 @@
-# Thesis notes from the 2–11 December 2026 working session
+# Thesis notes from the 2–12 December 2026 working session
 
 **Purpose.** Material for writing the thesis, gathered from one long working
-session on the training PC (2–11 December 2026). Each note covers one theme,
+session on the training PC (2–12 December 2026). Each note covers one theme,
 organized as why / how / what, and explains ideas from first principles.
 Numbers come from committed results, not from the chat.
 **Status.** Notes, not thesis prose. Every claim carries its source: a
@@ -9,7 +9,8 @@ commit, a repository file, or a paper. Estimates and figures read only through
 summaries are marked.
 **Sources.** The session transcript (355 user messages, extracted in six
 chronological slices), the 94 commits on `codex/training-readiness` from
-`fd0caaa6` (2 Dec) to `39b5e150` (11 Dec), `results/comparisons/*/summary.md`,
+`fd0caaa6` (2 Dec) to `39b5e150` (11 Dec), plus the 12 Dec review, fixes and
+average (through `87f821f5`), `results/comparisons/*/summary.md`,
 and the results log in [evaluation-protocol.md](../evaluation-protocol.md).
 
 ## Map to the thesis
@@ -25,6 +26,7 @@ and the results log in [evaluation-protocol.md](../evaluation-protocol.md).
 | [07-decisions-log.md](07-decisions-log.md) | Every decision with date, who decided and why; the 3 and 10 December meetings | 4 Data and protocol, appendix |
 | [08-data.md](08-data.md) | DEB outputs and input traits; D0; overlap check; the 4 December AmP export; D1 design (on hold); pretraining-scale data sources | 2 DEB, 4 Data and protocol |
 | [09-engineering-and-reproducibility.md](09-engineering-and-reproducibility.md) | Training PC, conda envs, Windows fixes, reproducibility rules, scorer, figure pipeline, failures and fixes | 5 Models, appendix |
+| [10-data-structure-and-jepa.md](10-data-structure-and-jepa.md) | Tables vs time series vs graphs (same storage, different symmetry); one T-JEPA with an axis per structure; proposed tests (tree columns, growth curves) | 3 Tabular ML, 7 Conclusions |
 | [references.md](references.md) | Papers, models, datasets and packages, with links, suggested BibTeX keys and how each was verified | Bibliography |
 
 ## The story of the session in one page
@@ -62,6 +64,17 @@ and the results log in [evaluation-protocol.md](../evaluation-protocol.md).
      4 Dec email (`076eb34a`, `8413e6c8`, `f54c776d`).
    - The conceptual work of the session: what JEPA is for, LeJEPA, compute
      estimation, and where new information could come from.
+8. **Closing the foundation-model question (12 Dec).**
+   - `ST-tabdpt-only` ties TabICL (+0.0124): real-table pretraining brings no
+     measurable gain (`3dba45b3`).
+   - The TabICL + TabPFN-3.5 average ties TabICL (−0.0065 [−0.0147, +0.0016]):
+     the two models' errors don't cancel, so the 20-input stack is not run
+     (`9fbc7162` pre-registration, `e37d3e4e` results).
+   - A review of 2–11 Dec found no bugs; four doc and reproducibility fixes
+     (roadmap, insights corrections, lock files, dashboard headline).
+   - Discussion: tables, time series and graphs differ in symmetry, not
+     storage; one T-JEPA could carry all three as attention axes
+     ([10](10-data-structure-and-jepa.md)).
 
 **The thread through all of it:** a model can only use information that
 reaches it, through its inputs, its training rows or its pretraining.
@@ -83,6 +96,7 @@ information. See [01](01-principle-and-results.md#1-the-information-principle).
 | 8–9 Dec | README and diagrams; dashboard architecture; LightGBM and RealMLP baselines; model research and D0/D1 naming | `e2a1a4e5` → `246c8f63` |
 | 10 Dec | `ST-tabicl`; TabPFN-3.5 pre-registration; review fixes; exploratory insights; meeting material and dashboard; meeting with Diogo; `ST-tabicl-only` | `df2fab17` → `c7671ec6` |
 | 11 Dec | D1 plan (side session), then on hold; TabDPT and the `deb-dpt` env; `TFM-tabpfn35`; `ST-tabdpt-only` features and MLP runs; JEPA, LeJEPA, compute and future-work discussion; these notes | `076eb34a` → `39b5e150` |
+| 12 Dec | `ST-tabdpt-only` scored; review and test (no bugs; 4 fixes); insights corrections recomputed; lock files; dashboard headline names ties; TabICL + TabPFN-3.5 average pre-registered and scored (tie); tables vs time series vs graphs | `282ee705` → `87f821f5` |
 
 ## Corrections made during and after the session
 

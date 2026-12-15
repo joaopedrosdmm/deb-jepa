@@ -1,5 +1,7 @@
 # 12. Session synthesis, 2–12 December 2026: every result and idea, from first principles
 
+**Update.** 13–15 December results (relative mean, correction head, tree-column leak) are in note [13](13-tree-arms-and-figures.md).
+
 **Purpose.** One place for everything the 2–12 December session produced: the
 principles, every scored arm, every idea with why it might or might not work,
 the concepts, the analysis questions and the decisions. Each table answers
@@ -146,10 +148,10 @@ Status: **done** (scored), **built** (code exists, not run), **candidate**,
 
 | Idea | What | How | Why it might work | Why it might not | Evidence so far | Cost |
 |---|---|---|---|---|---|---|
-| Relative-mean baseline | Predict from the mean of training relatives at the lowest shared rank | k-NN or rank mean, chosen by CV on training | F7: congener mean ≈ E0 level, far better than one neighbour | Validation species with no close relative fall back to coarse means | F7, F10 | Minutes, CPU |
-| Correction-only head | Small head that adds a correction to TabICL's prediction, starting from zero | Cross-fitted TabICL predictions + optional features; residual output | Keeps TabICL's answer unless evidence says otherwise | `ST-tabicl-only` already kept TabICL's answer and added nothing | `ST-*` arms | ~1 h CPU |
+| Relative-mean baseline | Predict from the mean of training relatives, pooled towards the parent rank | Shrinkage chain, k and size trend chosen by 10-fold CV on training | F7: congener mean looked near E0 | Validation species with no close relative fall back to coarse means | **Done 15 Dec** (`BL-relmean`): 0.947, worse than E0 (+0.146); far better than the 1-NN. See [13](13-tree-arms-and-figures.md) | done |
+| Correction-only head | Small head that adds a correction to TabICL's prediction, starting from zero | Cross-fitted TabICL predictions; zero-initialised residual output | Keeps TabICL's answer unless evidence says otherwise | Nothing learnable in TabICL's predictions alone | **Done 15 Dec** (`ST-tabicl-corr`): ties TabICL; the head chose no correction. Reuse it for new inputs. See [13](13-tree-arms-and-figures.md) | done |
 | Tree as plain columns | Taxonomy (genus/family/order) or phylogenetic eigenvectors as TabICL inputs | Target or frequency encoding inside training | The tree is outside the 34 traits | High-cardinality categories are hard for TabICL; F10 suggests pooling is needed | F7 | Minutes, GPU |
-| Relative means as features | Leave-one-out congener/family means as extra columns | Cross-fitted on training | Brings F7's pooled tree signal to any model | May duplicate what TabICL already infers from size and class | F7 | Minutes |
+| Relative means as features (tree columns) | Relative-mean predictions + closest-relative rank as TabICL columns | **Out of fold** on training rows (leave-one-out leaked, see [13](13-tree-arms-and-figures.md) §4) | Brings the pooled tree signal to the best model | May duplicate what TabICL already infers from the traits | Pre-registered and amended 15 Dec (`TFM-tabicl-taxo`); not run (GPU busy) | Minutes, GPU |
 | Separate abj reporting | Report logQ for abj and std species separately | Facet already in the bundle | abj carries 55 % of the error | Reporting only | F4 | Done in the dashboard; add to the protocol |
 | Per-parameter models | Choose the best model per parameter | Pre-register by training CV | Models differ by parameter | Small gaps, multiple-testing risk | Per-parameter table | Low |
 

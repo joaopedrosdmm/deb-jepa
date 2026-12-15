@@ -625,6 +625,33 @@ The model is deterministic: seeds 42–46 give identical predictions. Score with
 `compare_arms` like any arm; `TabICL+Taxo1NN` is an `{"average": [...]}` entry
 in `configs/arms.json` and needs no run.
 
+### Relative mean, tree columns and correction head — 15 December 2026 (built)
+
+Three runners, pre-registered in `evaluation-protocol.md`:
+
+- `project_code.tfm.run_relmean` (`BL-relmean`, deb-jepa, CPU, about 1 min per
+  seed): shrunk means of training relatives (genus → phylum → global) of E0's
+  standardized log outputs, `k` × `size` chosen by 10-fold CV logQ on training
+  species. Reads `data/processed/taxo1nn/{train,val}.csv` for taxonomy and
+  ultimate weight only. Deterministic; `--smoke` predicts no validation species.
+- `project_code.tfm.augment_taxo` (deb-jepa): writes `results/TFM/data/trainval-taxo.npz`
+  (+ `.json`), the export with 11 tree columns (leave-one-out for training rows),
+  using the setting all `BL-relmean` reports agree on. `run_tfm` then runs on it
+  unchanged (`TFM-tabicl-taxo`, GPU).
+- `project_code.train.run_correction` (`ST-tabicl-corr`, deb-jepa, CPU, one
+  thread): TabICL's cross-fitted predictions plus a zero-initialised, penalised
+  MLP correction; λ and epochs chosen on an inner 80/20 split of training species.
+
+```bash
+conda run -n deb-jepa python -m project_code.tfm.run_relmean --seed 42 --smoke --output results/readiness/relmean-smoke
+conda run -n deb-jepa python -m project_code.tfm.run_relmean --seed 42 --output results/BL/relmean/seed-42
+conda run -n deb-jepa python -m project_code.tfm.augment_taxo
+conda run -n deb-tfm python -m project_code.tfm.run_tfm --model tabicl --seed 42 --data results/TFM/data/trainval-taxo.npz --output results/TFM/tabicl-taxo/seed-42
+conda run -n deb-jepa python -m project_code.train.run_correction --oof results/ST/tabicl-oof/seed-42 --seed 42 --output results/ST/tabicl-corr/seed-42
+```
+
+`TabICL+RelMean` is an `{"average": [...]}` entry and needs no run.
+
 ### Figures
 
 `python -m project_code.report --output results/figures/<date>` rebuilds a data

@@ -253,6 +253,69 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
   combination might still help, but is not promised); "worse" means
   averaging with a weaker model harms, which is reported as found.
 
+- **Relative mean (`BL-relmean`), TabICL with tree columns
+  (`TFM-tabicl-taxo`) and the correction-only head (`ST-tabicl-corr`)**
+  (approved by João on 15 December 2026; written before any of their
+  validation predictions). All three use training labels only for fitting and
+  selection; validation labels enter only the scorer; the test file is never
+  read. Seeds 42–46, the decision rule above.
+  - `BL-relmean` (`project_code.tfm.run_relmean`, CPU). Per output, over the
+    training species where it is observed, the mean of the relatives at each
+    rank is shrunk towards its parent rank's:
+    `m_rank = (sum + k·m_parent) / (n + k)`, from the global training mean
+    through phylum, class, order and family to genus (a rank is identified by
+    its full path, so equal genus names in different families differ). A
+    species whose genus has no observed training relative falls back to the
+    lowest rank it shares. Labels are E0's standardized log outputs from the
+    export (D0's targets, never AmP values); taxonomy and ultimate weight come
+    from `data/processed/taxo1nn/{train,val}.csv`. Grid: `k` ∈ {0, 0.5, 1, 2,
+    5, 10, 20, 50} × `size` ∈ {off, on} (on: a per-output linear trend on
+    standardized log ultimate weight, fitted on training, is removed before
+    shrinking and added back). Selection: the scorer's logQ of 10-fold
+    out-of-fold predictions on the 1,647 training species (folds from
+    `oof.fold_ids`, seed 42; random folds, because D0's validation split is
+    random); ties go to the first grid point (size off first, smaller `k`
+    first). Deterministic: the five seeds are identical (seed sd 0).
+    Readings: against E0 (main: does the pooled tree match 34 traits?) and
+    against TabICL; exploratory: by the closest rank shared with training
+    (genus 174, family 120, order 41, farther 18). `TabICL+RelMean` (equal
+    log-space average, as for the other averages) is exploratory only, against
+    TabICL. Not blind: the leave-one-out check of 12 December (note 12, F7)
+    found congener means at 0.88 (E0 0.80, different sets), so the arm is
+    expected near E0 and far better than `BL-taxo1nn` (1.30). "Worse than E0
+    by much more than that" would point at the shrinkage design, not at the
+    tree.
+  - `TFM-tabicl-taxo` (`project_code.tfm.augment_taxo`, then the unchanged
+    `project_code.tfm.run_tfm --model tabicl`, GPU). The export gains 11
+    columns: `BL-relmean`'s 10 predictions and the closest shared rank (0
+    genus … 5 none). The setting (`k`, `size`) is the one `BL-relmean`'s
+    training-only CV chose, read from its reports (all seeds must agree); no
+    other choice is made. Training rows get leave-one-out columns (their own
+    label and their own presence left out), validation rows use all training
+    species. Limits stated in advance: a training species sees one relative
+    fewer than a validation species would; with `size` on, the weight trend is
+    fitted on all training rows, including the row itself (one of 1,647).
+    Readings: against `TFM-tabicl` (main: "better" means the tree carries
+    information TabICL's 34 inputs lack; "tie" means they already carry it)
+    and against E0. Runs only if the GPU has at least 4 GB free; otherwise it
+    waits, and nothing about it changes.
+  - `ST-tabicl-corr` (`project_code.train.run_correction`, CPU, one thread).
+    Output = TabICL's prediction + δ, where δ is an MLP (10 → 64 → 64 → 10,
+    ReLU) of TabICL's 10 predictions with its last layer initialised at zero.
+    Features: the existing cross-fitted TabICL predictions
+    (`results/ST/tabicl-oof/seed-{seed}`, same seed). Loss: masked MSE on the
+    observed standardized training outputs + λ·mean(δ²); full-batch Adam, lr
+    1e-3. λ ∈ {0, 1e-3, 1e-2, 1e-1, 1} and the epoch count (early stopping on
+    the inner masked MSE, patience 50, at most 2,000 epochs) are chosen on an
+    inner 80/20 split of the training species (`oof.fold_ids` with 5 folds,
+    the run's seed, fold 0 held out); ties go to the smaller λ. The head is
+    then refitted on all training species for the chosen number of epochs.
+    Readings: against `TFM-tabicl` (main; expected "tie": the instrument keeps
+    TabICL's answer) and against `ST-tabicl-only`. "Worse" would point at the
+    recipe or at the out-of-fold training features (TabICL fitted on 80 % of
+    the species) differing from the full-fit validation features; "better"
+    would mean TabICL's 10 outputs carry correctable joint structure.
+
 ## Devices
 
 All E0, E1 and J1 arms train on the training PC's CPU, one thread per run; the

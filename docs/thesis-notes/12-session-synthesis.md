@@ -223,6 +223,7 @@ Status: **done** (scored), **built** (code exists, not run), **candidate**,
 | [figures/synthesis-timeline.svg](figures/synthesis-timeline.svg) | The session, 2–12 December |
 | [figures/principle.svg](figures/principle.svg) | The three information channels |
 | [figures/e1-j1-lpft.svg](figures/e1-j1-lpft.svg) | E1 (frozen z) and J1 (LP-FT) |
+| [figures/gradient-flow-e0-e1-j1.svg](figures/gradient-flow-e0-e1-j1.svg) | E0 vs E1 vs J1 side by side: values, gradients and weight updates; frozen vs trainable; the same 1,647 × 34 table under all three |
 | [figures/stacking.svg](figures/stacking.svg) | Cross-fitted stacking, with and without the traits path |
 | [figures/correction-prior.svg](figures/correction-prior.svg) | Correction-only head with the masked-parameter prior |
 | [figures/combined-tjepa.svg](figures/combined-tjepa.svg) | Combined T-JEPA with row, time and tree axes |

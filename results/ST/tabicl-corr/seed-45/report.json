@@ -1,0 +1,103 @@
+{
+  "mode": "tfm",
+  "model": "tabicl-corr",
+  "seed": 45,
+  "device": "cpu",
+  "smoke": false,
+  "test_scored": false,
+  "splits_predicted": [
+    "val"
+  ],
+  "dataset_directory": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\data\\processed\\init_net",
+  "input_file": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\TFM\\data\\trainval.npz",
+  "input_sha256": "16e30b150d8a190cce5c84018f95daaa7ff0d03cf70079815892135d41312607",
+  "data_files": {
+    "init_net.csv": {
+      "sha256": "c69f3cda546068412a64c160c3516c84061cb7d3c5af8756d3d174d231da3d2a",
+      "bytes": 1318886
+    },
+    "train.csv": {
+      "sha256": "557f143a0276cb3b7f702d1f13246ed06dca15e54d78e4756f58a5729b2eecdc",
+      "bytes": 914204
+    },
+    "val.csv": {
+      "sha256": "68f7b46aec099c8e611f7b9383439eca3f83e35c36346086e1512b3827d128c3",
+      "bytes": 196388
+    },
+    "test.csv": {
+      "sha256": "abcb807ce477762b65f907d5787f16a6b11c140cd2889b6e632f782bb446c31e",
+      "bytes": 196384
+    },
+    "types_of_col.json": {
+      "sha256": "025663ec92d917e9b47a7fcfb45d397976e7bea69aec224a86b2370dd0d6cf54",
+      "bytes": 8702
+    }
+  },
+  "feature_dir": "C:\\Users\\joaop\\OneDrive\\Documentos\\Tese\\deb-jepa\\results\\ST\\tabicl-oof\\seed-45",
+  "feature_sha256": "613c9b3d1230880bd00f745cb18576fdaef66061a95b583d57a1796ac0ae471e",
+  "training_species": 1647,
+  "inner_folds": 5,
+  "lambda_search": [
+    {
+      "lambda": 0.0,
+      "inner_mse": 0.3713182210922241,
+      "best_epoch": 1
+    },
+    {
+      "lambda": 0.001,
+      "inner_mse": 0.3713182210922241,
+      "best_epoch": 1
+    },
+    {
+      "lambda": 0.01,
+      "inner_mse": 0.3713182210922241,
+      "best_epoch": 1
+    },
+    {
+      "lambda": 0.1,
+      "inner_mse": 0.3713182210922241,
+      "best_epoch": 1
+    },
+    {
+      "lambda": 1.0,
+      "inner_mse": 0.3713182210922241,
+      "best_epoch": 1
+    }
+  ],
+  "inner_mse_at_tabicl": 0.3712195158004761,
+  "chosen": {
+    "lambda": 0.0,
+    "inner_mse": 0.3713182210922241,
+    "best_epoch": 1
+  },
+  "settings": {
+    "hidden": 64,
+    "lr": 0.001,
+    "max_epochs": 2000,
+    "patience": 50
+  },
+  "validation_mean_abs_correction": 0.005266967229545116,
+  "code_commit": "cfa142480d3966e7dc2f4eab341e2539effc85f6",
+  "working_tree_clean": true,
+  "source_sha256": {
+    "project_code/train/run_correction.py": "78c520eb76ec3a4fab9955a769a7abd21d7ce83ea35d2f4605100c5009e5f66d"
+  },
+  "environment": {
+    "python": "3.10.22",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "packages": {
+      "torch": "2.5.1+cu124",
+      "numpy": "1.26.4",
+      "scikit-learn": "1.5.1",
+      "tabpfn": null,
+      "tabicl": null,
+      "autogluon.tabular": null,
+      "huggingface-hub": null,
+      "lightgbm": null,
+      "pytabkit": null,
+      "tabdpt": null,
+      "faiss-cpu": null
+    }
+  },
+  "duration_seconds": 4.5310000000172295
+}

@@ -28,12 +28,20 @@ XMAX = 0.16
 SVG = ("synthesis-forest", "synthesis-taxon-level", "synthesis-idea-map", "synthesis-timeline")
 
 
-def forest(t):
-    """Gap to E0 with 95 % CI for every arm, grouped by the information channel it uses."""
+def forest(t, channels=CHANNELS):
+    """Gap to E0 with 95 % CI for every arm, grouped by the information channel it uses.
+
+    Every scored arm must belong to a channel: an arm missing from ``channels`` is an error,
+    so a new arm is never dropped from the figure silently.
+    """
     arms, g = t["arms"], t["gaps"]
     g = g[(g["block"] == "all") & (g["reference"] == "E0") & g["gap"].notna()].set_index("arm")
+    listed = {a for _, members in channels for a in members}
+    unlisted = sorted(set(g.index) - listed)
+    if unlisted:
+        raise ValueError(f"arms not in any synthesis channel: {unlisted}; add them to CHANNELS")
     rows = []
-    for name, members in CHANNELS:
+    for name, members in channels:
         present = [a for a in members if a in g.index]
         if present:
             rows += [("head", name)] + [("arm", a) for a in present]
@@ -184,12 +192,12 @@ def timeline():
     return fig
 
 
-def render(bundle_dir, out_dir):
+def render(bundle_dir, out_dir, channels=CHANNELS):
     t = F.load(bundle_dir)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     written = []
-    for name, fig in zip(SVG, (forest(t), taxon_level(t), idea_map(), timeline())):
+    for name, fig in zip(SVG, (forest(t, channels), taxon_level(t), idea_map(), timeline())):
         path = out / f"{name}.svg"
         fig.savefig(path, bbox_inches="tight")
         plt.close(fig)

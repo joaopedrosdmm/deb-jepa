@@ -268,12 +268,16 @@ class BundleTests(unittest.TestCase):
         self.assertTrue(all(p.stat().st_size > 0 for p in written))
 
     def test_synthesis_figures_render_from_a_bundle(self):
-        # Arms of the fake bundle that are not in the synthesis channels are skipped, not an error.
         self.fake.build(self.out)
-        written = synthesis_figures.render(self.out, Path(self.tmp.name) / "synthesis")
+        written = synthesis_figures.render(self.out, Path(self.tmp.name) / "synthesis", channels=[("Test", ["X"])])
         self.assertEqual(sorted(p.name for p in written), sorted(f"{n}.svg" for n in synthesis_figures.SVG))
         self.assertTrue(all(p.stat().st_size > 0 for p in written))
 
+
+    def test_synthesis_forest_refuses_an_arm_missing_from_the_channels(self):
+        self.fake.build(self.out)
+        with self.assertRaisesRegex(ValueError, r"not in any synthesis channel: \['X'\]"):
+            synthesis_figures.render(self.out, Path(self.tmp.name) / "synthesis")
 
 class SpeciesFeatureTests(unittest.TestCase):
     def test_closest_rank_is_the_lowest_shared_rank(self):

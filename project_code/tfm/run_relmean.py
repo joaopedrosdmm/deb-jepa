@@ -17,7 +17,7 @@ D0's targets); taxonomy and ultimate weight come from ``data/processed/taxo1nn/{
 (validation rows: inputs only; ``test.csv`` is never read). ``k`` and ``size`` are chosen on the
 training species only, by the scorer's logQ of 10-fold out-of-fold predictions. The output is a
 ``predictions.npz`` + ``report.json`` in mode ``tfm``, scored by ``compare_arms`` like the
-foundation models. Never scores anything. ``features`` also serves ``augment_taxo`` (TFM-tabicl-taxo).
+foundation models. Never scores anything. ``features`` also serves ``augment_taxo`` (TFM-tabicl-taxo; out-of-fold for training rows).
 """
 import argparse
 import json
@@ -124,10 +124,22 @@ def predict(tax_train, logw_train, y, m, tax_query, logw_query, choice, exclude_
     return residual + trend(logw_query)
 
 
-def features(tax_train, logw_train, y, m, tax_val, logw_val, choice):
-    """TabICL columns: leave-one-out relative means and levels for training, full-training ones for validation."""
-    return {"train": (predict(tax_train, logw_train, y, m, tax_train, logw_train, choice, exclude_self=True),
-                      closest_level(tax_train, tax_train, exclude_self=True)),
+def features(tax_train, logw_train, y, m, tax_val, logw_val, choice, folds=CV_FOLDS, seed=CV_SEED):
+    """TabICL columns: out-of-fold relative means and levels for training, full-training ones for validation.
+
+    Training rows are not leave-one-out: within a genus a leave-one-out mean moves against the
+    row's own label (correlation -0.7 to -0.9 on D0), a pattern TabICL could learn and validation
+    rows do not have. Out-of-fold columns (the size trend refitted in each fold) use no label of
+    the row's fold.
+    """
+    ids = oof_mod.fold_ids(len(y), folds, seed)
+    means = np.empty((len(y), np.asarray(y).shape[1]))
+    level = np.empty(len(y), dtype=int)
+    for f in range(folds):
+        fit, held = ids != f, ids == f
+        means[held] = predict(tax_train[fit], logw_train[fit], y[fit], m[fit], tax_train[held], logw_train[held], choice)
+        level[held] = closest_level(tax_train[fit], tax_train[held])
+    return {"train": (means, level),
             "val": (predict(tax_train, logw_train, y, m, tax_val, logw_val, choice),
                     closest_level(tax_train, tax_val))}
 

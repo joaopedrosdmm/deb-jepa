@@ -58,6 +58,19 @@ class AugmentTests(unittest.TestCase):
             again = run_relmean.features(tax, lw, changed, self.saved["m_train"], tax_v, lw_v, CHOICE)
             np.testing.assert_allclose(again["train"][0][row], self.aug["x_train"][row, 34:44], rtol=1e-5, atol=1e-5)
 
+    def test_training_columns_are_out_of_fold(self):
+        self.assertEqual(self.meta["training_columns"], {"scheme": "out-of-fold", "folds": 10, "seed": 42})
+        y = self.saved["y_train"].astype(np.float64)
+        species = {s: self.saved[f"species_{s}"].tolist() for s in ("train", "val")}
+        taxo = run_relmean.load_taxo(species)
+        (tax, lw), (tax_v, lw_v) = taxo["train"], taxo["val"]
+        lw, lw_v = run_relmean.standardize_weight(lw, lw_v)
+        held = run_relmean.oof_mod.fold_ids(len(y), 10, 42) == 3
+        changed = y.copy()
+        changed[held] += 50.0  # every label of one fold
+        again = run_relmean.features(tax, lw, changed, self.saved["m_train"], tax_v, lw_v, CHOICE)
+        np.testing.assert_allclose(again["train"][0][held], self.aug["x_train"][held, 34:44], rtol=1e-5, atol=1e-5)
+
     def test_refuses_to_overwrite(self):
         with self.assertRaisesRegex(ValueError, "already exists"):
             a.augment(self.base, self.out, CHOICE)

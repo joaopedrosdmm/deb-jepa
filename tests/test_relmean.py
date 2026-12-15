@@ -79,11 +79,28 @@ class ShrinkageTests(unittest.TestCase):
                          {"k": 1, "size": "on"})
         np.testing.assert_allclose(pred[0, 0], 0.5 + 2.0 * 3.0)
 
-    def test_features_use_leave_one_out_for_training_rows(self):
-        feats = r.features(self.tax, np.zeros(4), self.y, self.m, self.tax[:1], np.zeros(1), {"k": 0, "size": "off"})
-        self.assertEqual(feats["train"][0][0, 0], 3.0)  # row 0 sees only its congener
-        self.assertEqual(feats["val"][0][0, 0], 2.0)  # a validation query sees both
-        np.testing.assert_array_equal(feats["train"][1], [0, 0, 1, 2])
+    def test_features_are_out_of_fold_for_training_rows(self):
+        choice = {"k": 0, "size": "off"}
+        feats = r.features(self.tax, np.zeros(4), self.y, self.m, self.tax[:1], np.zeros(1), choice, folds=2, seed=0)
+        ids = r.oof_mod.fold_ids(4, 2, 0)
+        for f in range(2):
+            fit, held = ids != f, ids == f
+            np.testing.assert_array_equal(feats["train"][0][held],
+                                          r.predict(self.tax[fit], np.zeros(fit.sum()), self.y[fit], self.m[fit],
+                                                    self.tax[held], np.zeros(held.sum()), choice))
+            np.testing.assert_array_equal(feats["train"][1][held], r.closest_level(self.tax[fit], self.tax[held]))
+        self.assertEqual(feats["val"][0][0, 0], 2.0)  # a validation query sees both congeners
+
+    def test_training_features_ignore_every_label_of_the_rows_fold(self):
+        choice = {"k": 1, "size": "on"}
+        w = np.array([0.1, -0.3, 0.8, 1.2])
+        base = r.features(self.tax, w, self.y, self.m, self.tax[:1], w[:1], choice, folds=2, seed=0)
+        ids = r.oof_mod.fold_ids(4, 2, 0)
+        for f in range(2):
+            changed = self.y.copy()
+            changed[ids == f] += 1000.0
+            again = r.features(self.tax, w, changed, self.m, self.tax[:1], w[:1], choice, folds=2, seed=0)
+            np.testing.assert_allclose(again["train"][0][ids == f], base["train"][0][ids == f])
 
 
 class RunTests(unittest.TestCase):

@@ -4,9 +4,9 @@ Reads the ordinary export (``results/TFM/data/trainval.npz``) and BL-relmean's c
 (``k``, ``size``; chosen by CV on training species only, read from the BL-relmean reports, which
 must all agree). Adds 11 input columns: the 10 relative-mean predictions (``relmean_<output>``,
 standardized log scale) and the lowest rank shared with a training species (``relative_level``,
-0 genus ... 4 phylum, 5 none). Training rows get leave-one-out values (their own label and
-their own presence are left out); validation rows use all training species, as at prediction
-time. Writes a new export ``trainval-taxo.npz`` + ``.json`` with its own hash and the base
+0 genus ... 4 phylum, 5 none). Training rows get out-of-fold values (10 folds, the folds of
+BL-relmean's search; no label of the row's fold is used); validation rows use all training
+species, as at prediction time. Writes a new export ``trainval-taxo.npz`` + ``.json`` with its own hash and the base
 export's data files and provenance, so ``run_tfm`` runs on it unchanged and ``compare_arms``
 scores the result like any foundation-model run. Never reads validation labels or test data.
 """
@@ -72,7 +72,8 @@ def augment(base, output, choice, taxo_dir=run_relmean.TAXO_DIR, sources=()):
         np.savez(fh, **arrays)
     new = {**meta, "npz_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
            "augmented_from": {"file": str(base), "sha256": meta["npz_sha256"]},
-           "tree_columns": names, "relmean_setting": choice, "relmean_reports": list(sources),
+           "tree_columns": names, "relmean_setting": choice,
+           "training_columns": {"scheme": "out-of-fold", "folds": run_relmean.CV_FOLDS, "seed": run_relmean.CV_SEED}, "relmean_reports": list(sources),
            "taxonomy_files": {n: run_tfm.sha256(Path(taxo_dir) / n) for n in run_relmean.TAXO_FILES},
            "augment_code_commit": run_tfm.git_head(), "augment_working_tree_clean": run_tfm.git_clean()}
     new["source_sha256"] = {**meta["source_sha256"],

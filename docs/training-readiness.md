@@ -635,7 +635,7 @@ Three runners, pre-registered in `evaluation-protocol.md`:
   species. Reads `data/processed/taxo1nn/{train,val}.csv` for taxonomy and
   ultimate weight only. Deterministic; `--smoke` predicts no validation species.
 - `project_code.tfm.augment_taxo` (deb-jepa): writes `results/TFM/data/trainval-taxo.npz`
-  (+ `.json`), the export with 11 tree columns (leave-one-out for training rows),
+  (+ `.json`), the export with 11 tree columns (out-of-fold for training rows: 10 folds, seed 42),
   using the setting all `BL-relmean` reports agree on. `run_tfm` then runs on it
   unchanged (`TFM-tabicl-taxo`, GPU).
 - `project_code.train.run_correction` (`ST-tabicl-corr`, deb-jepa, CPU, one

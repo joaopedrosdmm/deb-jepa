@@ -89,9 +89,9 @@ pre-registered.
 
 **Summary of the ledger (F1).** Three tiers, nothing separates within a tier:
 (1) outside pretraining, 0.750–0.769, all better than E0 and all tied with
-TabICL; (2) arms that add no information D0 lacks (plus Mitra), 0.785–0.825, all
-tied with E0; (3) arms that lose information, worse than E0: the random z alone
-(`E1-z-rand`, 0.842) and the taxonomic 1-NN (1.302).
+TabICL; (2) arms that add no information D0 lacks (plus Mitra), 0.785–0.827, all
+tied with E0; (3) worse than E0: the random z alone (`E1-z-rand`, 0.842), the
+taxonomic 1-NN (1.302) and its average with TabICL (`TabICL+Taxo1NN`, 0.902).
 
 ---
 

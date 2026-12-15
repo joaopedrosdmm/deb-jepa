@@ -601,6 +601,30 @@ Test: with `--inputs predictions` the derived dataset's inputs are exactly the
 ten `st_*` columns, aligned by species, with the outputs unchanged and test
 inputs at the placeholder; an unknown `--inputs` value is refused.
 
+### Taxonomic 1-NN (`BL-taxo1nn`) — 12 December 2026 (built and run)
+
+`project_code.tfm.run_taxo1nn` (deb-jepa, CPU, about 1 min per seed) runs
+Diogo's taxonomic 1-NN (`project_code/algorithms/taxonomic_1nn.py`, unchanged)
+as a scorable run. It reads `data/processed/taxo1nn/{train,val}.csv` (never
+`test.csv`), checks that their species equal the export's training and
+validation species, chooses `ultimate_weight_factor` × `deb_model_factor` from a
+fixed 14-point grid by 10-fold cross-validation on the 1,647 training species,
+blanks the values of estimated parameters in the validation queries, and writes
+`predictions.npz` (E0's ten outputs, standardized like a foundation-model run)
+and `report.json` (search table, choice, taxonomy-file hashes). `--smoke` uses
+one grid point, 2 folds and 200 training rows and predicts no validation species.
+`FastTaxonomicKNNRegressor` only vectorizes the distance matrix; a test checks it
+equals Diogo's loops. Pre-registration and readings: `evaluation-protocol.md`.
+
+```bash
+conda run -n deb-jepa python -m project_code.tfm.run_taxo1nn --seed 42 --smoke --output results/readiness/taxo1nn-smoke
+conda run -n deb-jepa python -m project_code.tfm.run_taxo1nn --seed 42 --output results/BL/taxo1nn/seed-42
+```
+
+The model is deterministic: seeds 42–46 give identical predictions. Score with
+`compare_arms` like any arm; `TabICL+Taxo1NN` is an `{"average": [...]}` entry
+in `configs/arms.json` and needs no run.
+
 ### Figures
 
 `python -m project_code.report --output results/figures/<date>` rebuilds a data

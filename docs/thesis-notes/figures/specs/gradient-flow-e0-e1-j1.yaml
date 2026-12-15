@@ -1,0 +1,138 @@
+# Gradient flow in E0, E1 and J1 (version 2, generated).
+# Render:  python <agent-skills>/skills/ml-architecture-figures/scripts/render_figure.py \
+#            docs/thesis-notes/figures/specs/gradient-flow-e0-e1-j1.yaml \
+#            -o docs/thesis-notes/figures/gradient-flow-e0-e1-j1.svg \
+#            --tikz docs/thesis-notes/figures/gradient-flow-e0-e1-j1.tex
+#
+# Sources of every fact drawn here:
+# - shapes: configs/e1_tjepa_noreg.json (hidden 64, 14 token groups, 34 inputs),
+#   configs/hc_initnet.json (DEBNetHC head, 10 outputs); z = mean of the encoder's
+#   tokens (project_code/jepa/joint.py embed / JointDEBNet.encode), head input 34 + 64 = 98.
+# - freezing: JointDEBNet freezes the encoder (requires_grad_(False)); LPFTSchedule
+#   unfreezes it at unfreeze_epoch 337 and adds it to the optimizer at lr 1.1e-5
+#   (results/J1/seed-42/report.json). E1 never unfreezes it.
+# - parameter counts: specs/counts/*.json, made with count_params.py from the seed-42
+#   checkpoints; clamp bounds and z statistics are buffers and are excluded. The
+#   target encoder is an EMA copy: its state dict reports 71,040 values, none trained
+#   by gradient.
+# - results: results/figures/2026-12-12c/bundle/gaps.csv (seed-averaged logQ, 95 % CI).
+title: "What trains in E0, E1 and J1"
+description: "Stage 1 pretrains a T-JEPA encoder on the 1,647 training species. Stage 2: E0 trains an MLP on the 34 traits; E1 adds the frozen encoder's embedding z; J1 also unfreezes the encoder at epoch 337. All three see the same rows, and both E1 and J1 tie with E0."
+canvas: {width: 820, height: 1175, print_width_cm: 16, title_size: 24}
+columns:
+  - {x: 0, width: 273, y: 334, title: "E0", subtitle: "MLP on 34 traits", divider_to: 912}
+  - {x: 273, width: 273, y: 334, title: "E1", subtitle: "+ frozen T-JEPA embedding z", divider_to: 912}
+  - {x: 546, width: 274, y: 334, title: "J1", subtitle: "+ encoder unfrozen at epoch 337", divider_to: 912}
+blocks:
+  # ---- stage 1: T-JEPA pretraining (shared by E1 and J1)
+  - {id: pre_data, kind: data, x: 300, y: 165, w: 70, h: 56, caption: "1,647 × 34"}
+  - {id: pre_enc, kind: module, x: 414, y: 158, w: 120, h: 70, state: trainable, label: "encoder", sublabel: "71,040"}
+  - {id: pre_pred, kind: module, x: 574, y: 158, w: 110, h: 70, state: trainable, label: "predictor", sublabel: "21,824"}
+  - {id: pre_loss, kind: loss, x: 718, y: 165, w: 70, h: 56}
+  - {id: pre_target, kind: box, x: 564, y: 252, w: 130, h: 40, label: "target enc.", sublabel: "EMA, no gradient"}
+  # ---- E0 (centre x 136)
+  - {id: e0_x, kind: tensor, x: 86, y: 375, w: 100, h: 18, shape: [1, 34], name: "x"}
+  - {id: e0_head, kind: module, x: 51, y: 560, w: 170, h: 70, state: trainable, label: "MLP head", sublabel: "34 → 10 · 22,622"}
+  - {id: e0_y, kind: tensor, x: 86, y: 660, w: 100, h: 18, shape: [1, 10], name: "ŷ"}
+  - {id: e0_loss, kind: loss, x: 96, y: 700, w: 80, h: 56}
+  - {id: e0_opt, kind: optimizer, x: 76, y: 790, w: 120, h: 34, label: "optimizer"}
+  # ---- E1 (centre x 410)
+  - {id: e1_x, kind: tensor, x: 360, y: 375, w: 100, h: 18, shape: [1, 34], name: "x"}
+  - {id: e1_enc, kind: module, x: 335, y: 415, w: 150, h: 70, state: frozen, label: "encoder", sublabel: "71,040 · from stage 1", highlight: true}
+  - {id: e1_cat, kind: tensor, x: 360, y: 515, w: 100, h: 18, shape: [1, 98]}
+  - {id: e1_head, kind: module, x: 325, y: 560, w: 170, h: 70, state: trainable, label: "MLP head", sublabel: "98 → 10 · 31,454"}
+  - {id: e1_y, kind: tensor, x: 360, y: 660, w: 100, h: 18, shape: [1, 10], name: "ŷ"}
+  - {id: e1_loss, kind: loss, x: 370, y: 700, w: 80, h: 56}
+  - {id: e1_opt, kind: optimizer, x: 350, y: 790, w: 120, h: 34, label: "optimizer"}
+  # ---- J1 (centre x 683)
+  - {id: j1_x, kind: tensor, x: 633, y: 375, w: 100, h: 18, shape: [1, 34], name: "x"}
+  - id: j1_enc
+    kind: module
+    x: 608
+    y: 415
+    w: 150
+    h: 70
+    state: split
+    label: "encoder"
+    sublabel: "71,040 · from stage 1"
+    highlight: true
+    split: {frac: 0.5, left_label: "ep 0–336", right_label: "ep 337+"}
+  - {id: j1_cat, kind: tensor, x: 633, y: 515, w: 100, h: 18, shape: [1, 98]}
+  - {id: j1_head, kind: module, x: 598, y: 560, w: 170, h: 70, state: trainable, label: "MLP head", sublabel: "98 → 10 · 31,454"}
+  - {id: j1_y, kind: tensor, x: 633, y: 660, w: 100, h: 18, shape: [1, 10], name: "ŷ"}
+  - {id: j1_loss, kind: loss, x: 643, y: 700, w: 80, h: 56}
+  - {id: j1_opt, kind: optimizer, x: 623, y: 790, w: 120, h: 34, label: "optimizer"}
+  # ---- the rows every column sees
+  - {id: rows, kind: data, x: 40, y: 928, w: 740, h: 34, caption: "the same 1,647 training species × 34 traits feed stage 1 and every column"}
+arrows:
+  # stage 1
+  - {kind: value, from: pre_data, to: pre_enc}
+  - {kind: value, from: pre_enc, to: pre_pred}
+  - {kind: value, from: pre_pred, to: pre_loss}
+  - {kind: value, points: [[694, 272], [753, 272], [753, 225]]}
+  - {kind: update, points: [[474, 228], [474, 272], [560, 272]]}
+  - {kind: gradient, points: [[753, 165], [753, 148], [474, 148], [474, 154]]}
+  - {kind: gradient, points: [[629, 148], [629, 154]]}
+  # E0
+  - {kind: value, from: e0_x, to: e0_head}
+  - {kind: value, from: e0_head, to: e0_y}
+  - {kind: value, from: e0_y, to: e0_loss}
+  - {kind: gradient, points: [[96, 728], [26, 728], [26, 595], [47, 595]]}
+  - {kind: update, points: [[196, 807], [246, 807], [246, 595], [225, 595]]}
+  # E1
+  - {kind: value, from: e1_x, to: e1_enc}
+  - {kind: value, from: e1_enc, to: e1_cat}
+  - {kind: value, from: e1_cat, to: e1_head}
+  - {kind: value, from: e1_head, to: e1_y}
+  - {kind: value, from: e1_y, to: e1_loss}
+  - {kind: gradient, points: [[370, 728], [300, 728], [300, 595], [321, 595]]}
+  - {kind: gradient, points: [[300, 595], [300, 503]], no_head: true, stop: [300, 503]}
+  - {kind: update, points: [[470, 807], [520, 807], [520, 595], [499, 595]]}
+  # J1
+  - {kind: value, from: j1_x, to: j1_enc}
+  - {kind: value, from: j1_enc, to: j1_cat}
+  - {kind: value, from: j1_cat, to: j1_head}
+  - {kind: value, from: j1_head, to: j1_y}
+  - {kind: value, from: j1_y, to: j1_loss}
+  - {kind: gradient, points: [[643, 728], [573, 728], [573, 595], [594, 595]]}
+  - {kind: gradient, points: [[573, 595], [573, 450], [598, 450]]}
+  - {kind: update, points: [[743, 807], [793, 807], [793, 595], [772, 595]]}
+  - {kind: update, points: [[793, 595], [793, 450], [768, 450]]}
+texts:
+  - {x: 300, y: 136, text: "Stage 1 · T-JEPA pretraining (used by E1 and J1)", size: 13, color: ink, weight: bold}
+  - {x: 372, y: 185, text: "mask", size: 12}
+  - {x: 480, y: 262, text: "EMA", size: 12, color: update}
+  - {x: 40, y: 308, text: "Stage 2 · training on the DEB targets", size: 13, color: ink, weight: bold}
+  - {x: 192, y: 389, text: "34 traits", size: 12}
+  - {x: 466, y: 389, text: "34 traits", size: 12}
+  - {x: 739, y: 389, text: "34 traits", size: 12}
+  - {x: 466, y: 529, text: "x ⊕ z", size: 12}
+  - {x: 739, y: 529, text: "x ⊕ z", size: 12}
+  - {x: 309, y: 507, text: "stops here", size: 12, color: gradient}
+  - {x: 136, y: 850, text: "updates: head", anchor: middle, color: update}
+  - {x: 410, y: 850, text: "updates: head only", anchor: middle, color: update}
+  - {x: 683, y: 850, text: "updates: head, and encoder", anchor: middle, color: update}
+  - {x: 683, y: 866, text: "from epoch 337 at lr 1.1e-5", anchor: middle, color: update}
+  - {x: 40, y: 1008, text: "Seed-averaged logQ: E0 0.801 · E1 vs E0 +0.003 [−0.026, +0.027], tie · J1 vs E0 +0.000 [−0.036, +0.032], tie", size: 12, color: ink}
+timelines:
+  - x: 573
+    y: 890
+    w: 230
+    h: 20
+    caption: "J1 epochs 0–674"
+    segments:
+      - {frac: 0.4993, state: frozen, label: "0–336 frozen"}
+      - {frac: 0.5007, state: trainable, label: "337–674"}
+panels:
+  - title: "Parameters, from the seed-42 checkpoints"
+    x: 40
+    y: 1024
+    w: 740
+    h: 125
+    label_width: 150
+    value_width: 215
+    rows:
+      - {label: "E0", trainable: 22622}
+      - {label: "E1", trainable: 31454, frozen: 71040}
+      - {label: "J1, epochs 0–336", trainable: 31454, frozen: 71040}
+      - {label: "J1, epochs 337–674", trainable: 102494}

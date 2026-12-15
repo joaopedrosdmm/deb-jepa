@@ -1,0 +1,22 @@
+{
+ "groups": {
+  "tokenizer": {
+   "trainable": 3968,
+   "frozen": 0
+  },
+  "blocks": {
+   "trainable": 67072,
+   "frozen": 0
+  }
+ },
+ "total": {
+  "trainable": 71040,
+  "frozen": 0
+ },
+ "source": {
+  "checkpoint": "encoder.pt",
+  "key": "context_encoder",
+  "frozen_prefixes": [],
+  "skipped_prefixes": []
+ }
+}

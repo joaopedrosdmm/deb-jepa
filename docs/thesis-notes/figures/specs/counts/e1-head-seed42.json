@@ -1,0 +1,24 @@
+{
+ "groups": {
+  "shared_layers": {
+   "trainable": 29184,
+   "frozen": 0
+  },
+  "par_hidden_layers": {
+   "trainable": 2270,
+   "frozen": 0
+  }
+ },
+ "total": {
+  "trainable": 31454,
+  "frozen": 0
+ },
+ "source": {
+  "checkpoint": "checkpoint.pt",
+  "key": "state_dict",
+  "frozen_prefixes": [],
+  "skipped_prefixes": [
+   "clamp"
+  ]
+ }
+}

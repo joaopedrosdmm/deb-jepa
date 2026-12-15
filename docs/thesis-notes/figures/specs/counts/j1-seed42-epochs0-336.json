@@ -1,0 +1,27 @@
+{
+ "groups": {
+  "head": {
+   "trainable": 31454,
+   "frozen": 0
+  },
+  "encoder": {
+   "trainable": 0,
+   "frozen": 71040
+  }
+ },
+ "total": {
+  "trainable": 31454,
+  "frozen": 71040
+ },
+ "source": {
+  "checkpoint": "checkpoint.pt",
+  "key": "state_dict",
+  "frozen_prefixes": [
+   "encoder."
+  ],
+  "skipped_prefixes": [
+   "head.clamp",
+   "z_"
+  ]
+ }
+}

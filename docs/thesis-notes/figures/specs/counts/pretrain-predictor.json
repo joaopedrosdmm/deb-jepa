@@ -1,0 +1,34 @@
+{
+ "groups": {
+  "mask_token": {
+   "trainable": 32,
+   "frozen": 0
+  },
+  "position": {
+   "trainable": 448,
+   "frozen": 0
+  },
+  "inp": {
+   "trainable": 2080,
+   "frozen": 0
+  },
+  "blocks": {
+   "trainable": 17152,
+   "frozen": 0
+  },
+  "out": {
+   "trainable": 2112,
+   "frozen": 0
+  }
+ },
+ "total": {
+  "trainable": 21824,
+  "frozen": 0
+ },
+ "source": {
+  "checkpoint": "encoder.pt",
+  "key": "predictor",
+  "frozen_prefixes": [],
+  "skipped_prefixes": []
+ }
+}

@@ -160,6 +160,14 @@ Details in note [09](09-engineering-and-reproducibility.md).
 | A verdict that can't change doesn't need a rerun | Record the old rule and apply the new one from then on |
 | Generated views need tests on real data | The wiring test caught the correction head drawn wrongly, twice |
 | Several sessions share one checkout | Stage only your own files; wait for the other session's commit before editing a shared file |
+| A summary can be wrong where its sources are right | Check every number in a summary by script against the committed results, at full precision; round once, from the raw value, never from an already rounded one |
+| One example isn't a trend | "Worse further up" generalised from the order and class levels; family went the other way. Read every row of a breakdown before writing its direction |
+
+*Review on 16 December (after this note was written):* a script checked every
+number above against bundle `results/figures/2026-12-16b`; it found three
+slips (a rounding, a commit count and the tree columns' level-by-level
+direction), fixed in `86173e74`. Its lessons are the last two rows of the
+method table in section 7.
 
 ## 8. Open items
 

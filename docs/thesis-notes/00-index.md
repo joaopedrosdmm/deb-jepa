@@ -59,7 +59,8 @@ and the results log in [evaluation-protocol.md](../evaluation-protocol.md).
    - TabICL predictions plus traits → MLP is worse than TabICL: the MLP drifts
      back to E0.
    - TabICL predictions only → MLP ties TabICL: the MLP copies it.
-   - The 10 Dec meeting put D1 on hold until more D0 experiments.
+   - The 10 Dec meeting put D1 on hold until more D0 experiments; those
+     were done by 16 Dec and João sent the D1 email that day.
 7. **Newer foundation models (11 Dec).**
    - TabPFN-3.5 ties TabICL (`25cdebd7`).
    - TabDPT, pretrained on real OpenML tables, runs as `ST-tabdpt-only`.

@@ -240,10 +240,11 @@ under-represents (2,057 fish, 1,233 mammals among the new species).
   all labels). D1-d against D1-E0 is the key thesis comparison: once labels are
   plentiful, does T-JEPA add anything?
 
-**What.** On hold since the 10 December meeting: more D0 experiments first, then
-a new conversation with Diogo and Gonçalo. Which D0 experiments come first was
-not recorded; it is step 5 of §11. Open D1 questions for Diogo are 10–14 in
-[open-questions.md](../open-questions.md); the email to him is an unsent draft.
+**What.** On hold from the 10 December meeting until more D0 experiments were
+done; they are (the tree arms and correction head of 15–16 December, note 13;
+none beats TabICL). João sent the email with the D1 questions (10–14 in
+[open-questions.md](../open-questions.md)) on 16 December 2026; D1 starts after
+the reply from Diogo and Gonçalo.
 
 ---
 
@@ -441,8 +442,8 @@ ideas ledger with why each might or might not work is in
 | 2 | Free average TabICL + TabPFN-3.5 (+ TabDPT) | Costs nothing; tests whether two foundation models make different errors before building any stack | Equal ½ weights in log space per seed, pre-registered before scoring, reference TabICL (§1) |
 | 3 | Correction-only head | Builds the instrument that cannot lose TabICL's answer, so new inputs can be judged | TabICL OOF prediction + zero-initialised, L2-penalised MLP correction; inner-split choices; CPU (§2) |
 | 4 | Masked-parameter prior on top of the correction head (LP-FT) | Brings new information (other species' parameter vectors) to make TabICL's 10 separate guesses consistent | Pretrain on parameter vectors with masking; frozen then unfrozen head; leakage exclusion (§3) |
-| 5 | Decide which D0 experiments precede D1 | The 10 December meeting put D1 on hold until "more D0 experiments", without naming them | Record the list in [next-steps.md](../next-steps.md); link [d1-plan.md](../d1-plan.md) there and in [evaluation-protocol.md](../evaluation-protocol.md) |
-| 6 | Run D1 | The step that can add information D0 cannot; tests "data, not encoder" | Update the email to Diogo (Cc Gonçalo) with the D0 results, João sends it; then D1-E0-old → D1-E0 → D1-TFM → D1-c → D1-d (§5) |
+| 5 | Decide which D0 experiments precede D1 (**done** 16 Dec: tree arms and correction head, note 13) | The 10 December meeting put D1 on hold until "more D0 experiments", without naming them | Record the list in [next-steps.md](../next-steps.md); link [d1-plan.md](../d1-plan.md) there and in [evaluation-protocol.md](../evaluation-protocol.md) |
+| 6 | Run D1 | The step that can add information D0 cannot; tests "data, not encoder" | Email sent by João on 16 Dec; after the reply: D1-E0-old → D1-E0 → D1-TFM → D1-c → D1-d (§5) |
 | 7 | Phylogeny as input | New input information that the 34 traits lack; Diogo's question 3 | Taxonomy columns, then phylogenetic eigenvectors; Graph-JEPA later (§6) |
 | 8 | Scope the cross-domain encoder | João's goal of a framework for other domains; a possible second thesis part | Research note; agree scope with Diogo; LeJEPA, column-agnostic encoder, OpenML subset (§8) |
 | 9 | DEB simulator "think first" note | Only route to large, DEB-aware pretraining data; realism is the risk | After D1; design the sampler and the DEBtool bridge before building (§9, §10) |

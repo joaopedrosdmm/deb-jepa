@@ -52,12 +52,11 @@ errors (E0 and TabICL, `results/figures/2026-12-04/bundle`), not a protocol resu
 
 Plan and evidence: [d1-plan.md](d1-plan.md). Counts are local, read-only checks.
 
-**On hold** (10 December 2026 meeting): more D0 experiments first, then a new
-conversation with Diogo and Gonçalo with new questions. A plain-language email
-with questions 1–3 and 8–14 (not 4, 6, 7) is saved, **not sent**, as a Gmail draft. It
-replies to Diogo's thread "Dataset Add-my-Pet atualizado" (To: Diogo, Cc:
-Gonçalo; written 11 December). Update it with what the D0 experiments show
-before sending.
+**Sent, waiting for the reply.** The 10 December 2026 meeting put D1 on hold
+until more D0 experiments; those are done (through 16 December). The
+plain-language email drafted on 11 December (questions 1–3 and 8–14, not 4, 6,
+7; a reply to Diogo's thread "Dataset Add-my-Pet atualizado", To: Diogo, Cc:
+Gonçalo) was sent by João on 16 December 2026. D1 work starts after the reply.
 
 10. **Renamed and duplicate entries.** 15 rows of the export repeat an old
     species under a newer name with identical inputs (e.g. `Hydrobates_castro` /
@@ -86,6 +85,17 @@ before sending.
   TabICL and TabPFN v2 beat E0 with no training of their own, while every E1 and
   J1 arm ties E0. Treat them as the reference T-JEPA must beat, or as a direction
   of its own? João decides once batch 1 is repeated on the 4 December export.
+
+- **Inconsistent family names in the taxonomic 1-NN data** (found 15 December,
+  not in the sent email). `data/processed/taxo1nn` has `Crocodylidae` and
+  `Crocodilidae` for *Crocodylus*, `Mytilidae ` (trailing space) and `Mytilidae`
+  for *Perna*, *Lates stappersii* under `Latridae`/`Centrarchiformes` while the
+  other *Lates* are `Latidae`/`Centropomiformes`, and `Psittacidae` vs
+  `Psittaculidae` for *Psittacula*. They split a few genera in the tree arms;
+  too few species to change any verdict. Fix in his data, or keep as is?
+- **Growth curves** (not in the sent email). Can AmP's length/weight-at-age data
+  be exported per species? It is the one new source of information available
+  before D1 (thesis note 10).
 
 ## João's to-do
 

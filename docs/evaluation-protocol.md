@@ -304,12 +304,19 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
     *out-of-fold* tree columns instead of leave-one-out ones: the 10 folds of
     `BL-relmean`'s search (`oof.fold_ids`, seed 42); each training row's 10
     means and level use only the other nine folds, with the `size` trend
-    refitted per fold. Reason: on training rows only, a leave-one-out genus
-    mean correlated −0.7 to −0.9 with the row's own label for 8 of the 10
-    outputs (within-genus), a pattern TabICL could learn and that validation
-    rows do not have. The stated limits change accordingly: a training species
-    sees about 10 % fewer relatives than a validation species, and no trend
-    uses its own row. Nothing else changes.
+    refitted per fold. Reason as first stated: on training rows only, a
+    leave-one-out genus mean correlated −0.7 to −0.9 with the row's own label
+    for 8 of the 10 outputs (within-genus). **Corrected 16 December 2026,
+    still before any validation prediction:** that correlation is mechanical
+    (within a genus, feature − genus mean = −(label − genus mean)/(n − 1)) and
+    survives out-of-fold columns almost unchanged (−0.90 → −0.83, −0.78 →
+    −0.74; genera have 2–3 training species, so 10 folds ≈ leave-one-out).
+    Row by row, a leave-one-out column is built as at validation ("mean of the
+    other known relatives"), so it is not shown to be a leak. Out-of-fold
+    columns are kept because they are committed and tested and give nearly the
+    same columns; the within-genus pattern is a stated limit. The limits are: a
+    training species sees about 10 % fewer relatives than a validation species,
+    and no trend uses its own row. Nothing else changes.
   - `ST-tabicl-corr` (`project_code.train.run_correction`, CPU, one thread).
     Output = TabICL's prediction + δ, where δ is an MLP (10 → 64 → 64 → 10,
     ReLU) of TabICL's 10 predictions with its last layer initialised at zero.

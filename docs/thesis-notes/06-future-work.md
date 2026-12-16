@@ -126,8 +126,9 @@ validation features use 100 %). The head is the base for item 3.
 `ST-tabicl-corr` ties TabICL (−0.0002 [−0.0009, +0.0006]) and beats E0
 (−0.0452 [−0.0820, −0.0103], scored for the figures). Held-out error was lowest
 after one epoch for every λ, so the head barely moved: TabICL's predictions alone
-hold no learnable correction. Before reusing it with new inputs, add epoch 0 (no
-correction) as a selection candidate.
+hold no learnable correction. Since 16 December, epoch 0 (no correction) is a
+selection candidate; under that rule 4 of the 5 committed seeds would have kept
+TabICL's answer unchanged.
 
 ---
 

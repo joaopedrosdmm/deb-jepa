@@ -333,6 +333,14 @@ The reference is E0 unless stated otherwise. An arm that ties is reported as
     recipe or at the out-of-fold training features (TabICL fitted on 80 % of
     the species) differing from the full-fit validation features; "better"
     would mean TabICL's 10 outputs carry correctable joint structure.
+    **Code change, 16 December 2026, after scoring:** epoch 0 (the untrained
+    head, i.e. TabICL's prediction unchanged) is now a selection candidate, and
+    ties keep the earlier epoch. The committed runs (seeds 42–46) used the
+    original rule (epochs from 1). Under the new rule, seeds 42, 44, 45 and 46
+    would choose epoch 0 and seed 43 would keep its one epoch (inner MSE
+    0.30170 vs 0.30174 at TabICL). The runs are not redone: the verdict (tie
+    with TabICL) cannot change, since the head moved validation predictions by
+    0.0045–0.0074 on average. The change applies to any later use of the head.
 
 ## Devices
 

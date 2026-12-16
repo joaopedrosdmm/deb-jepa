@@ -13,7 +13,8 @@ Features are the cross-fitted TabICL predictions of ``project_code.tfm.oof`` (ou
 training species, full-fit for validation species), read and checked with
 ``run_stack.load_features``. ``lam`` and the number of epochs are chosen on an inner 80/20 split
 of the training species (seeded; validation labels are never read), then the head is refitted
-on all training species for that many epochs. Writes ``predictions.npz`` + ``report.json`` in
+on all training species for that many epochs. Epoch 0 (no correction: TabICL's prediction) is
+one of the candidates, so the head can choose to change nothing. Writes ``predictions.npz`` + ``report.json`` in
 mode ``tfm``, scored by ``compare_arms`` like the foundation models. Never scores anything.
 """
 import argparse
@@ -56,12 +57,22 @@ def masked_mse(pred, y, m):
     return ((pred - y) ** 2)[m].mean()
 
 
+def evaluate(model, t, y, m):
+    model.eval()
+    with torch.no_grad():
+        return float(masked_mse(model(t)[0], y, m))
+
+
 def train(t, y, m, lam, seed, epochs, t_eval=None, y_eval=None, m_eval=None, patience=PATIENCE):
-    """Full-batch Adam. With an evaluation set, stop early and return the best epoch and its loss."""
+    """Full-batch Adam. With an evaluation set, stop early and return the best epoch and its loss.
+
+    Epoch 0 is a candidate: the untrained head, whose zero last layer returns TabICL's prediction
+    unchanged. Ties keep the earlier epoch, so "no correction" wins unless training strictly helps.
+    """
     torch.manual_seed(seed)
     model = Correction(t.shape[1])
     opt = torch.optim.Adam(model.parameters(), lr=LR)
-    best = (float("inf"), 0)
+    best = (evaluate(model, t_eval, y_eval, m_eval), 0) if t_eval is not None else (float("inf"), 0)
     for epoch in range(1, epochs + 1):
         model.train()
         opt.zero_grad()
@@ -70,9 +81,7 @@ def train(t, y, m, lam, seed, epochs, t_eval=None, y_eval=None, m_eval=None, pat
         loss.backward()
         opt.step()
         if t_eval is not None:
-            model.eval()
-            with torch.no_grad():
-                score = float(masked_mse(model(t_eval)[0], y_eval, m_eval))
+            score = evaluate(model, t_eval, y_eval, m_eval)
             if score < best[0]:
                 best = (score, epoch)
             elif epoch - best[1] >= patience:

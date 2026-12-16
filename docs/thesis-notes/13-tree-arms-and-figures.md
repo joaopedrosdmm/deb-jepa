@@ -91,9 +91,11 @@ of 0.004–0.007 on average.
   first step.
 - The tie therefore says "nothing learnable to correct here". It is **not** a
   test of a trained head.
-- **Review note (P2):** the early stopping never scores epoch 0, the
-  no-correction model. That doesn't change this verdict, but it should be
-  fixed before the head is reused with new inputs.
+- **Review note (P2), fixed 16 December:** the early stopping never scored
+  epoch 0, the no-correction model. It now does, and ties keep "no
+  correction". Under the new rule 4 of the 5 committed seeds (42, 44, 45, 46)
+  would have chosen epoch 0; the runs were not redone because the verdict
+  cannot change.
 
 ## 4. Tree columns for TabICL (`TFM-tabicl-taxo`)
 
@@ -190,14 +192,14 @@ freezes parameters. A hand-drawn figure is right only on the day it is drawn.
 |---|---|
 | D1 email to Diogo | Rewritten in Portuguese in a side session: explains "factor 1.5 vs 2.2" (AmP vs recalibrated labels differ by about half the model's error, in log scale); clearer "well-determined" question on abj `E_Hb` / `E_Hj`; taxonomic-neighbour sentences removed. **Not sent**; the Gmail draft still holds the old text |
 | GPU | Held by another program until 16 December; `TFM-tabicl-taxo` ran once it was free |
-| Review of 13–15 Dec | 137 tests pass. One P1 (leak, §4; withdrawn on 16 December as mechanical, not a shown leak), two P2 (epoch 0 in the correction head; results rows, now added), one P3 (level counts, §2) |
+| Review of 13–15 Dec | 137 tests pass. One P1 (leak, §4; withdrawn on 16 December as mechanical, not a shown leak), two P2 (epoch 0 in the correction head, fixed 16 December; results rows, now added), one P3 (level counts, §2) |
 
 ## 7. What next
 
 | # | What | Why | How | Depends on |
 |---|---|---|---|---|
 | 1 | ~~Run `TFM-tabicl-taxo`~~ | Done 16 December: tie with TabICL (§4) | — | — |
-| 2 | Score epoch 0 in the correction head | Lets the head choose "no correction" honestly; needed before reusing it | Add epoch 0 as a selection candidate; test | Before any new-input head |
+| 2 | ~~Score epoch 0 in the correction head~~ | Done 16 December: epoch 0 is a candidate, with tests | — | — |
 | 3 | Correction head with new inputs | Its purpose: it keeps TabICL's answer unless new information justifies a change | Inputs: D1 or prior features (tree columns showed no signal, #1) | #1, #2 |
 | 4 | Taxonomy spelling | Psittacidae / Psittaculidae, Crocodylidae / Crocodilidae, `Mytilidae ` split pools | Ask Diogo; don't edit his data | Diogo |
 | 5 | D1 email | D1 remains the main new-information lever | João reviews the rewritten draft and sends it himself | João |

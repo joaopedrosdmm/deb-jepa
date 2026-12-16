@@ -37,6 +37,25 @@ class HeadTests(unittest.TestCase):
             self.assertLess(float(held(t)[1].abs().mean()), 0.05)
             self.assertGreater(float(free(t)[1].abs().mean()), 0.5)
 
+    def test_epoch_zero_is_a_candidate_and_wins_when_training_only_hurts(self):
+        torch.manual_seed(0)
+        t = torch.randn(60, 3)
+        m = torch.ones(60, 3, dtype=torch.bool)
+        # Training targets pull away from t; the evaluation targets equal t, so any step hurts.
+        model, (score, epoch) = c.train(t, t + 1.0, m, 0.0, 0, 30, t, t.clone(), m, patience=5)
+        self.assertEqual((epoch, score), (0, 0.0))
+        refit, _ = c.train(t, t + 1.0, m, 0.0, 0, epoch)
+        with torch.no_grad():
+            torch.testing.assert_close(refit(t)[0], t)
+
+    def test_training_is_chosen_when_it_helps(self):
+        torch.manual_seed(0)
+        t = torch.randn(60, 3)
+        m = torch.ones(60, 3, dtype=torch.bool)
+        _, (score, epoch) = c.train(t, t + 1.0, m, 0.0, 0, 30, t, t + 1.0, m, patience=5)
+        self.assertGreater(epoch, 0)
+        self.assertLess(score, 1.0)
+
     def test_select_uses_an_inner_split_of_the_given_rows(self):
         torch.manual_seed(0)
         t = torch.randn(50, 2)

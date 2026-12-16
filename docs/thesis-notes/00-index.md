@@ -30,6 +30,7 @@ and the results log in [evaluation-protocol.md](../evaluation-protocol.md).
 | [11-sequence-graph-and-bert-lessons.md](11-sequence-graph-and-bert-lessons.md) | How time-series and graph foundation models are built; Chronos, TimesFM, MOMENT and Moirai side by side; lessons from BERT, RoBERTa, ALBERT, SpanBERT, ELECTRA and DeBERTa; whether next-sentence prediction transfers to tables or time series | 3 Tabular ML, 7 Conclusions |
 | [12-session-synthesis.md](12-session-synthesis.md) | One-place synthesis of 2–12 December: first principles, every scored arm (what / how / why / reading), analysis findings F1–F10, ideas ledger with why each might or might not work, concepts, decisions; figures in [figures/](figures/) | All chapters (map) |
 | [13-tree-arms-and-figures.md](13-tree-arms-and-figures.md) | 13–16 December: relative-mean baseline, correction head on TabICL, tree columns for TabICL (a tie) and a withdrawn leak finding, figure grammar and the `ml-architecture-figures` skill; what next | 6 Results, 5 Models, Discussion |
+| [14-session-summary-2-16-dec.md](14-session-summary-2-16-dec.md) | One-page review of the whole session, 2–16 December: bottom line, every arm by information channel, timeline, analyses, ideas with why each might or might not work, tools, learnings, open items | All chapters (map) |
 | [references.md](references.md) | Papers, models, datasets and packages, with links, suggested BibTeX keys and how each was verified | Bibliography |
 
 ## The story of the session in one page

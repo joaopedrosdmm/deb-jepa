@@ -1,4 +1,4 @@
-# 13. The tree arms, the correction head and figure grammar, 13–15 December 2026
+# 13. The tree arms, the correction head and figure grammar, 13–16 December 2026
 
 **Purpose.** What the 13–15 December work found and why. It covers three
 pre-registered arms on the tree and on TabICL, a "leak" finding that turned out to
@@ -202,5 +202,40 @@ freezes parameters. A hand-drawn figure is right only on the day it is drawn.
 | 2 | ~~Score epoch 0 in the correction head~~ | Done 16 December: epoch 0 is a candidate, with tests | — | — |
 | 3 | Correction head with new inputs | Its purpose: it keeps TabICL's answer unless new information justifies a change | Inputs: D1 or prior features (tree columns showed no signal, #1) | #1, #2 |
 | 4 | Taxonomy spelling | Psittacidae / Psittaculidae, Crocodylidae / Crocodilidae, `Mytilidae ` split pools | Ask Diogo; don't edit his data | Diogo |
-| 5 | D1 email | D1 remains the main new-information lever | João reviews the rewritten draft and sends it himself | João |
-| 6 | Update notes 01 / 06 / 12 and the dashboard | Keep the map current | After #1 is scored | #1 |
+| 5 | ~~D1 email~~ | Sent by João on 16 December; D1 waits on the reply | — | Diogo, Gonçalo |
+| 6 | ~~Update notes 01 / 06 / 12 and the dashboard~~ | Done 16 December (§8) | — | — |
+
+## 8. 16 December: closing the tree arms
+
+### What was done
+
+| What | Why | How | Result |
+|---|---|---|---|
+| Corrected the tree-column amendment | The "leak" reason was disproved by measurement | Text fixed before any prediction (`4b0ffda5`); out-of-fold columns kept | Pre-registration honest; design unchanged |
+| Ran `TFM-tabicl-taxo` | Last test of whether the tree adds to the traits | Export rebuilt from a clean tree (same sha `b5b51975…`); 5 TabICL seeds, about 12 s each | Tie with TabICL (§4) |
+| Figures and dashboard through 16 Dec | Keep the map current (plan step 7) | Arm descriptions and synthesis channels for the 4 new arms; bundle `results/figures/2026-12-16` (27 arms, self-check 0.0); dashboard artifact republished | All 26 arms against E0 in one figure; tree arms hatched |
+| `ST-tabicl-corr` scored against E0 | The gap-to-E0 figure needs every arm against E0 | Extra comparison, for the figures only | −0.0452 [−0.0820, −0.0103], same as TabICL |
+| Dashboard wiring bug | The correction head (mode `tfm`) was drawn as a bare foundation model | Stacked arms wired before `tfm` arms; test adjusted (`02b6351d`) | TabICL → head → output |
+| Epoch 0 in the correction head | Let the head choose "no correction" honestly | Epoch 0 scored before training; ties keep it (`bf5778c0`); two tests | 4 of 5 committed seeds would now keep TabICL's answer; not rerun, verdict can't change |
+| Notes 01, 06, 12, 13 and the protocol | Thesis material and the results log | Master-table rows, results paragraphs, corrected leak text | 8 of 26 arms beat E0; none beats TabICL |
+
+### What it means
+
+- **The tree question is closed on D0.** Alone it is worse than the traits
+  (`BL-relmean`, +0.146 vs E0); on top of them it adds nothing for TabICL
+  (+0.007, tie). Exploratory: at genus level the tree columns score 0.68 vs
+  TabICL's 0.70, and worse further up, so any gain would sit among close
+  relatives, which validation already over-represents.
+- **The information principle holds for every arm so far.** Only information
+  the model can't infer from the 34 traits could move the score; on D0 that
+  leaves D1 (sent to Diogo and Gonçalo on 16 Dec) and outside data.
+
+### Lessons for method
+
+| Lesson | Episode | Rule |
+|---|---|---|
+| A within-group correlation is not a leak test | LOO tree columns: r −0.7 to −0.9 within genus, almost unchanged out of fold | Check that each training row's feature is built as at prediction time; correlations alone mislead |
+| Correct the record before running | Amendment reason fixed before any prediction existed | Pre-registration text is part of the result; fix it first, date it |
+| A tie verdict that can't change doesn't need a rerun | Epoch-0 fix after scoring | Record the old rule in the protocol; apply the new one to later uses |
+| Generated views need tests against real bundles | Wiring test caught the head drawn wrongly | Keep the test that runs the dashboard code over the latest bundle |
+| Shared checkout, several sessions | D1 docs session edited notes 00 and 06 at the same time | Stage only own files; wait for the other commit before editing a shared file |

@@ -17,12 +17,12 @@ from .figures import plt
 
 CHANNELS = [
     ("Outside pretraining", ["TFM-tabicl", "TFM-tabpfn", "TFM-tabpfn35", "TFM-mitra", "ST-tabdpt-only"]),
-    ("Averages (no training)", ["E0+TabICL", "TabICL+TabPFN-3.5", "TabICL+Taxo1NN"]),
-    ("Rearranging D0: stacks", ["ST-tabicl", "ST-tabicl-only"]),
+    ("Averages (no training)", ["E0+TabICL", "TabICL+TabPFN-3.5", "TabICL+Taxo1NN", "TabICL+RelMean"]),
+    ("Rearranging D0: stacks", ["ST-tabicl", "ST-tabicl-only", "ST-tabicl-corr"]),
     ("Rearranging D0: same-table baselines", ["BL-lightgbm", "BL-realmlp"]),
     ("Rearranging D0: T-JEPA", ["E1", "E1-noreg", "J1", "E1-z", "J1-z"]),
     ("Random-encoder controls", ["E1-rand", "J1-rand", "E1-z-rand", "J1-z-rand"]),
-    ("Taxonomy (outside the traits)", ["BL-taxo1nn"]),
+    ("Taxonomy (outside the traits)", ["BL-taxo1nn", "BL-relmean", "TFM-tabicl-taxo"]),
 ]
 XMAX = 0.16
 SVG = ("synthesis-forest", "synthesis-taxon-level", "synthesis-idea-map", "synthesis-timeline")
@@ -82,11 +82,11 @@ def forest(t, channels=CHANNELS):
     return fig
 
 
-TAXON_ARMS = ["E0", "TFM-tabicl", "BL-taxo1nn"]
+TAXON_ARMS = ["E0", "TFM-tabicl", "BL-taxo1nn", "BL-relmean", "TFM-tabicl-taxo"]
 
 
 def taxon_level(t):
-    """Score of E0, TabICL and the 1-NN by the closest rank shared with a training species."""
+    """Score of E0, TabICL and the tree arms by the closest rank shared with a training species."""
     arms, bd = t["arms"], t["breakdown"]
     bd = bd[bd["facet"] == "taxon_level"]
     levels = list(dict.fromkeys(bd["level"]))
@@ -118,11 +118,11 @@ IDEAS = [
     ("D1 (3× species)", 3, 2, "candidate"), ("Continued TabICL pretraining", 3, 2, "candidate"),
     ("Growth curves (time axis)", 3, 2, "think first"), ("DEB simulator", 4, 2, "think first"),
     ("Combined T-JEPA", 4, 2, "think first"),
-    ("Taxonomic 1-NN", 1, 1, "done"), ("Relative-mean baseline", 1, 1, "candidate"),
-    ("Tree as columns", 1, 1, "candidate"), ("Graph-JEPA on the tree", 3, 1, "think first"),
+    ("Taxonomic 1-NN", 1, 1, "done"), ("Relative-mean baseline", 1, 1, "done"),
+    ("Tree as columns", 1, 1, "done"), ("Graph-JEPA on the tree", 3, 1, "think first"),
     ("Cross-domain encoder", 4, 1, "think first"),
     ("Averages", 1, 0, "done"), ("E1 / J1 (T-JEPA, same table)", 2, 0, "done"), ("Stacking", 2, 0, "done"),
-    ("Correction-only head", 2, 0, "candidate"),
+    ("Correction-only head", 2, 0, "done"),
 ]
 STATUS = {"done": (F.GROUP_COLOURS["Reference"], "o"),
           "candidate": (F.GROUP_COLOURS["Outside knowledge (foundation models)"], "s"),
@@ -173,11 +173,14 @@ EVENTS = [
     (10, "Stacking: traits path drifts to E0; predictions-only keeps TabICL; D1 on hold"),
     (11, "TabPFN-3.5 and TabDPT tie TabICL; thesis notes 00–09"),
     (12, "Average TabICL + TabPFN-3.5 ties; notes 10–12; taxonomic 1-NN worse than E0"),
+    (13, "Gradient-flow figure; ml-architecture-figures skill"),
+    (15, "Relative mean worse than E0; correction head ties TabICL"),
+    (16, "Tree columns for TabICL tie TabICL; leak finding withdrawn"),
 ]
 
 
 def timeline():
-    fig, ax = plt.subplots(figsize=(8.6, 3.9))
+    fig, ax = plt.subplots(figsize=(8.6, 4.8))
     ax.axvline(0, color=F.AXIS, linewidth=1.5)
     for i, (day, text) in enumerate(EVENTS):
         y = len(EVENTS) - 1 - i
@@ -188,7 +191,7 @@ def timeline():
     ax.set_xlim(-0.4, 3.0)
     ax.set_ylim(-0.6, len(EVENTS) - 0.4)
     ax.axis("off")
-    ax.set_title("The session, 2–12 December 2026", loc="left")
+    ax.set_title("The session, 2–16 December 2026", loc="left")
     return fig
 
 

@@ -326,6 +326,7 @@ const ids = new Set([...html.matchAll(/id="a-([ne])-(\w+)"/g)].map(m => m[1] + m
 console.log(JSON.stringify(ARMS.map(a => {
   const w = wiring(a);
   return {arm: a.arm, group: a.group, mode: a.mode, inputs: a.inputs, n: w.n, e: w.e, fm: w.fm ? w.fm.label : null,
+          residual: !!w.residual,
           missing: w.n.map(x => "n" + x).concat(w.e.map(x => "e" + x)).filter(x => !ids.has(x))};
 })));
 """
@@ -351,7 +352,10 @@ class DashboardWiringTests(unittest.TestCase):
                 self.assertEqual(len(w["n"]), len(set(w["n"])), "a node is listed twice")
                 self.assertEqual(len(w["e"]), len(set(w["e"])), "an edge is listed twice")
                 into_out = {"MO", "IO", "AO"} & set(w["e"])
-                self.assertEqual(len(into_out), 1, "exactly one path into the output")
+                if w["residual"]:
+                    self.assertEqual(into_out, {"MO", "IO"}, "residual head: model and head both feed the output")
+                else:
+                    self.assertEqual(len(into_out), 1, "exactly one path into the output")
                 if w["group"] == "Stacking":
                     self.assertTrue({"InI", "IM", "MO"} <= set(w["e"]))
                     self.assertEqual("Raw" in w["e"], "traits" in w["inputs"], "traits -> MLP edge iff traits are inputs")

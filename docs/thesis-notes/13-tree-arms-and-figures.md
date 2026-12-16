@@ -22,7 +22,7 @@ paired species-bootstrap interval, resolution ±0.025, lower is better.
 |---|---|---|---|
 | Does the tree, pooled over relatives, predict DEB parameters on its own? | `BL-relmean` | **Partly.** It is far better than one neighbour (0.947 vs 1.302) but still worse than E0 | +0.1455 [+0.0809, +0.2093] vs E0 |
 | Does averaging it with TabICL help? | `TabICL+RelMean` (exploratory) | **No.** It is worse than TabICL alone and ties E0 | +0.0366 [+0.0056, +0.0681] vs TabICL |
-| Can a head that starts at TabICL's answer learn a useful correction? | `ST-tabicl-corr` | **No correction to learn.** The head chose to change nothing, so it ties TabICL | −0.0002 [−0.0009, +0.0006] vs TabICL |
+| Can a head that starts at TabICL's answer learn a useful correction? | `ST-tabicl-corr` | **No correction to learn.** The head kept one tiny step (mean shift 0.004–0.007), so it ties TabICL; under the epoch-0 rule of 16 December, 4 of 5 seeds would keep TabICL's answer | −0.0002 [−0.0009, +0.0006] vs TabICL |
 | Does TabICL gain from tree columns? | `TFM-tabicl-taxo` | **No.** It ties TabICL: the traits already carry what the tree's averages hold | +0.0070 [−0.0166, +0.0305] vs TabICL |
 
 The information principle (note [01](01-principle-and-results.md)) still holds.

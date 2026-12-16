@@ -527,6 +527,7 @@ code{font-size:12px}
       var fm = {label: base.label, encoder: base.encoder, pretraining: base.pretraining, training: "5-fold out-of-fold predictions"};
       var ws = {n: ["In", "I", "M", "O"], e: ["InI", "IM", "MO"], fm: fm, mlp: a};
       if (/traits/.test(a.inputs)) ws.e.push("Raw");  // ST-tabicl-only: predictions alone, no traits -> MLP edge
+      if (/-corr$/.test(a.arm)) { ws.e.push("IO"); ws.residual = true; }  // output = TabICL's prediction + head's correction
       return ws;
     }
     if (a.mode === "tfm") return {n: ["In", "I", "O"], e: ["InI", "IO"], fm: a};

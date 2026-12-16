@@ -122,6 +122,13 @@ so "reg" became a regularised head. About 1 h on CPU for 5 seeds [estimate].
 features (they come from TabICL fitted on 80 % of the training species, while
 validation features use 100 %). The head is the base for item 3.
 
+**Result (15–16 December, note [13](13-tree-arms-and-figures.md) §3).**
+`ST-tabicl-corr` ties TabICL (−0.0002 [−0.0009, +0.0006]) and beats E0
+(−0.0452 [−0.0820, −0.0103], scored for the figures). Held-out error was lowest
+after one epoch for every λ, so the head barely moved: TabICL's predictions alone
+hold no learnable correction. Before reusing it with new inputs, add epoch 0 (no
+correction) as a selection candidate.
+
 ---
 
 ## 3. Masked-parameter prior ("JEPA on the outputs"), used with LP-FT
@@ -273,6 +280,14 @@ information, and Diogo was asked for a recommended encoding (question 3).
    as edges; predict the embedding of a hidden subtree from a visible one. Later,
    only if 1–2 help.
 Test through the correction head (item 2) or as extra TabICL columns.
+
+**Result for step 1 (15–16 December, note [13](13-tree-arms-and-figures.md)).**
+The pooled relatives' mean alone (`BL-relmean`) is worse than E0 (+0.1455
+[+0.0809, +0.2093]); as 11 extra TabICL columns (`TFM-tabicl-taxo`) it ties
+TabICL (+0.0070 [−0.0166, +0.0305]). The tree is information, but not new
+information for a model that sees the 34 traits. Steps 2–3 would need a reason
+to expect more than taxonomy columns give, for example far species or rare
+classes under a genus-grouped split.
 
 **What.** Expected gains on rare classes and far species. Risk to report: D0's
 validation mostly measures filling in species from genera already seen in

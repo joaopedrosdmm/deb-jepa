@@ -83,6 +83,8 @@ def forest(t, channels=CHANNELS):
 
 
 TAXON_ARMS = ["E0", "TFM-tabicl", "BL-taxo1nn", "BL-relmean", "TFM-tabicl-taxo"]
+# Arms of one group share a colour; a hatch tells them apart.
+TAXON_HATCH = {"BL-relmean": "///", "TFM-tabicl-taxo": "..."}
 
 
 def taxon_level(t):
@@ -91,21 +93,22 @@ def taxon_level(t):
     bd = bd[bd["facet"] == "taxon_level"]
     levels = list(dict.fromkeys(bd["level"]))
     present = [a for a in TAXON_ARMS if a in set(bd["arm"])]
-    fig, ax = plt.subplots(figsize=(7.6, 3.4))
+    fig, ax = plt.subplots(figsize=(8.4, 3.8))
     width = 0.8 / len(present)
     for i, a in enumerate(present):
         sub = bd[bd["arm"] == a].set_index("level").loc[levels]
         x = np.arange(len(levels)) + (i - (len(present) - 1) / 2) * width
+        hatch = TAXON_HATCH.get(a)
         ax.bar(x, sub["score"], width=width * 0.9, color=F._colour(arms, a), label=F._label(arms, a),
-               edgecolor="white", linewidth=1)
+               edgecolor="white", linewidth=1, hatch=hatch)
         for xi, v in zip(x, sub["score"]):
             ax.text(xi, v + 0.02, f"{v:.2f}", ha="center", va="bottom", fontsize=7, color=F.INK2)
     n = bd.drop_duplicates("level").set_index("level")["species"]
     ax.set_xticks(np.arange(len(levels)))
     ax.set_xticklabels([f"{lv}\n(n={int(n[lv])})" for lv in levels])
     ax.set_ylabel("Validation logQ (lower is better)")
-    ax.legend(frameon=False, ncol=len(present), loc="upper left", fontsize=8)
-    ax.set_ylim(0, max(bd["score"]) * 1.18)
+    ax.legend(frameon=False, ncol=3, loc="upper left", fontsize=8)
+    ax.set_ylim(0, max(bd["score"]) * 1.35)
     ax.set_title("By closest relative in training. " + F.EXPLORATORY, loc="left")
     F._grid(ax, "y")
     return fig

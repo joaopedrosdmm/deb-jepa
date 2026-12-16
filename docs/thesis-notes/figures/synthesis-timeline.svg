@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="494.28pt" height="244.214438pt" viewBox="0 0 494.28 244.214438" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="494.28pt" height="294.110437pt" viewBox="0 0 494.28 294.110437" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-12T14:18:31.217996</dc:date>
+    <dc:date>2026-12-16T11:01:08.718951</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,8 +21,8 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 244.214438 
-L 494.28 244.214438 
+   <path d="M 0 294.110437 
+L 494.28 294.110437 
 L 494.28 0 
 L 0 0 
 z
@@ -30,13 +30,13 @@ z
   </g>
   <g id="axes_1">
    <g id="line2d_1">
-    <path d="M 63.656471 237.014437 
+    <path d="M 63.656471 286.910437 
 L 63.656471 20.798437 
-" clip-path="url(#p10d1415644)" style="fill: none; stroke: #c2c2c2; stroke-width: 1.5; stroke-linecap: square"/>
+" clip-path="url(#p02a0d501c4)" style="fill: none; stroke: #c2c2c2; stroke-width: 1.5; stroke-linecap: square"/>
    </g>
    <g id="line2d_2">
     <defs>
-     <path id="m0b1e5c214f" d="M 0 3 
+     <path id="m7966db916e" d="M 0 3 
 C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
 C 2.683901 1.55874 3 0.795609 3 0 
 C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
@@ -48,112 +48,145 @@ C -1.55874 2.683901 -0.795609 3 0 3
 z
 " style="stroke: #ffffff"/>
     </defs>
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="34.899481" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="33.885913" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="line2d_3">
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="58.40122" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="55.698372" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="line2d_4">
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="81.902959" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="77.510831" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="line2d_5">
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="105.404698" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="99.32329" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="line2d_6">
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="128.906437" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="121.135749" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="line2d_7">
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="152.408177" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="142.948208" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="line2d_8">
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="175.909916" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="164.760667" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="line2d_9">
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="199.411655" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="186.573126" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="line2d_10">
-    <g clip-path="url(#p10d1415644)">
-     <use xlink:href="#m0b1e5c214f" x="63.656471" y="222.913394" style="fill: #257de0; stroke: #ffffff"/>
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="208.385585" style="fill: #257de0; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_11">
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="230.198044" style="fill: #257de0; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_12">
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="252.010503" style="fill: #257de0; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="line2d_13">
+    <g clip-path="url(#p02a0d501c4)">
+     <use xlink:href="#m7966db916e" x="63.656471" y="273.822962" style="fill: #257de0; stroke: #ffffff"/>
     </g>
    </g>
    <g id="text_1">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="37.382918" transform="rotate(-0 58.010824 37.382918)">2 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="36.36935" transform="rotate(-0 58.010824 36.36935)">2 Dec</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="37.382918" transform="rotate(-0 69.302118 37.382918)">E0 reproduced on the training PC; T-JEPA pretrained; anti-collapse screen</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="36.36935" transform="rotate(-0 69.302118 36.36935)">E0 reproduced on the training PC; T-JEPA pretrained; anti-collapse screen</text>
    </g>
    <g id="text_3">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="60.884658" transform="rotate(-0 58.010824 60.884658)">3 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="58.181809" transform="rotate(-0 58.010824 58.181809)">3 Dec</text>
    </g>
    <g id="text_4">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="60.884658" transform="rotate(-0 69.302118 60.884658)">E1 (frozen T-JEPA z) ties E0; protocol and verdict rule; meeting</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="58.181809" transform="rotate(-0 69.302118 58.181809)">E1 (frozen T-JEPA z) ties E0; protocol and verdict rule; meeting</text>
    </g>
    <g id="text_5">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="84.386397" transform="rotate(-0 58.010824 84.386397)">4 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="79.994268" transform="rotate(-0 58.010824 79.994268)">4 Dec</text>
    </g>
    <g id="text_6">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="84.386397" transform="rotate(-0 69.302118 84.386397)">TabICL and TabPFN beat E0; J1 and E1-z tie; D1 export arrives</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="79.994268" transform="rotate(-0 69.302118 79.994268)">TabICL and TabPFN beat E0; J1 and E1-z tie; D1 export arrives</text>
    </g>
    <g id="text_7">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="107.888136" transform="rotate(-0 58.010824 107.888136)">5 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="101.806727" transform="rotate(-0 58.010824 101.806727)">5 Dec</text>
    </g>
    <g id="text_8">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="107.888136" transform="rotate(-0 69.302118 107.888136)">J1-z (LP-FT, z only) ties E0</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="101.806727" transform="rotate(-0 69.302118 101.806727)">J1-z (LP-FT, z only) ties E0</text>
    </g>
    <g id="text_9">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="131.389875" transform="rotate(-0 58.010824 131.389875)">6 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="123.619186" transform="rotate(-0 58.010824 123.619186)">6 Dec</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="131.389875" transform="rotate(-0 69.302118 131.389875)">E0 + TabICL average: tie with TabICL</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="123.619186" transform="rotate(-0 69.302118 123.619186)">E0 + TabICL average: tie with TabICL</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="154.891614" transform="rotate(-0 58.010824 154.891614)">9 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="145.431645" transform="rotate(-0 58.010824 145.431645)">9 Dec</text>
    </g>
    <g id="text_12">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="154.891614" transform="rotate(-0 69.302118 154.891614)">LightGBM and RealMLP tie E0: TabICL's lead is not a recipe effect</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="145.431645" transform="rotate(-0 69.302118 145.431645)">LightGBM and RealMLP tie E0: TabICL's lead is not a recipe effect</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="178.393353" transform="rotate(-0 58.010824 178.393353)">10 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="167.244105" transform="rotate(-0 58.010824 167.244105)">10 Dec</text>
    </g>
    <g id="text_14">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="178.393353" transform="rotate(-0 69.302118 178.393353)">Stacking: traits path drifts to E0; predictions-only keeps TabICL; D1 on hold</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="167.244105" transform="rotate(-0 69.302118 167.244105)">Stacking: traits path drifts to E0; predictions-only keeps TabICL; D1 on hold</text>
    </g>
    <g id="text_15">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="201.895092" transform="rotate(-0 58.010824 201.895092)">11 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="189.056564" transform="rotate(-0 58.010824 189.056564)">11 Dec</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="201.895092" transform="rotate(-0 69.302118 201.895092)">TabPFN-3.5 and TabDPT tie TabICL; thesis notes 00–09</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="189.056564" transform="rotate(-0 69.302118 189.056564)">TabPFN-3.5 and TabDPT tie TabICL; thesis notes 00–09</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="225.396832" transform="rotate(-0 58.010824 225.396832)">12 Dec</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="210.869023" transform="rotate(-0 58.010824 210.869023)">12 Dec</text>
    </g>
    <g id="text_18">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="225.396832" transform="rotate(-0 69.302118 225.396832)">Average TabICL + TabPFN-3.5 ties; notes 10–12; taxonomic 1-NN worse than E0</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="210.869023" transform="rotate(-0 69.302118 210.869023)">Average TabICL + TabPFN-3.5 ties; notes 10–12; taxonomic 1-NN worse than E0</text>
    </g>
    <g id="text_19">
-    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="7.2" y="14.798438" transform="rotate(-0 7.2 14.798438)">The session, 2–12 December 2026</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="232.681482" transform="rotate(-0 58.010824 232.681482)">13 Dec</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="232.681482" transform="rotate(-0 69.302118 232.681482)">Gradient-flow figure; ml-architecture-figures skill</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="254.493941" transform="rotate(-0 58.010824 254.493941)">15 Dec</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="254.493941" transform="rotate(-0 69.302118 254.493941)">Relative mean worse than E0; correction head ties TabICL</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #666666" x="58.010824" y="276.3064" transform="rotate(-0 58.010824 276.3064)">16 Dec</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="69.302118" y="276.3064" transform="rotate(-0 69.302118 276.3064)">Tree columns for TabICL tie TabICL; leak finding withdrawn</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1a1a1a" x="7.2" y="14.798437" transform="rotate(-0 7.2 14.798437)">The session, 2–16 December 2026</text>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p10d1415644">
-   <rect x="7.2" y="20.798438" width="479.88" height="216.216"/>
+  <clipPath id="p02a0d501c4">
+   <rect x="7.2" y="20.798437" width="479.88" height="266.112"/>
   </clipPath>
  </defs>
 </svg>

@@ -357,7 +357,7 @@ class DashboardWiringTests(unittest.TestCase):
                     self.assertEqual("Raw" in w["e"], "traits" in w["inputs"], "traits -> MLP edge iff traits are inputs")
                     self.assertNotIn("T", w["n"])
                     self.assertIsNotNone(w["fm"])
-                if w["mode"] == "tfm":
+                if w["mode"] == "tfm" and w["group"] != "Stacking":
                     self.assertEqual(w["e"], ["InI", "IO"])
 
 

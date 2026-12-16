@@ -9,7 +9,7 @@ note [12](12-session-synthesis.md) covers 2–12 December and note
 **Sources.** Numbers come from the committed `results/comparisons/*/summary.md`
 and the master table in note 01. The 16 December review matched all 171
 intervals in the notes and protocol against bundle `results/figures/2026-12-16`.
-State at the end: 142 commits on `codex/training-readiness` since 2 December,
+State at the end: 141 commits on `codex/training-readiness` since 2 December,
 all pushed; 141 tests pass.
 
 **Bottom line.** Over 2–16 December, 26 arms were scored against E0 on D0
@@ -46,7 +46,7 @@ per-seed spreads and comparison folders: note [01 §2](01-principle-and-results.
 | | TabDPT → MLP (TabDPT's predictions only) | 0.7685 | −0.0326 [−0.0665, −0.0003] | better | +0.012, tie |
 | **Averages (no training)** | TabICL + TabPFN-3.5 | **0.7495** (lowest) | −0.0516 [−0.0856, −0.0193] | better | −0.0065, tie |
 | | E0 + TabICL | 0.7632 | −0.0380 [−0.0572, −0.0201] | better | +0.007, tie |
-| | TabICL + taxonomic 1-NN | 0.9016 | +0.1004 | worse | +0.146, worse |
+| | TabICL + taxonomic 1-NN | 0.9016 | +0.1004 | worse | +0.145, worse |
 | | TabICL + relative mean | 0.7927 | −0.0084 | tie | +0.037, worse |
 | **Stacks on TabICL** | Traits + TabICL predictions → MLP | 0.7850 | −0.0161 | tie | +0.029, worse |
 | | TabICL predictions only → MLP | 0.7569 | −0.0443 [−0.0822, −0.0082] | better | +0.0008, tie |
@@ -96,7 +96,7 @@ Note [12 §3](12-session-synthesis.md) (F1–F10) and note [13](13-tree-arms-and
 | F6, F9 | Does the closest relative matter? | Species with a congener are easier for every model. Same-name overlap between splits is negligible |
 | F7, F10 | Does the tree carry information? | Yes, but only pooled over relatives. One neighbour copies one species' noise |
 | F8 | Why did the stacks lose? | They fit fast, then overfit; the last-epoch rule hurts them most |
-| 13–16 Dec | Tree arms | Alone the tree is worse than the traits. On top of them it ties TabICL. At genus level the tree columns score 0.68 against TabICL's 0.70, and worse further up |
+| 13–16 Dec | Tree arms | Alone the tree is worse than the traits. On top of them it ties TabICL. By closest relative, the tree columns are slightly better among close relatives (genus 0.68 vs TabICL's 0.70, family 0.80 vs 0.81) and worse at order and beyond |
 
 ## 5. Ideas discussed, and why each might or might not work
 

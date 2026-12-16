@@ -223,8 +223,9 @@ freezes parameters. A hand-drawn figure is right only on the day it is drawn.
 
 - **The tree question is closed on D0.** Alone it is worse than the traits
   (`BL-relmean`, +0.146 vs E0); on top of them it adds nothing for TabICL
-  (+0.007, tie). Exploratory: at genus level the tree columns score 0.68 vs
-  TabICL's 0.70, and worse further up, so any gain would sit among close
+  (+0.007, tie). Exploratory: the tree columns are slightly better among
+  close relatives (genus 0.68 vs TabICL's 0.70, family 0.80 vs 0.81) and worse
+  at order and beyond, so any gain would sit among close
   relatives, which validation already over-represents.
 - **The information principle holds for every arm so far.** Only information
   the model can't infer from the 34 traits could move the score; on D0 that

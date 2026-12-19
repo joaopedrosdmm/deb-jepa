@@ -14,6 +14,24 @@ December; none beats TabICL), and João sent the email with the D1 questions on
 16 December 2026. This plan stays as written until their reply. Its counts and
 proposals are rechecked before any D1 work starts.
 
+**Update, 19 December 2026.** Diogo has replied to the D1 questions (his answers
+are recorded in the Tese decision brief, section "Diogo's reply and the
+16 December export"). Q13 is confirmed: species whose models are not std, abj
+or stx are not used. Q12 is answered: the raw export carries more data than the
+model later uses, precisely for imputation — a question of experimenting, and in
+principle some species will be usable. Q14 is answered: he sent the s_M
+predictions for the species by email, but the file has not been received; João
+is asking for a resend, so option 2 stands until it arrives. Q11 is resolved:
+the two empty rows are fixed in a new export. Q10 is still open. Gonçalo has
+not replied. Diogo also gave two species verdicts, adopted by João on
+19 December: drop *Alosa pseudoharengus* (its birth-age temperature is wrong,
+121 °C) and ignore *Ihlea punctata* (d_V likely wrong; Gonçalo to review with
+Bas). Two decisions remain open before the D1 build: whether D1 uses the
+16 December export registered as `data/raw/raw_amp_dataset_20261216.csv`
+(commit `1cb6391e`) instead of the 4 December one, and whether the two fixed
+validation species re-enter the old validation split. Counts and proposals are
+rechecked at build time either way.
+
 Evidence labels: **[local]** counted on this PC from `data/` with read-only
 scripts kept outside the repo. Training and validation species only; test
 species were used by name, never their targets or predictions. **[Diogo]** from
@@ -35,6 +53,12 @@ T-JEPA's self-supervised pretraining the larger unlabelled set it lacked.
 own**, 7,473 species, with labels, inputs and splits all built from it. It
 already contains the D0 species. D1 is not "D0 plus new species", and D0's
 targets are not reused (decided by João, 11 December 2026).
+
+Update 19 December: Diogo's 16 December export
+(`data/raw/raw_amp_dataset_20261216.csv`, commit `1cb6391e`) differs from that
+file only in the two fixed rows noted above. Whether D1 is built from it is
+João's open decision; every other count and rule here applies unchanged to
+either version.
 
 ### Labels
 
@@ -62,7 +86,8 @@ Consequences:
 | Rows in the export | 7,473 | [local] |
 | Keep DEB models std, abj, stx (the only types in D0). Drop stf 51, abp 19, ssj 15, hax 11, hex 10, hep 9, sbp 5, asj 4, one without a type | −125 of the new species | Agreed 11 Dec; Diogo asked (Q13) |
 | Drop exact duplicates: new names whose inputs are identical to an old species' (list below) | −15 | Decided by João, 11 Dec |
-| Drop 2 old validation species whose rows are empty in the export (`Falcipennis_canadensis`, `Patagioenas_fasciata`) | −2 | Decided by João, 11 Dec; Diogo asked (Q11) |
+| Drop 2 old validation species whose rows are empty in the export (`Falcipennis_canadensis`, `Patagioenas_fasciata`) | −2 | Decided by João, 11 Dec; Diogo asked (Q11). **Open 19 Dec:** the 16 December export fills both rows — re-include (old validation returns to 353) or keep dropped? |
+| Drop `Alosa_pseudoharengus` (Diogo: birth-age temperature error, 121 °C) and `Ihlea_punctata` (d_V likely wrong; Gonçalo to review with Bas), if present in the build | −2 | Diogo's verdicts, adopted by João, 19 Dec |
 
 **Renamed and duplicate entries [local].** Some old species appear in the
 export under a newer scientific name, sometimes as well as under the old one.
@@ -162,7 +187,11 @@ Those predictions were also made with the older collection's parameters. Options
 1. rerun the MATLAB script on the export (needs MATLAB and AmP's code);
 2. mask s_M for the 382 species.
 
-Diogo asked (Q14). Until then, option 2.
+Diogo asked (Q14). Until then, option 2. **Update 19 December:** Diogo replied
+that he sent the s_M predictions for the species by email (the morning of his
+reply); the file has not been received and João is asking for a resend. Until
+it arrives and is registered, option 2 stands for the build. s_M affects
+targets only, not the split or the species list.
 
 ## Endpoints (pre-registered here, before any D1 run)
 

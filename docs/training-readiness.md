@@ -658,6 +658,13 @@ conda run -n deb-jepa python -m project_code.train.run_correction --oof results/
 bundle, nine thesis figures and an interactive dashboard from the committed
 comparisons and runs. See [figures.md](figures.md).
 
+Since 20 December 2026 the bundle's taxonomy input points to the 16 December
+export (`data/raw/raw_amp_dataset_20261216.csv`); the 4 December file was
+dropped after João's decision and remains recoverable from Git history at
+commit `57598311`. The two files share every row except the two repaired
+validation species, so the taxonomy columns are unchanged for all other
+species.
+
 ## Review workflow and remaining science
 
 Work on small `codex/` branches in your fork. Diogo can review proposed changes

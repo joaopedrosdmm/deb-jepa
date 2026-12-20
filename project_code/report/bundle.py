@@ -32,7 +32,7 @@ DEFAULTS = {
     "arms_config": ca.ARMS_CONFIG,
     "descriptions": ROOT / "configs/arm-descriptions.json",
     "overlap": ROOT / "configs/same-binomial-overlap.json",
-    "taxonomy": ROOT / "data/raw/raw_amp_dataset_20261204.csv",
+    "taxonomy": ROOT / "data/raw/raw_amp_dataset_20261216.csv",
     "ranks": ROOT / "data/processed/taxo1nn",
 }
 

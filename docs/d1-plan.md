@@ -32,6 +32,16 @@ Bas). Two decisions remain open before the D1 build: whether D1 uses the
 validation species re-enter the old validation split. Counts and proposals are
 rechecked at build time either way.
 
+**Update, 20 December 2026.** The s_M predictions arrived and are registered
+(see Targets): Diogo's email of 16 December 09:38 attached the results of
+`parallel_run_get_tj.m`, which replaced
+`data/deb_model_predictions/metamorphosis_predictions.csv` (commit `b58913b7`).
+The new run covers all 7,473 export species with 2,900 successes — the abj
+count — so the 382-species gap is resolved and option 1 is available for the
+build. Diogo says the remaining points follow soon; Q10 stays open. The two
+open decisions above (export version; re-inclusion of the two fixed validation
+species) are still João's.
+
 Evidence labels: **[local]** counted on this PC from `data/` with read-only
 scripts kept outside the repo. Training and validation species only; test
 species were used by name, never their targets or predictions. **[Diogo]** from
@@ -190,8 +200,16 @@ Those predictions were also made with the older collection's parameters. Options
 Diogo asked (Q14). Until then, option 2. **Update 19 December:** Diogo replied
 that he sent the s_M predictions for the species by email (the morning of his
 reply); the file has not been received and João is asking for a resend. Until
-it arrives and is registered, option 2 stands for the build. s_M affects
-targets only, not the split or the species list.
+it arrives and is registered, option 2 stands for the build. **Update
+20 December:** the file arrived and replaced
+`data/deb_model_predictions/metamorphosis_predictions.csv` (commit `b58913b7`,
+provenance recorded there). The new run covers all 7,473 export species with
+2,900 successes, matching the abj count, so the 382-species gap is resolved and
+option 1 is available: the build can use Diogo's predictions instead of masking
+s_M. Spot checks found some shared species with changed values against the old
+run, consistent with the old predictions having used the older collection's
+parameters; the build recheck verifies the coverage and quantifies the changes.
+s_M affects targets only, not the split or the species list.
 
 ## Endpoints (pre-registered here, before any D1 run)
 

@@ -64,20 +64,32 @@ Gonçalo) was sent by João on 16 December 2026. D1 work starts after the reply.
     synonyms but carry different data: `Prosomyleus_rhomboidalis` /
     `Myloplus_rhomboidalis` and `Tachysurus_vachellii` / `Pseudobagrus_vachellii`.
     Which entry is the current AmP one? The plan drops exact duplicates and keeps
-    each pair in one split.
+    each pair in one split. **Still open, 20 December:** Diogo says the
+    remaining points follow soon.
 11. **Empty rows.** `Falcipennis_canadensis` and `Patagioenas_fasciata` (old
     validation species) have no data in the export. Renamed, or removed from AmP?
+    **Answered (16 December email):** species-code errors from a new MATLAB
+    version; Diogo's attached export fills both rows.
 12. **Imputation for the new species.** Is the theory-based imputation of D0
     valid for the new species? 641 of them miss 3 or more of the 8 numeric inputs,
     and 21 classes (74 species) have no old training species at all.
+    **Answered (16 December email):** it depends on what is missing; the raw
+    export carries more data than the model later uses, precisely for
+    imputation — a question of experimenting, and in principle some will be
+    usable.
 13. **Rare DEB models.** The plan keeps std, abj and stx only and drops 124 new
     species with other models (stf 51, abp 19, ssj 15, hax 11, hex 10, hep 9,
     sbp 5, asj 4). Is that right, or should some of these types be mapped to
-    the three kept types?
+    the three kept types? **Confirmed (16 December email):** yes — those
+    species have very few examples and are not used.
 14. **s_M for abj species.** D0 took s_M = L_j / L_b from
     `metamorphosis_predictions.csv` (MATLAB, older parameters). 382 of the 2,900
     abj species in the export have no prediction there. Can he rerun
     `parallel_run_get_tj.m` on the export, or should s_M be masked for them?
+    **Answered and resolved (20 December):** Diogo reran the script and sent the
+    results (16 December email); they replaced the file (commit `b58913b7`) and
+    cover all 7,473 export species with 2,900 successes — the abj count — so no
+    masking is needed. See d1-plan.
 
 ## Questions for later
 

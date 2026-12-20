@@ -38,9 +38,13 @@ rechecked at build time either way.
 `data/deb_model_predictions/metamorphosis_predictions.csv` (commit `b58913b7`).
 The new run covers all 7,473 export species with 2,900 successes — the abj
 count — so the 382-species gap is resolved and option 1 is available for the
-build. Diogo says the remaining points follow soon; Q10 stays open. The two
-open decisions above (export version; re-inclusion of the two fixed validation
-species) are still João's.
+build. Diogo says the remaining points follow soon; Q10 stays open.
+**Decision, 20 December:** João chose the 16 December export for D1; the
+4 December file was moved to the Mac's Trash and dropped from the working tree
+(it remains in Git history at commit `57598311`), and the report bundle's
+taxonomy path was repointed to the new file. The re-inclusion of the two fixed
+validation species remains open; the recommendation is to re-include them (old
+validation returns to 353 — see the species table).
 
 Evidence labels: **[local]** counted on this PC from `data/` with read-only
 scripts kept outside the repo. Training and validation species only; test
@@ -66,9 +70,12 @@ targets are not reused (decided by João, 11 December 2026).
 
 Update 19 December: Diogo's 16 December export
 (`data/raw/raw_amp_dataset_20261216.csv`, commit `1cb6391e`) differs from that
-file only in the two fixed rows noted above. Whether D1 is built from it is
-João's open decision; every other count and rule here applies unchanged to
-either version.
+file only in the two fixed rows noted above. **Resolved, 20 December:** João
+chose the 16 December export; D1 is built from
+`data/raw/raw_amp_dataset_20261216.csv`. The 4 December file was moved to the
+Mac's Trash and dropped from the working tree (it remains in Git history at
+`57598311`); the species list is identical, so every count above applies
+unchanged.
 
 ### Labels
 
@@ -96,7 +103,7 @@ Consequences:
 | Rows in the export | 7,473 | [local] |
 | Keep DEB models std, abj, stx (the only types in D0). Drop stf 51, abp 19, ssj 15, hax 11, hex 10, hep 9, sbp 5, asj 4, one without a type | −125 of the new species | Agreed 11 Dec; Diogo asked (Q13) |
 | Drop exact duplicates: new names whose inputs are identical to an old species' (list below) | −15 | Decided by João, 11 Dec |
-| Drop 2 old validation species whose rows are empty in the export (`Falcipennis_canadensis`, `Patagioenas_fasciata`) | −2 | Decided by João, 11 Dec; Diogo asked (Q11). **Open 19 Dec:** the 16 December export fills both rows — re-include (old validation returns to 353) or keep dropped? |
+| Drop 2 old validation species whose rows are empty in the export (`Falcipennis_canadensis`, `Patagioenas_fasciata`) | −2 | Decided by João, 11 Dec; Diogo asked (Q11). **Open 19 Dec:** the 16 December export fills both rows — re-include (old validation returns to 353) or keep dropped? Recommendation to re-include, 20 December; awaiting João. |
 | Drop `Alosa_pseudoharengus` (Diogo: birth-age temperature error, 121 °C) and `Ihlea_punctata` (d_V likely wrong; Gonçalo to review with Bas), if present in the build | −2 | Diogo's verdicts, adopted by João, 19 Dec |
 
 **Renamed and duplicate entries [local].** Some old species appear in the

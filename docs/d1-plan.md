@@ -46,6 +46,14 @@ taxonomy path was repointed to the new file. The re-inclusion of the two fixed
 validation species remains open; the recommendation is to re-include them (old
 validation returns to 353 — see the species table).
 
+**Decision, 25 December:** João confirmed the re-inclusion —
+`Falcipennis_canadensis` and `Patagioenas_fasciata` re-enter the old validation
+split, so old validation is 353 again and Secondary C keeps all of D0's
+validation species. The D1 specification is now complete: 16 December export,
+the 11 December split, both species re-included, s_M from Diogo's 16 December
+run. Next: build `init_net` on the training PC, re-run the test suite there,
+then arms 1–2 (`D1-E0-old`, `D1-E0`), then 3 (TFMs) and 4–5 (`D1-c`, `D1-d`).
+
 Evidence labels: **[local]** counted on this PC from `data/` with read-only
 scripts kept outside the repo. Training and validation species only; test
 species were used by name, never their targets or predictions. **[Diogo]** from
@@ -103,7 +111,7 @@ Consequences:
 | Rows in the export | 7,473 | [local] |
 | Keep DEB models std, abj, stx (the only types in D0). Drop stf 51, abp 19, ssj 15, hax 11, hex 10, hep 9, sbp 5, asj 4, one without a type | −125 of the new species | Agreed 11 Dec; Diogo asked (Q13) |
 | Drop exact duplicates: new names whose inputs are identical to an old species' (list below) | −15 | Decided by João, 11 Dec |
-| Drop 2 old validation species whose rows are empty in the export (`Falcipennis_canadensis`, `Patagioenas_fasciata`) | −2 | Decided by João, 11 Dec; Diogo asked (Q11). **Open 19 Dec:** the 16 December export fills both rows — re-include (old validation returns to 353) or keep dropped? Recommendation to re-include, 20 December; awaiting João. |
+| Drop 2 old validation species whose rows are empty in the export (`Falcipennis_canadensis`, `Patagioenas_fasciata`) | −2 | Superseded: Diogo's 16 December export fills both rows, and João re-included them on 25 December — old validation is 353 again (see the 25 December decision above). |
 | Drop `Alosa_pseudoharengus` (Diogo: birth-age temperature error, 121 °C) and `Ihlea_punctata` (d_V likely wrong; Gonçalo to review with Bas), if present in the build | −2 | Diogo's verdicts, adopted by João, 19 Dec |
 
 **Renamed and duplicate entries [local].** Some old species appear in the
@@ -133,9 +141,10 @@ renames that keep the epithet or keep the inputs identical. The build step
 repeats the exact-input check among the new species themselves. It also flags
 pairs that share an epithet within a family, for a quick manual look.
 
-Expected size after these steps: about 1,647 old training, 351 old validation,
-353 old test and about 4,980 new species, roughly 7,330 in total [estimate;
-exact counts come from the build].
+Expected size after these steps: about 1,647 old training, 353 old validation
+(the two repaired species re-included, 25 December), 353 old test and about
+4,980 new species, roughly 7,330 in total [estimate; exact counts come from
+the build].
 
 ## Split
 
@@ -227,8 +236,8 @@ Only the species and the reference change.
 
 | Endpoint | Species | Role |
 | --- | --- | --- |
-| **Primary** | All D1 validation species (≈ 351 old + 745 new ≈ 1,100) | Every decision |
-| Secondary A | Old validation species (≈ 351) | Link to the D0 stage. Not comparable with D0's numbers, because the labels differ |
+| **Primary** | All D1 validation species (≈ 353 old + 745 new ≈ 1,100) | Every decision |
+| Secondary A | Old validation species (= 353, both repaired species re-included 25 December) | Link to the D0 stage. Not comparable with D0's numbers, because the labels differ |
 | Secondary B | New validation species (≈ 745) | Taxa D0 under-represents (more fish and mammals, 21 classes D0 never trained on) |
 | Secondary C, far species | The quarter of old validation species farthest from the old training species | Does more data help where D0 had no neighbours? |
 
@@ -236,8 +245,9 @@ Secondary C is fixed now. Distance is the mean Euclidean distance to the 5
 nearest D0 training species over the 8 numeric inputs (`ab, am, d_V, Wwb, Wwp,
 Wwi, Ri, T_typical`). Inputs are log-transformed (except `T_typical`) and
 standardised with D0 training means and SDs, computed on D0's complete
-`init_net` inputs. The quartile cut is taken over D0's 353 validation species,
-and the species that are no longer in D1 are then dropped. The list is computed
+`init_net` inputs. The quartile cut is taken over D0's 353 validation species;
+with the two repaired species re-included (25 December decision) all 353 are in
+D1, so the "dropped from D1" clause drops none. The list is computed
 once, with no reference to any model's errors, and is never recomputed after D1
 species are added.
 

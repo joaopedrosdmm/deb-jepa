@@ -258,8 +258,9 @@ Readings:
   Outside pretraining helps whichever model carries it, but the newer model does
   not extend the lead; TabICL stays the reference (pre-registered reading).
 - Mitra, the only fine-tuned one, ties E0 and is about 5× noisier across seeds
-  (sd 0.0063 vs 0.0012): fine-tuning on 1,647 rows partly brings back the
-  small-data problem.
+  (sd 0.0063 vs 0.0012). Fine-tuning on 1,647 rows may bring back part of the
+  small-data problem, but Mitra was never run frozen, so its own weaker prior is
+  an equally good explanation.
 - TFMs are nearly deterministic, so seed averaging helps them little (TabICL
   0.7565 → 0.7561) and helps E0 a lot (0.8176 → 0.8012). Single model against
   single model, TabICL leads E0 by about 0.061, not 0.045.

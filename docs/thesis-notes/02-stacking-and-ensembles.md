@@ -245,7 +245,7 @@ Both stacks show the MLP either drifts away from TabICL (with traits) or merely 
 2. Masked-parameter prior: pretrain a small network on DEB parameter vectors only (hide some of the 10, predict from the rest), then use it as the head on TabICL's 10 predictions under LP-FT, to make TabICL's separately fitted outputs mutually consistent. Expected: small gain at best, concentrated where TabICL errs jointly (e.g. `abj` maturity levels); a tie is also informative.
 3. Free average TabICL + TabPFN-3.5 (§7), then a 20-input stack only if it wins.
 4. T-JEPA z from outside species as extra TabICL columns (medium effort; new traits only).
-5. `TFM-tabicl-ft` (fine-tune TabICL, 10 fine-tunes per seed) and a stack on it — high cost; Mitra's fine-tuned result (tie, 5× noisier than TabICL) is a warning.
+5. `TFM-tabicl-ft` (fine-tune TabICL, 10 fine-tunes per seed) and a stack on it — cost not measured; Mitra's fine-tuned result (tie, 5× noisier than TabICL) is a weak warning, since it was never run frozen.
 
 Under the information principle, 1, 2 and 4 bring new information; 3 and 5 are routing.
 

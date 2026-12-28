@@ -183,10 +183,11 @@ TabICL's guesses are already consistent, which is also informative.
 species as context and predicts in one forward pass, with no weight updates.
 Fine-tuning would adapt its weights to DEB data, but by the principle of §0 it
 adds no information beyond the same 1,647 labelled rows; it can only use them
-differently. Two warnings: Mitra, the one foundation model that fine-tunes by
-default (50 steps), tied E0 and was five times noisier across seeds than TabICL
-(seed sd 0.0063 against 0.0012) [measured]; and 28.5 M weights against 1,647
-species overfit easily.
+differently. One warning: 28.5 M weights against 1,647 species overfit easily.
+Mitra, the one foundation model that fine-tunes by default (50 steps), tied E0
+and was five times noisier across seeds than TabICL (seed sd 0.0063 against
+0.0012) [measured], but we never ran it frozen, so this does not show that
+fine-tuning caused either (corrected 28 December).
 
 **How.** tabicl 2.2.0 ships `FinetunedTabICLRegressor` (`tabicl/_finetune`, read
 in the session): episodic training where each split of the training rows uses
@@ -196,9 +197,12 @@ validation species stay untouched), switches to freeze the column, row and
 in-context blocks (`freeze_col`, `freeze_row`, `freeze_icl`), defaults
 `epochs` 30 and `lr` 1e-5. It fits one output at a time, so one arm is 10
 fine-tunes per seed, 50 in all (João: "that is awful"). That limit belongs to the
-wrapper, not the model: the target enters only in the in-context block, so one
-shared model could serve all outputs. Ablations planned in
-[next-steps.md](../next-steps.md):
+wrapper, not the model: one shared set of weights could serve all outputs, but
+the target also enters the column block, so each output needs its own forward
+pass ([03](03-foundation-models.md); corrected 28 December). A runner and a draft
+pre-registration for D1 exist since 28 December
+([d1-plan.md](../d1-plan.md#draft-not-approved-tabicl-read-at-its-median-and-fine-tuned)).
+Ablations planned in [next-steps.md](../next-steps.md):
 
 | Ablation | What is trained | Question |
 | --- | --- | --- |

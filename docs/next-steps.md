@@ -41,11 +41,15 @@ of the weights) and a decoder to 999 quantiles.
 
 Constraints: supervised fine-tuning must be episodic (split the training species
 into context and query sets each step); early stopping on an inner training
-split, never validation. Warning sign: Mitra, the one fine-tuned foundation
-model, did worse than frozen TabICL; 28.5 M weights on 1,647 species overfit
-easily. T5 trains only the small encoder stages, because the JEPA loss has no
-signal for the ICL predictor, and risks eroding the prior that makes TabICL good.
-`tabicl[finetune]` and TabPFN's fine-tuning code exist (not yet checked).
+split, never validation. Warning sign: 28.5 M weights on 1,647 species overfit
+easily. Mitra, the one fine-tuned foundation model, did worse than frozen TabICL,
+but it was never run frozen, so that says nothing about fine-tuning itself. T5
+trains only the small encoder stages, because the JEPA loss has no signal for the
+ICL predictor, and risks eroding the prior that makes TabICL good.
+The runner for T4 in its simplest form (`run_tfm --model tabicl-ft`) is built, not
+run; its draft pre-registration is in
+[d1-plan.md](d1-plan.md#draft-not-approved-tabicl-read-at-its-median-and-fine-tuned).
+TabPFN's fine-tuning code exists too.
 
 ### Keeping exact trait values in z (for the bigger-dataset pretraining)
 

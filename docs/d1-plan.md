@@ -1,7 +1,8 @@
 # D1: the 4 December AmP export as the next dataset
 
 Status: plan, written 11 December 2026, before any D1 data was built or any D1
-run. Nothing here is implemented. João decides; Diogo gives direction and domain
+run. Nothing here is implemented, except the runner of the fine-tuning draft
+(28 December). João decides; Diogo gives direction and domain
 knowledge. Each decision below carries its status. Questions for Diogo are in
 [open-questions.md](open-questions.md) (questions 10–14). Earlier notes:
 [pretraining-data-options.md](pretraining-data-options.md) (leakage rules,
@@ -191,7 +192,10 @@ The most often missing inputs among new species are `Wwp` (3,305), `ab` (3,149),
 - **What each model gets** (agreed):
   - T-JEPA is mask-aware: an input still missing after imputation is a hidden
     token. It is never in the context, never a target, and left out of z.
-  - LightGBM, TabICL and TabPFN get NaN natively.
+  - LightGBM, TabICL and TabPFN get NaN natively. **Checked 28 December, for
+    TabICL only:** tabicl 2.2.0 accepts NaN but fills it with the column mean
+    (`TransformToNumerical`), so TabICL cannot see that a value was missing
+    unless it gets missingness indicators, as E0's MLP does. Open for João.
   - E0's MLP gets imputed values, plus a missingness indicator per input if
     imputation leaves gaps (decided by João, 11 Dec).
 - **Species missing 3 or more inputs** (641 new species): they are kept, and
@@ -269,6 +273,81 @@ Pretraining uses training species only, never validation or test inputs. Arms
 4–5 use the frozen and LP-FT recipes already defined for E1/J1. Which of the two
 is decided before those runs, from the D0 results. Arms 1–2 come first because
 every later reading needs them.
+
+## Draft, not approved: TabICL read at its median, and fine-tuned
+
+Status: draft written 28 December 2026, before any run of either arm. **João has
+not approved it.** It becomes a pre-registration only when he does; until then
+neither arm predicts a validation species. The runner is built
+(`project_code/tfm/run_tfm.py`, models `tabicl-median` and `tabicl-ft`) and
+tested against a stand-in, not yet against the real `tabicl` package.
+
+**Question.** Does adapting TabICL's weights to D1's training species improve on
+using it frozen? The frozen model already reads the same labelled species as
+context, so fine-tuning adds no new information. Expected: a tie or a small gain.
+
+| Arm | What changes | Reference | What the reading isolates |
+| --- | --- | --- | --- |
+| `D1-TFM-tabicl-median` | Frozen TabICL of arm 3, predicting the median instead of the mean | TabICL of arm 3 | The point estimate alone |
+| `D1-TFM-tabicl-ft` | Weights fine-tuned per output, predicting the median | `D1-TFM-tabicl-median` (**main reading**) | Fine-tuning alone |
+
+Both run after arm 3, with seeds 42–46 and this plan's endpoints and rule. Each
+is also reported against D1-E0.
+
+**Why the median.** logQ averages absolute log errors, which the median
+minimises; TabICL returns the mean by default. The argument is exact only for a
+parameter read from one output. For parameters built from several outputs it is
+an approximation.
+
+**Fine-tuning recipe** (`FINETUNE` in the runner; everything else is the tabicl
+2.2.0 default):
+
+- All weights are trained, one model per output, with the package's loop: each
+  step takes 80 % of the rows as context and 20 % as queries, with pinball loss.
+- 100 epochs at a peak learning rate of 1e-5, no early stopping. Below 10,000
+  rows an epoch is one optimizer step, so this is 100 steps, the first 10 of them
+  warm-up; the package's patience of 8 epochs could end the run inside it. The
+  schedule follows [arXiv 2612.31665](https://arxiv.org/abs/2612.31665).
+- The epoch is chosen by the median's mean absolute error on 10 % of the training
+  rows, drawn with the run's seed. Epoch 0, the pretrained weights, is a
+  candidate. No validation or test species is used.
+- Predictions use the chosen weights with every training row in context and the
+  same 8-member ensemble as the frozen arm.
+
+**Readings, stated in advance** (for the main reading):
+
+| Verdict | Reading |
+| --- | --- |
+| Better | Adapting the prior to DEB data helps; the fine-tuned model becomes D1's arm to beat |
+| Tie | No evidence that this recipe helps; frozen TabICL stays the reference |
+| Worse | The recipe or its small inner split hurts; it does not show that fine-tuning cannot work |
+
+If most outputs choose epoch 0, the arm is close to the frozen one by
+construction, and a tie says only that this recipe found nothing to adapt.
+
+**Limits.**
+
+- The inner split is small for the sparse outputs: on D0, 54 of 544 rows for
+  outputs 5, 6 and 9. D1's counts come from the build.
+- The best of 101 inner scores is optimistic. It is recorded as a diagnostic and
+  never reported as a result.
+- Mixed precision can skip a step when a gradient overflows. The package does not
+  record this, so 100 is the maximum number of updates.
+- These are two more comparisons on validation, and its 353 old species were
+  already used for every D0 decision.
+
+**Choices for João before approval.**
+
+| Choice | Proposed | Alternative |
+| --- | --- | --- |
+| Dataset | D1 only: about 3× the labels and a finer resolution (±0.017 [estimate]) | D0 as well, where a small gain would fall below the ±0.025 resolution |
+| Schedule | 100 epochs, no early stopping | Package default: at most 30 steps, stopping after 8 without improvement |
+| Epoch chosen by | Absolute error of the median | Squared error of the mean (package default) |
+| Mitra control | Leave out | Run Mitra frozen (`fine_tune=False`), the only way to tell whether its fine-tuning helped on D0; not in the runner |
+
+GPU memory and time are unknown until the smoke test in
+[training-readiness.md](training-readiness.md#tabicl-median-and-fine-tuning--28-december-2026-built-not-run),
+which uses training species only.
 
 ## Not done here
 

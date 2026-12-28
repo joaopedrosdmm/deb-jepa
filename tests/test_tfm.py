@@ -26,6 +26,53 @@ def fake_factory():
     return FakeRegressor(), lambda r: None
 
 
+class StandInTabICL:
+    """Predicts a different constant for the mean and the median, so a test can tell which was read."""
+
+    model_path_ = "tabicl.ckpt"
+
+    def __init__(self, **kwargs):
+        self.kwargs = kwargs
+
+    def fit(self, x, y):
+        self.rows = len(x)
+        return self
+
+    def predict(self, x, output_type="mean"):
+        return np.full(len(x), {"mean": 100.0, "median": self.kwargs.get("median", 0.5)}[output_type])
+
+
+class StandInFinetunedTabICL(StandInTabICL):
+    """The part of tabicl 2.2.0's fine-tuning loop the runner relies on: one validation before any update, one
+    per epoch, best score kept. ``medians`` holds the median each pass predicts (targets are 0)."""
+
+    medians = []
+
+    def __init__(self, device, random_state, epochs, **kwargs):
+        super().__init__(device=device, random_state=random_state, epochs=epochs, **kwargs)
+        self.device, self.epochs = device, epochs
+
+    def fit(self, x, y):
+        super().fit(x, y)
+        self._best_metric_ = -np.inf
+        for median in self.medians:
+            inner = StandInTabICL(median=median)
+            primary = self._run_validation(inner, x[1:], y[1:], x[:1], np.zeros(1)).primary
+            self._best_metric_ = max(self._best_metric_, primary)
+        return self
+
+
+def stand_in_tabicl():
+    """Replaces the tabicl package (the real one lives in deb-tfm) by the stand-ins above."""
+    import dataclasses
+    import types
+    from unittest import mock
+    metrics = dataclasses.make_dataclass("ValidationMetrics", ["primary"])
+    package = types.SimpleNamespace(TabICLRegressor=StandInTabICL, FinetunedTabICLRegressor=StandInFinetunedTabICL)
+    return mock.patch.dict(sys.modules, {"tabicl": package, "tabicl._finetune": types.SimpleNamespace(),
+                                         "tabicl._finetune.base": types.SimpleNamespace(ValidationMetrics=metrics)})
+
+
 class TfmTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -95,6 +142,48 @@ class TfmTests(unittest.TestCase):
         self.assertEqual(report["splits_predicted"], ["smoke"])
         self.assertEqual(FakeRegressor.fitted_rows, [200])
         self.assertEqual(report["tuning_per_output"], {})
+        run_tfm.run("tabpfn", 42, self.data, out.with_name("smoke-500"), device="cpu", smoke=True,
+                    factory=fake_factory, smoke_rows=500)
+        self.assertEqual(FakeRegressor.fitted_rows, [200, 500])
+
+    def test_tabicl_median_differs_from_tabicl_only_in_the_point_it_reads(self):
+        with stand_in_tabicl():
+            loaded = {m: run_tfm.make_regressor(m, 7, "cpu") for m in ("tabicl", "tabicl-median")}
+        x = np.zeros((3, 2))
+        for reg, path in loaded.values():
+            reg.fit(x, np.zeros(3))
+            self.assertEqual(path(reg), "tabicl.ckpt")
+        self.assertEqual(loaded["tabicl"][0].kwargs, loaded["tabicl-median"][0].estimator.kwargs)
+        np.testing.assert_array_equal(loaded["tabicl"][0].predict(x), 100.0)
+        np.testing.assert_array_equal(loaded["tabicl-median"][0].predict(x), 0.5)
+
+    def test_finetuned_tabicl_selects_its_epoch_on_the_median_and_records_it(self):
+        from unittest import mock
+        out = Path(self.tmp.name) / "runs/finetune-smoke"
+        medians = [0.5, 0.25, 0.75]
+        checkpoint = Path(self.tmp.name) / "tabicl.ckpt"
+        checkpoint.write_bytes(b"weights")
+        with stand_in_tabicl(), mock.patch.dict(run_tfm.FINETUNE, epochs=2), \
+                mock.patch.multiple(StandInFinetunedTabICL, medians=medians, model_path_=str(checkpoint)):
+            report = run_tfm.run("tabicl-ft", 42, self.data, out, device="cpu", smoke=True, smoke_rows=5000)
+            settings = dict(run_tfm.FINETUNE)
+        self.assertEqual(report["tuning_per_output"], {0: {"settings": settings, "inner_mae": medians,
+                                                          "selected_epoch": 1, "peak_gpu_reserved_bytes": None}})
+        self.assertEqual(report["training_rows_per_output"], {0: int(self.saved["m_train"][:, 0].sum())})
+        self.assertEqual(report["checkpoints"], {str(checkpoint): run_tfm.sha256(checkpoint)})
+        with np.load(out / "predictions.npz") as saved:
+            np.testing.assert_array_equal(saved["y_smoke"][:, 0], 0.5)
+        self.assertFalse(run_tfm.FINETUNE["early_stopping"])
+
+    def test_finetuned_tabicl_refuses_an_incomplete_or_non_finite_run(self):
+        from unittest import mock
+        x, y = np.zeros((4, 2)), np.zeros(4)
+        for medians in ([0.5, 0.25], [0.5, np.nan, 0.25]):
+            with self.subTest(medians=medians), stand_in_tabicl(), mock.patch.dict(run_tfm.FINETUNE, epochs=2), \
+                    mock.patch.object(StandInFinetunedTabICL, "medians", medians):
+                reg, _ = run_tfm.make_regressor("tabicl-ft", 7, "cpu")
+                with self.assertRaisesRegex(ValueError, "inner scores"):
+                    reg.fit(x, y)
 
     def test_tuned_search_records_cv_choice_per_output(self):
         from sklearn.linear_model import Ridge

@@ -652,6 +652,34 @@ conda run -n deb-jepa python -m project_code.train.run_correction --oof results/
 
 `TabICL+RelMean` is an `{"average": [...]}` entry and needs no run.
 
+### TabICL median and fine-tuning — 28 December 2026 (built, not run)
+
+Two models added to `run_tfm` for the draft arms in
+[d1-plan.md](d1-plan.md#draft-not-approved-tabicl-read-at-its-median-and-fine-tuned):
+`tabicl-median` (frozen TabICL, median instead of mean) and `tabicl-ft` (the
+package's `FinetunedTabICLRegressor`, one fine-tune per output). `tabicl` itself
+is unchanged. No package is added to `deb-tfm`.
+
+`tabicl-ft` overrides one private method of tabicl 2.2.0, `_run_validation`, so
+that the epoch is chosen on the median. An error during that validation, such as
+running out of GPU memory, stops the run; the package would record NaN and go
+on. The run also stops if the number of inner scores is not one plus the number
+of epochs. Tests use a stand-in for `tabicl`, which `deb-jepa` does not have, so
+this code first runs against the real package in the smoke test.
+
+Smoke test on the training PC, with the GPU otherwise free. It fine-tunes output
+0 on all its 1,605 observed D0 training species and predicts 10 of them; no
+validation species is used:
+
+```bash
+conda run -n deb-tfm python -m project_code.tfm.run_tfm --model tabicl-ft --seed 42 --smoke --smoke-rows 1647 --output results/readiness/tfm-smoke-tabicl-ft
+```
+
+Read from its `report.json`: `peak_gpu_reserved_bytes`, `selected_epoch` and
+`inner_mae` under `tuning_per_output`, and `seconds_per_output`, which gives the
+expected duration of a full run. D1 has about three times the rows, so its memory
+needs a second smoke on the D1 export.
+
 ### Figures
 
 `python -m project_code.report --output results/figures/<date>` rebuilds a data
